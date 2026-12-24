@@ -1184,7 +1184,7 @@ function updPass(dt) {
     b.disabled = !!lock; b.style.opacity = lock ? 0.45 : 1; b.onclick = () => { if (!LOCKTXT) goFloor(f, k, best.label); }; gobar.appendChild(b); }
 }
 function goFloor(f, k, label) { if (window.GAME) GAME.save(f, k, label);
-  MOVING = true; gobar.style.display = 'none'; fade.textContent = ''; fade.style.opacity = 1;
+  MOVING = true; gobar.style.display = 'none'; fade.textContent = ''; fade.style.opacity = 1; if (window.SFX) SFX.ding();   // エレベーターの「チン」
   const need = MODE === 'guard' ? 0 : (TRAVEL[label] || 5000);   // 夜警は待ち時間なし(読み込みの時間だけ)
   try { sessionStorage.setItem('mqgo', JSON.stringify({ f, k, mode: MODE, hq: HQ, t: Date.now(), need, from: FLOOR })); } catch (e) {}
   // エレベーターの針の階数表示を出し、針を行き先へ振ってから次の階を読み込む
@@ -1283,6 +1283,91 @@ function draw(time) {
   pass(TONE, RT.ldr, u => { tx(0, RT.scene.c, u.uT); tx(1, RT.b1.c, u.uB); tx(2, RT.ao.c, u.uAO); gl.uniform1f(u.uT0, time % 10); gl.uniform1f(u.uAOon, HQ ? 1 : 0); });
   pass(FXAA, null, u => { tx(0, RT.ldr.c, u.uT); gl.uniform2f(u.uPx, 1 / W, 1 / Hh); });
 }
+/* ================= 効果音(テレビから流す音:全員に聞こえてよい音だけ) =================
+   すべて WebAudio でその場で合成する(音の素材ファイルは使わない)。館の広さを出すため、短い残響を全体にかける。
+   ひとりで遊ぶ版ではスマホから鳴らす。通信対戦ではテレビ側でこの同じ部品を鳴らす。 */
+const SFX = (() => {
+  let ctx = null, master = null, wet = null, dry = null, noiseBuf = null, on = true, mute = 0;
+  try { on = localStorage.getItem('mq_sound') !== '0'; } catch (e) {}
+  function init() {
+    if (ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25; comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
+    dry = ctx.createGain(); dry.gain.value = 1; dry.connect(master);
+    // 残響:広い売り場(2.4秒、高い音ほど早く消える)
+    const len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const t = i / len; lp += (Math.random() * 2 - 1 - lp) * (0.55 - 0.45 * t); d[i] = lp * Math.pow(1 - t, 2.6) * (i < ctx.sampleRate * 0.012 ? i / (ctx.sampleRate * 0.012) : 1); } }
+    const conv = ctx.createConvolver(); conv.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.32; wet.connect(conv); conv.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; }
+  const unlock = () => { init(); if (ctx && ctx.state !== 'running') ctx.resume(); };
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, unlock, { passive: true, capture: true }));
+  const ok = () => on && !mute && ctx && ctx.state === 'running';
+  const out = (node, wetAmt = 1, pan = 0) => { let n = node; if (pan) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); n.connect(p); n = p; } n.connect(dry); if (wetAmt) { const w = ctx.createGain(); w.gain.value = wetAmt; n.connect(w); w.connect(wet); } };
+  const env = (g, t, a, peak, d, sus = 0.0001) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(Math.max(sus, 0.0001), t + a + d); };
+  function noise(t, dur, type, freq, q, peak, a = 0.002, wetAmt = 1, pan = 0, f2) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loopStart = Math.random(); s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
+    if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur); const g = ctx.createGain(); env(g, t, a, peak, dur); s.connect(f); f.connect(g); out(g, wetAmt, pan); s.start(t, Math.random()); s.stop(t + a + dur + 0.05); }
+  function tone(t, freq, dur, peak, type = 'sine', a = 0.004, wetAmt = 1, pan = 0, f2, lp) {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ctx.createGain(); env(g, t, a, peak, dur); let n = o; if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); n = f; } n.connect(g); out(g, wetAmt, pan); o.start(t); o.stop(t + a + dur + 0.05); }
+  // 鐘・ビブラフォン:倍音ごとに消え方を変える
+  function bell(t, f, dur = 2.2, peak = 0.22, kind = 'bell', pan = 0) {
+    const P = kind === 'vib' ? [[1, 1, 1], [4, 0.28, 0.35], [10.03, 0.06, 0.15]] : [[1, 1, 1], [2.01, 0.45, 0.6], [2.76, 0.35, 0.45], [5.4, 0.12, 0.25], [8.93, 0.05, 0.12]];
+    for (const [r, a, dk] of P) tone(t, f * r * (1 + (Math.random() - 0.5) * 0.0015), dur * dk, peak * a, 'sine', 0.003, 1, pan); }
+  const api = {
+    get on() { return on; }, set on(v) { on = v; try { localStorage.setItem('mq_sound', v ? '1' : '0'); } catch (e) {} if (v) unlock(); },
+    mute(v) { mute += v ? 1 : -1; },
+    // 館内放送のチャイム(巡回指示):上がっていく4音
+    chime() { if (!ok()) return; const t = ctx.currentTime + 0.02; [698.46, 880, 1046.5, 1396.9].forEach((f, i) => bell(t + i * 0.32, f, 2.4, 0.16, 'vib')); },
+    // 下がる4音(ショーウィンドウが開いた・模様替え)
+    chimeDown() { if (!ok()) return; const t = ctx.currentTime + 0.02; [1396.9, 1046.5, 880, 698.46].forEach((f, i) => bell(t + i * 0.3, f, 2.4, 0.14, 'vib')); },
+    // エレベーターの「チン」
+    ding() { if (!ok()) return; const t = ctx.currentTime + 0.02; bell(t, 1318.5, 1.6, 0.2); bell(t + 0.22, 1046.5, 2.0, 0.17); },
+    // 夜の始まり:低い時計の鐘
+    start() { if (!ok()) return; const t = ctx.currentTime + 0.05; bell(t, 196, 5, 0.26); bell(t + 0.004, 293.7, 4, 0.09); noise(t, 0.08, 'lowpass', 600, 0.7, 0.12, 0.002, 0.4); },
+    // 開店(夜の終わり):明るい鐘の和音
+    end(win) { if (!ok()) return; const t = ctx.currentTime + 0.05; (win === 'm' ? [523.25, 659.25, 783.99, 1046.5] : [392, 466.16, 587.33, 783.99]).forEach((f, i) => bell(t + i * 0.12, f, 3.2, 0.15)); },
+    // マネキンが戻った:やわらかい3音
+    home() { if (!ok()) return; const t = ctx.currentTime + 0.02; [783.99, 987.77, 1318.5].forEach((f, i) => bell(t + i * 0.11, f, 1.8, 0.12, 'vib')); },
+    // 捕まった:低い不協和の一撃
+    capture() { if (!ok()) return; const t = ctx.currentTime + 0.02;
+      for (const [f, p] of [[55, 0.3], [58.27, 0.22], [110, 0.18], [164.8, 0.08]]) tone(t, f, 1.6, p, 'sawtooth', 0.01, 0.8, 0, f * 0.94, 900);
+      noise(t, 0.25, 'lowpass', 300, 0.8, 0.35, 0.002, 0.6); tone(t, 1760, 0.9, 0.05, 'triangle', 0.002, 1); },
+    // 全館点灯:照明の盤が順にバチンと入り、蛍光灯がうなる
+    lights() { if (!ok()) return; const t = ctx.currentTime + 0.02;
+      for (let i = 0; i < 4; i++) { const tt = t + i * 0.16 + Math.random() * 0.04; noise(tt, 0.06, 'highpass', 2500, 0.7, 0.5, 0.001, 0.8); noise(tt, 0.12, 'lowpass', 180, 1, 0.45, 0.001, 0.5); }
+      for (const f of [100, 200, 300]) tone(t + 0.6, f, 2.2, f === 100 ? 0.05 : 0.02, 'sawtooth', 0.15, 0.4, 0, null, 700); },
+    // 予告:点検のアナウンス前のチャイム(2音)
+    warn() { if (!ok()) return; const t = ctx.currentTime + 0.02; bell(t, 880, 1.4, 0.14, 'vib'); bell(t + 0.28, 698.46, 1.8, 0.14, 'vib'); },
+    // 雷:近い「バリッ」と遠くへ転がるごろごろ
+    thunder() { if (!ok()) return; const t = ctx.currentTime + 0.02;
+      noise(t, 0.18, 'highpass', 1800, 0.5, 0.6, 0.001, 1); noise(t + 0.03, 0.4, 'bandpass', 900, 0.6, 0.35, 0.002, 1);
+      for (let i = 0; i < 7; i++) noise(t + 0.15 + i * 0.32 + Math.random() * 0.2, 0.9 + Math.random() * 0.6, 'lowpass', 140 + Math.random() * 120, 0.9, 1.5 - i * 0.15, 0.05, 1, (Math.random() - 0.5) * 0.6); },
+    // 地震:地鳴りと、棚の物がかたかた鳴る(5秒)
+    quake() { if (!ok()) return; const t = ctx.currentTime + 0.02;
+      noise(t, 5.2, 'lowpass', 70, 1.2, 2.2, 0.6, 0.3); noise(t, 5.0, 'lowpass', 160, 0.8, 0.7, 0.8, 0.3);
+      for (let i = 0; i < 46; i++) noise(t + 0.3 + Math.random() * 4.5, 0.03 + Math.random() * 0.04, 'bandpass', 1800 + Math.random() * 3500, 6, 0.25 + Math.random() * 0.25, 0.001, 0.7, (Math.random() - 0.5) * 1.6); },
+    // 防犯ブザー:けたたましい2音のくり返し(5秒)
+    buzzer() { if (!ok()) return; const t = ctx.currentTime + 0.02;
+      for (let i = 0; i < 20; i++) tone(t + i * 0.25, i % 2 ? 1046.5 : 1396.9, 0.22, 0.14, 'square', 0.005, 0.5, 0, null, 3500); },
+    // エスカレーター停止:モーターが止まっていく
+    esc() { if (!ok()) return; const t = ctx.currentTime + 0.02; tone(t, 120, 2.4, 0.16, 'sawtooth', 0.02, 0.5, 0, 28, 500); tone(t, 60, 2.4, 0.14, 'sine', 0.02, 0.5, 0, 15);
+      noise(t + 2.2, 0.1, 'lowpass', 220, 1, 0.5, 0.002, 0.7); noise(t + 2.2, 0.05, 'bandpass', 1500, 4, 0.2, 0.001, 0.7); },
+    // 非常扉の施錠:重い金属のかんぬき
+    lock() { if (!ok()) return; const t = ctx.currentTime + 0.02;
+      for (const [dt, f] of [[0, 520], [0.18, 380]]) { noise(t + dt, 0.05, 'bandpass', f, 9, 1.8, 0.001, 0.8); noise(t + dt, 0.12, 'lowpass', 160, 1, 1.2, 0.001, 0.6); tone(t + dt, f * 2.3, 0.5, 0.08, 'triangle', 0.001, 1); } },
+    // 模様替え:台車の音と下がるチャイム
+    remodel() { if (!ok()) return; const t = ctx.currentTime + 0.02; for (let i = 0; i < 10; i++) noise(t + i * 0.09, 0.05, 'bandpass', 700 + Math.random() * 400, 3, 0.07, 0.003, 0.5, -0.6 + i * 0.12); this.chimeDown(); },
+    // 残り30秒:秒を刻む音
+    tick(n) { if (!ok()) return; const t = ctx.currentTime + 0.01; tone(t, n <= 10 ? 1975 : 1567, 0.06, 0.22, 'sine', 0.001, 0.3); noise(t, 0.02, 'highpass', 4000, 0.7, 0.14, 0.001, 0.2); },
+    // 夜警の靴音:かかと→つま先の2つの音。距離で小さく、左右に振る。壁の向こうはこもらせる
+    step(dist, pan, muffled, hard) { if (!ok() || dist > 20) return; const t = ctx.currentTime + 0.005, v = Math.min(1, 2.2 / (1 + dist * 0.55)) * (hard ? 1.25 : 1), lp = muffled ? 650 : 5000;
+      noise(t, 0.035, 'bandpass', (muffled ? 600 : 1900) * (0.9 + Math.random() * 0.2), 1.3, 1.0 * v, 0.001, 0.9, pan);
+      noise(t, 0.07, 'lowpass', 240, 0.9, 1.0 * v, 0.002, 0.6, pan);
+      noise(t + 0.06 + Math.random() * 0.02, 0.025, 'bandpass', Math.min(lp, 2600), 1.5, 0.45 * v, 0.001, 0.9, pan); } };
+  return api; })();
+window.SFX = SFX;
+
 /* ================= ゲーム(ひとりでCPU相手に遊ぶ) =================
    館の全体(3フロア・全員)をこのページで計算する。階を移るときは状態を保存し、次の階のページで続きから計算する。
    後で通信対戦にするときは、この計算をテレビ側(PC)に移す。 */
@@ -1440,7 +1525,7 @@ function cpuMq(e, dt) {
     c.via = cand[0].k; c.viaF = e.f; c.viaT = tf; }
   const p = passOf(e.f, c.via);
   if (walkTo(e, p.x, p.z, MQ_SPD, dt) && ST.t >= e.cd && !e.litNow) { e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
-function arriveHome(e) { e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}がショーウィンドウに戻りました`); }
+function arriveHome(e) { SFX.home(); e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}がショーウィンドウに戻りました`); }
 function cpuGuard(g, dt) {
   const c = g.cpu;
   if (!c.sw) c.sw = ST.t + rnd(8, 14); if (ST.t > c.sw) { if (!c.swing) { c.swing = ST.t + 2; c.f0 = g.face; } if (ST.t < c.swing) { g.face = c.f0 + (1 - (c.swing - ST.t) / 2) * Math.PI * 2; g.mv = false; g.dash = false; return; } c.swing = 0; c.sw = ST.t + rnd(8, 14); }
@@ -1500,12 +1585,13 @@ function check(g, fig) {
 function checkBooth(g, i) {
   if (!useStam(g)) return; const m = ST.mans.map(p => E()[p]).find(q => q.hide === i);
   if (m) capture(g, m, '試着室'); else { if (g.id === 'you') flash('空っぽ'); else cap(`${ST.names[g.id]}:試着室は空っぽ`); } }
-function capture(g, m, how) { m.out = true; m.mv = false; m.hide = -1; cap(`${ST.names[m.id]}を捕まえた(${how})`, true); }
+function capture(g, m, how) { SFX.capture(); m.out = true; m.mv = false; m.hide = -1; cap(`${ST.names[m.id]}を捕まえた(${how})`, true); }
 function issueInstr(g) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
   a = pick(AREAS[f]), pt = freePt(f, a);
-  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + ORDER.limit }; if (g.id === 'you' && ST.youFloor) flash('巡回指示', false, `${f}F ${a[0]} ・ ${ORDER.limit}秒以内`); else cap(`巡回指示:${f}階 ${a[0]}(${ORDER.limit}秒以内)`, false, g.id); }
+  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + ORDER.limit }; SFX.chime(); if (g.id === 'you' && ST.youFloor) flash('巡回指示', false, `${f}F ${a[0]} ・ ${ORDER.limit}秒以内`); else cap(`巡回指示:${f}階 ${a[0]}(${ORDER.limit}秒以内)`, false, g.id); }
 // 出来事
 function startEvent(k) {
+  const SF = { lights: 'lights', esc: 'esc', quake: 'quake', thunder: 'thunder', buzzer: 'buzzer', lock: 'lock', remodel: 'remodel' }; if (SF[k]) SFX[SF[k]]();
   const S = ST, t = S.t, mm = S.mans.map(p => S.e[p]).filter(m => free_(m) && m.hide < 0);
   if (k === 'lights') { let n = 0; for (const m of mm) if (m.mv) { m.trk = t + TRACK; n++; } cap(n ? `全館点灯:動いていたマネキンが${n}体いました` : '全館点灯:動いていたマネキンはいませんでした', n > 0); FX = 'lights'; }
   else if (k === 'esc') { S.ev.esc = t + 30; cap('エスカレーターが止まりました(30秒)', true); }
@@ -1518,10 +1604,12 @@ function startEvent(k) {
     for (const m of S.mans.map(p => S.e[p]).filter(q => !q.out && !q.back)) { const ns = pool.find(s => s.i !== m.home.i) || pool[0]; if (!ns) break; pool = pool.filter(s => s !== ns); m.home = ns; if (m.cpu) m.cpu.path = null; }
     cap('ショーウィンドウの模様替え。戻り先が変わりました', true); } }
 function step(dt) {
-  const S = ST; if (S.end) return; S.t += dt; const t = S.t;
+  const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
+  if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT) SFX.tick(Math.ceil(NIGHT - t));
+  if (t0 < (S.openAt || OPEN_AT) && t >= (S.openAt || OPEN_AT)) SFX.chimeDown();
   for (const id in S.e) { const e = S.e[id]; if (e.tr && t >= e.tr.t0 + e.tr.dur && (id !== 'you' || S.simAll)) endTransit(e); }
   // 出来事(全館点灯だけ3秒前に予告)
-  for (const q of S.evq) { if (q.done) continue; if (q.k === 'lights' && !q.warn && t >= q.t - 3) { q.warn = true; cap('まもなく点検のため全館点灯します', true); }
+  for (const q of S.evq) { if (q.done) continue; if (q.k === 'lights' && !q.warn && t >= q.t - 3) { q.warn = true; cap('まもなく点検のため全館点灯します', true); SFX.warn(); }
     if (t >= q.t) { q.done = true; startEvent(q.k); } }
   const gs = S.guards.map(id => S.e[id]);
   for (const g of gs) if (t >= g.instrNext) { issueInstr(g); g.instrNext = t + ORDER.every; }
@@ -1549,11 +1637,11 @@ function step(dt) {
   if (back >= S.need && alive.every(p => S.e[p].back)) return endNight('m', alive.length === S.mans.length ? '全員がショーウィンドウに戻りました' : '残ったマネキンが全員戻りました');
   if (back + alive.filter(p => !S.e[p].back).length < S.need) return endNight('g', '戻れるマネキンが足りなくなりました');
   if (t >= NIGHT) return back >= S.need ? endNight('m', `開店。${back}体が戻りました`) : endNight('g', `開店。戻れたのは${back}体でした`); }
-function endNight(w, why) { ST.end = { w, why }; cap(why, true); }
+function endNight(w, why) { ST.end = { w, why }; SFX.end(w); cap(why, true); }
 
 /* ---- このページの準備 ---- */
 if (NEW) { ST = newGame(NEW.role); ST.saved = Date.now(); }
-else { const lag = Math.min(60, (Date.now() - ST.saved) / 1000); for (let k = 0; k < lag; k += 0.1) step(0.1); }   // 移動していたあいだの続きを計算
+else { const lag = Math.min(60, (Date.now() - ST.saved) / 1000); SFX.mute(true); for (let k = 0; k < lag; k += 0.1) step(0.1); SFX.mute(false); }   // 移動していたあいだの続きを計算
 const you = me(); const ROLE = you.r;
 if (you.tr) { const p = passOf(you.tr.to, you.tr.k); you.f = you.tr.to; you.tr = null; you.cd = you.r === 'g' ? 0 : ST.t + COOL; if (p) { you.x = p.x + p.o[0] * 0.6; you.z = p.z + p.o[1] * 0.6; } }
 ST.youFloor = FLOOR; you.f = FLOOR;
@@ -1618,6 +1706,7 @@ const css = document.createElement('style'); css.textContent = `
 .pip b{position:absolute;left:0;bottom:0;right:0;background:var(--br)}
 .mq{width:14px;height:20px;box-sizing:border-box;border:1.5px solid var(--kn);border-radius:7px 7px 2px 2px;background:rgba(11,15,28,.5)}
 .mq.back{background:var(--br);border-color:var(--br)}.mq.out{border-color:var(--sh);background:repeating-linear-gradient(45deg,transparent 0 3px,var(--sh) 3px 5px)}.mq.me{outline:2px solid var(--kn);outline-offset:1px}
+#sb{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));right:calc(var(--sr) + 56px);z-index:6;font-family:var(--gt);font-size:10px;font-weight:700;color:rgba(239,230,210,.6);background:none;border:0;padding:4px 0}
 #qb{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));right:var(--sr);z-index:6;font-family:var(--gt);font-size:10px;font-weight:700;color:rgba(239,230,210,.6);background:none;border:0;padding:4px 0}
 /* 中央:大きな知らせ */
 #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.9);z-index:7;text-align:center;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
@@ -1678,6 +1767,7 @@ const FLN = { 1: '化粧品・服飾雑貨', 2: '婦人服・紳士服', 3: 'お
 const itemTag = mk('div', null, '', 'tag it');
 const tags = {}; for (const p of ST.mans) if (p !== 'you') { const t = mk('div', null, '', 'tag'); t.textContent = E()[p].no + '番'; tags[p] = t; }
 const mkGoal = mk('div', null, '<i></i><span></span><small></small>', 'mk'), mkMate = mk('div', null, '<i></i><span>相棒</span><small></small>', 'mk mate');
+const sb = mk('button', 'sb', ''); const ssync = () => { sb.textContent = SFX.on ? '音 入' : '音 切'; }; ssync(); sb.onclick = () => { SFX.on = !SFX.on; ssync(); };
 const qb = mk('button', 'qb', ''); const q0 = document.getElementById('q'); const qsync = () => { qb.textContent = q0 ? q0.textContent : ''; }; qsync(); qb.onclick = () => { if (q0) { q0.click(); qsync(); } };
 let flT = 0; function flash(s, d, sub) { fl.innerHTML = `<b>${s}</b>${sub ? `<small>${sub}</small>` : ''}`; fl.className = (d ? 'd ' : '') + 'on'; flT = performance.now() + 2400; }
 function whiteFlash(a) { wf.style.transition = 'none'; wf.style.opacity = a; requestAnimationFrame(() => { wf.style.transition = 'opacity 1.2s'; wf.style.opacity = 0; }); }
@@ -1804,7 +1894,7 @@ function showResult() {
   res.style.display = 'flex'; itemTag.style.display = 'none'; mkGoal.style.display = mkMate.style.display = 'none'; for (const p in tags) tags[p].style.display = 'none'; try { sessionStorage.removeItem('mqgame'); } catch (e) {}
   document.getElementById('again').onclick = () => { try { sessionStorage.setItem('mqnew', JSON.stringify({ role: y.r })); } catch (e) {} location.href = y.r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); };
   document.getElementById('home').onclick = () => { location.href = 'index.html'; }; }
-function finishFast() { for (let k = 0; k < 400 && !ST.end; k++) step(0.25); if (!ST.end) endNight('g', '時間切れ'); showResult(); }
+function finishFast() { SFX.mute(true); for (let k = 0; k < 400 && !ST.end; k++) step(0.25); SFX.mute(false); if (ST.end) SFX.end(ST.end.w); if (!ST.end) endNight('g', '時間切れ'); showResult(); }
 
 /* ---- 毎コマ:プレイヤーの位置を計算に渡し、計算の結果を画面に反映 ---- */
 const MQS = {}, DMATS = {};   // CPUマネキンの見た目(ポーズの補間)、飾りのマネキンのポーズ
@@ -1815,9 +1905,9 @@ function vis(m, dt) {
   v.mats = mqPoseMats(v.pose); return { x: m.x, z: m.z, face: -m.face, lift: (m.mv ? Math.abs(Math.sin(v.ph * Math.PI * 2)) * 0.018 : 0) + (m.back ? WIN_Y : 0), mats: v.mats }; }
 function decoyVis(d, i) { const key = FLOOR + ':' + i; if (!DMATS[key]) DMATS[key] = mqPoseMats(mqNorm(MQPOSES[d.p % MQPOSES.length])); return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: DMATS[key] }; }
 let shakeT = 0;
-const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: () => ST, ff: sec => { for (let k = 0; k < sec * 10 && !ST.end; k++) step(0.1); return ST.end; },
+const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: () => ST, ff: sec => { SFX.mute(true); for (let k = 0; k < sec * 10 && !ST.end; k++) step(0.1); SFX.mute(false); return ST.end; },
   passLock: k => passLock(k),
-  _sim(role) { ST = newGame(role); ST.openAt = window.OPENAT || 0; const y = ST.e.you; y.cpu = y.r === 'g' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) }; ST.youFloor = 0; ST.simAll = true; return ST; },   // 試験用:全員CPUで1夜
+  _sim(role) { if (!GAME._m) { GAME._m = 1; SFX.mute(true); } ST = newGame(role); ST.openAt = window.OPENAT || 0; const y = ST.e.you; y.cpu = y.r === 'g' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) }; ST.youFloor = 0; ST.simAll = true; return ST; },   // 試験用:全員CPUで1夜
   gspd: () => { const y = me(); return y.r === 'g' && DASH && y.stam > 0 ? G_DASH : G_WALK; },
   // 歩けない場所:飾りのマネキン(この階)、夜警は試着室の中にも入れない
   blockAt(x, z) { if (ST.end) return false; if (me().r === 'g' && boothAt(FLOOR, x, z) >= 0) return true;
@@ -1850,6 +1940,10 @@ const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: 
     const amp = S.ev.quake > S.t ? 6 : (y.r === 'm' && y.trk >= S.t && !y.out) ? 2.5 : 0;
     cv.style.transform = amp ? `translate(${(Math.random() - 0.5) * amp}px,${(Math.random() - 0.5) * amp}px)` : '';
     if (S.end && !resShown && !GAME.endWait) { GAME.endWait = true; setTimeout(showResult, 1500); }
+    for (const id of S.guards) { const g = S.e[id]; if (id === 'you' || g.f !== FLOOR || g.tr || !g.mv) continue;
+      const k = 'st_' + id; GAME[k] = (GAME[k] || 0) + dt * (g.dash ? 3.0 : 2.0); if (GAME[k] < 1) continue; GAME[k] = 0;
+      const eye = window.__EYE || [y.x, 0, y.z]; SFX.step(Math.hypot(g.x - eye[0], g.z - eye[2]), Math.sin(relAng(g.x, g.z)) * 0.8, !los(FLOOR, { x: eye[0], z: eye[2] }, g), g.dash); }
+    if (!GAME.bell && S.t < 15 && NEW) { GAME.bell = 1; const b = () => { setTimeout(() => SFX.start(), 50); removeEventListener('pointerdown', b, true); }; addEventListener('pointerdown', b, true); }
     drawHud(); drawTags(); drawMarks(); },
   // 階を移るとき:自分を移動中にして保存
   save(f, k, label) { const y = me(); y.tr = { to: f, k, t0: ST.t, dur: TRAVEL[k] || 5 }; y.mv = false; y.hide = -1; ST.saved = Date.now();
