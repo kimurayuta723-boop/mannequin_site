@@ -137,17 +137,20 @@ const NETC = window.NETC = {
   boot(NI, FLOOR, cb) {
     let started = false, meta = null;
     const wait = document.createElement('div'); wait.id = 'netwait';
-    wait.style.cssText = 'position:fixed;left:0;right:0;bottom:18%;z-index:40;text-align:center;font:700 14px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;color:#efe6d2;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 3px #000';
-    wait.textContent = 'テレビにつないでいます'; document.body.appendChild(wait);
+    wait.style.cssText = 'position:fixed;left:0;right:0;top:46%;z-index:40;text-align:center;font:700 14px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;color:#efe6d2;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 3px #000';
+    document.body.appendChild(wait);
+    // 読み込み画面が出ているあいだは、その下の行に書く(文字を重ねない)
+    const say = t => { const L = document.getElementById('ldv'); if (L && window.LDV && getComputedStyle(L).opacity !== '0') { wait.style.display = 'none'; LDV.set(FLOOR, t); } else { wait.style.display = 'block'; wait.textContent = t; } };
+    say('テレビにつないでいます');
     const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f]; };
     const tryStart = () => {
       if (started || !this.st || !this.latest || !meta) return;
       if (meta.night !== NI.night) return;
-      const S = this.compose(); if (!S || !S.e.you) { wait.textContent = 'この夜には参加していません'; return; }
+      const S = this.compose(); if (!S || !S.e.you) { say('この夜には参加していません'); return; }
       const y = S.e.you;
-      if (y.tr) { wait.textContent = '移動中'; return; }
-      if (y.f !== FLOOR) { wait.textContent = `${y.f}階へ移ります`; setTimeout(() => go(y.f), 600); started = true; return; }
-      started = true; wait.remove(); cb(S); };
+      if (y.tr && y.tr.to !== FLOOR) { say('移動中'); return; }   // この階へ向かう途中なら始めて、読み込みが済んだことをテレビへ知らせる
+      if (!y.tr && y.f !== FLOOR) { say(`${y.f}階へ移ります`); setTimeout(() => go(y.f), 600); started = true; return; }
+      started = true; wait.remove(); if (window.LDV) LDV.set(FLOOR, ''); cb(S); };
     MQNET.open(NI.room, NI.local).then(c => {
       this.conn = c;
       c.on('meta', v => { meta = v; if (!v) return;
@@ -156,18 +159,18 @@ const NETC = window.NETC = {
         tryStart(); });
       c.on('pub/st', v => { if (v && v.night === NI.night) { this.st = v; tryStart(); } });
       c.on('pub/dy', v => { if (!v || v.night !== NI.night) return; this.latest = v; this.recvAt = performance.now(); this.n++; tryStart(); });
-    }).catch(e => { wait.textContent = 'つながりませんでした。読み込み直してください'; console.error(e); });
-    this.NI = NI;
+    }).catch(e => { say('つながりませんでした。読み込み直してください'); console.error(e); });
+    this.NI = NI; this.FLOOR = FLOOR;
   },
   compose() {   // 動かない情報と毎回の状態を合わせ、自分を 'you' にした状態を作る
     const S = Object.assign(JSON.parse(JSON.stringify(this.st)), JSON.parse(JSON.stringify(this.latest)));
     S.log = S.log || []; S.pm = S.pm || []; S.ev = S.ev || {}; if (S.ev.buzzF == null) S.ev.buzzF = {}; S.dec = S.dec || { 1: [], 2: [], 3: [] };
     for (const id in S.e) { const e = S.e[id]; e.tr = e.tr || null; e.instr = e.instr || null; }
-    this.snapT = S.t; this.used = this.n; return MQNET.remap(S, this.NI.pid); },
+    this.snapT = S.t; this.used = this.n; MQNET.remap(S, this.NI.pid); const y = S.e.you; if (y && y.tr && y.tr.to === this.FLOOR) y.f = this.FLOOR; return S; },
   apply(ST, dt) {   // 新しい状態が届いていれば取り込む。自分の位置はスマホのものを使い、他の人はなめらかに寄せる
     const now = performance.now();
     if (this.used !== this.n) {
-      const S = this.compose(), y = ST.e.you, keep = !S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr;
+      const S = this.compose(), y = ST.e.you, arriving = S.e.you.tr && S.e.you.tr.to === this.FLOOR, keep = arriving || (!S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr);
       const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide, dash: y.dash } : null;
       for (const k in S) if (k !== 'e') ST[k] = S[k];
       for (const id in S.e) { const nw = S.e[id], cur = ST.e[id];
@@ -175,14 +178,15 @@ const NETC = window.NETC = {
         if (id !== 'you' && cur.f === nw.f && !cur.tr && !nw.tr && Math.hypot(cur.x - nw.x, cur.z - nw.z) < 3) { nw._tx = nw.x; nw._tz = nw.z; nw._tf = nw.face; nw.x = cur.x; nw.z = cur.z; nw.face = cur.face; }
         for (const k in cur) if (!(k in nw)) delete cur[k];
         Object.assign(cur, nw); }
-      if (mine && !ST.e.you.tr) Object.assign(ST.e.you, mine);
+      if (mine) Object.assign(ST.e.you, mine);
     } else ST.t = this.snapT + Math.min(0.3, (now - this.recvAt) / 1000);
     const k = Math.min(1, dt * 10);
     for (const id in ST.e) { const e = ST.e[id]; if (id === 'you' || e._tx == null) continue;
       e.x += (e._tx - e.x) * k; e.z += (e._tz - e.z) * k; const d = Math.atan2(Math.sin(e._tf - e.face), Math.cos(e._tf - e.face)); e.face += d * k; } },
   started() {   // 自分の位置を毎秒10回テレビへ送る
     const c = this.conn, pid = this.NI.pid; let seq = 0;
-    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c) return; const y = S.e.you; if (!y || y.tr || y.out || y.back) return;
+    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__LOADT) return; const y = S.e.you; if (!y || y.out || y.back) return;
+      if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
       c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
   intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) return; sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
@@ -221,6 +225,7 @@ async function preload() {
     const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-v2');
     let done = 0; const total = parts.length;
     for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `館の準備をしています(${done}/${total})` : '館の準備ができました'; }
+    conn.update('players/' + conn.uid, { ready: 1 }).catch(() => {});
   } catch (e) { $('pret').textContent = '館の準備は、始まってから行います'; } }
 // 夜のあとで受付に戻ったとき:同じ部屋なら、名前を入れ直さずに待つ
 (async () => { let ni = null; try { ni = JSON.parse(sessionStorage.getItem('mqnet') || 'null'); } catch (e) {}
