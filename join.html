@@ -38,8 +38,10 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
   <p class="err" id="err"></p>
  </section>
  <section id="wait">
-  <p class="st" id="st">参加しました<small>テレビで始まるのを待っています</small></p>
+  <p class="st" id="st">参加しました<small>そろったら「この人数で始める」を押してください</small></p>
   <ol id="plist"></ol>
+  <button id="go" style="margin-top:22px">この人数で始める</button>
+  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押せば始まります。5人に満たない分はCPUが入ります</p>
   <div class="pre"><span id="pret">館の準備をしています</span><div class="bar"><i id="preb"></i></div></div>
   <p class="turn">始まったら、スマホを横向きにしてください。音はテレビから出ます。</p>
   <button class="sub" id="leave">参加をやめる</button>
@@ -185,7 +187,7 @@ const NETC = window.NETC = {
       e.x += (e._tx - e.x) * k; e.z += (e._tz - e.z) * k; const d = Math.atan2(Math.sin(e._tf - e.face), Math.cos(e._tf - e.face)); e.face += d * k; } },
   started() {   // 自分の位置を毎秒10回テレビへ送る
     const c = this.conn, pid = this.NI.pid; let seq = 0;
-    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__LOADT) return; const y = S.e.you; if (!y || y.out || y.back) return;
+    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back) return;
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
       c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
@@ -209,6 +211,7 @@ $('join').onclick = async () => {
     await conn.set('players/' + conn.uid, { name, t: Date.now() });
     joined = true; $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload();
   } catch (e) { console.error(e); $('err').textContent = 'つながりませんでした。電波の届く場所で、もう一度押してください'; $('join').disabled = false; } };
+$('go').onclick = () => { if (!conn) return; conn.push('act', { u: conn.uid, a: 'start' }); $('go').disabled = true; $('go').textContent = '始めています'; setTimeout(() => { $('go').disabled = false; $('go').textContent = 'この人数で始める'; }, 4000); };
 $('leave').onclick = async () => { if (conn) await conn.remove('players/' + conn.uid).catch(() => {}); location.reload(); };
 function watch() {
   conn.on('players', v => { const ps = Object.entries(v || {}).filter(([, p]) => p && p.name).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
@@ -218,7 +221,7 @@ function watch() {
     if (m.phase === 'night' && m.assign) {
       if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
       else $('st').innerHTML = 'いまの夜が終わるまで待ってください<small>次の夜から参加できます</small>'; }
-    else $('st').innerHTML = '参加しました<small>テレビで始まるのを待っています</small>'; }); }
+    else $('st').innerHTML = '参加しました<small>そろったら「この人数で始める」を押してください</small>'; $('go').style.display = m.phase === 'night' ? 'none' : 'block'; $('gohint').style.display = $('go').style.display; }); }
 // 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
 async function preload() {
   try {
