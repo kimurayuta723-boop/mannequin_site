@@ -26,7 +26,7 @@ h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-w
 .dir{border-top:1px solid #3a3122;max-width:34em}
 .dir div{font-size:11px;letter-spacing:.3em;color:var(--mu);padding:8px 0 2px}
 .dir a{display:flex;align-items:baseline;gap:16px;color:var(--kn);text-decoration:none;border-bottom:1px solid #2a241a;padding:7px 2px;font-size:14px;letter-spacing:.1em}
-.dir a b{font-weight:600;color:var(--br);width:2.4em}
+.dir a b{font-weight:600;color:var(--br);width:3.4em;white-space:nowrap}
 .dir a span{font-size:12px;color:var(--mu)}
 .note{font-size:11px;line-height:1.7;color:var(--mu);letter-spacing:.04em;margin:14px 0 0;max-width:40em}
 @media (max-width:560px){main{grid-template-columns:1fr;align-content:start}h1{writing-mode:horizontal-tb;border-left:0;border-bottom:1px solid var(--br);padding:0 0 10px;margin-bottom:16px;font-size:26px}}
@@ -36,10 +36,14 @@ h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-w
 <main>
 <h1>マネキンは動かない<small>閉店後の百貨店</small></h1>
 <section>
-<p class="lead">夜警2人とマネキン3体、ひとりでCPU相手に遊ぶ試作です。マネキンは、2階か3階にある自分の持ち物を取り戻してから、1階のショーウィンドウへ戻ります。半数が戻ればマネキンの勝ち。夜警は、光の中で動いたマネキンを追いかけるか、怪しい像をタップして確かめて捕まえます。一夜は4分です。</p>
+<p class="lead">閉店後の百貨店で、夜警とマネキンに分かれて遊びます。下の役を選ぶと、ひとりでCPU相手に遊べます。みんなで遊ぶときは、パソコンで「テレビ」を開いてテレビに映し、各自のスマホで「参加」を開きます。マネキンは、2階か3階にある自分の持ち物を取り戻してから、1階のショーウィンドウへ戻ります。半数以上が戻ればマネキンの勝ちです。夜警は、光の中で動いたマネキンを追いかけるか、怪しい像をタップして確かめて捕まえます。一夜は4分です。</p>
 <div class="roles">
 <a href="#" data-role="m" class="sage"><b>マネキン</b><span>持ち物を取り戻し、窓へ戻る</span></a>
 <a href="#" data-role="g" class="junkai"><b>夜警</b><span>巡回を守りながら、動く像を捕まえる</span></a>
+</div>
+<div class="dir"><div>テレビとスマホで遊ぶ</div>
+<a href="tv.html"><b>テレビ</b>部屋を作る<span>パソコンでテレビに映す</span></a>
+<a href="join.html"><b>参加</b>部屋に入る<span>スマホで番号を入れる</span></a>
 </div>
 <div class="dir"><div>館を歩いて見るだけ</div>
 <a href="f3.html"><b>3階</b>おもちゃ<span>催事場</span></a>
@@ -49,8 +53,8 @@ h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-w
 <p class="note">iPhoneでは、Safariの共有ボタンから「ホーム画面に追加」し、ホーム画面から開くと、上の帯が出ずに画面いっぱいで遊べます。初めて開く階は読み込みに時間がかかります。<br>夜警のモデル:「Security guard」Professor E12^2(CC BY 4.0)/動き:Universal Animation Library(Quaternius)</p>
 </section>
 </main>
-<script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
-document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); } catch (x) {} }));
+<script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
+document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); } catch (x) {} }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

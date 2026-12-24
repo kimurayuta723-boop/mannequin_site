@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>参加する ・ マネキンは動かない</title>
+<style>
+:root{--kn:#efe6d2;--sm:#14110d;--sh:#d2412f;--br:#d9b36a;--nv:#0a0d18;--mu:#8a8370;--ln:#2a3150;--gt:"Hiragino Sans","Noto Sans JP",sans-serif;--mc:"Hiragino Mincho ProN","Noto Serif JP",serif}
+html,body{margin:0;min-height:100%;background:var(--nv);color:var(--kn);font-family:var(--gt);font-feature-settings:"palt";-webkit-text-size-adjust:100%}
+main{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 28px 48px}
+h1{font-family:var(--mc);font-size:28px;letter-spacing:.2em;font-weight:600;margin:0 0 6px;line-height:1.4}
+.lead{font-size:13px;color:var(--mu);font-weight:700;letter-spacing:.1em;margin:0 0 36px}
+label{display:block;font-size:13px;font-weight:800;letter-spacing:.14em;color:#c9bfab;margin:0 0 8px}
+input{width:100%;box-sizing:border-box;font:800 22px var(--gt);padding:12px 14px;background:var(--kn);color:var(--sm);border:0;border-radius:0;margin:0 0 6px;-webkit-appearance:none}
+input:focus{outline:3px solid var(--br);outline-offset:2px}
+.hint{font-size:12px;color:var(--mu);margin:0 0 24px;line-height:1.6}
+button{font:800 18px var(--gt);letter-spacing:.12em;padding:15px 0;width:100%;background:var(--br);color:var(--sm);border:0;border-radius:0;cursor:pointer}
+button:disabled{opacity:.4}
+button.sub{background:none;color:var(--kn);border:1.5px solid rgba(239,230,210,.35);font-size:14px;padding:11px 0;margin-top:28px}
+.err{color:#ff9a88;font-size:14px;font-weight:700;min-height:22px;margin:12px 0 0;line-height:1.6}
+#wait{display:none}
+.st{font-size:20px;font-weight:800;line-height:1.6;margin:0 0 6px}
+.st small{display:block;font-size:13px;color:#c9bfab;font-weight:600;margin-top:4px}
+ol{list-style:none;margin:24px 0 0;padding:0}
+li{display:grid;grid-template-columns:30px 1fr;height:40px;align-items:center;border-top:1px solid var(--ln);font-size:17px;font-weight:800}
+li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size:12px;color:var(--mu)}li.me{color:var(--br)}
+.pre{margin-top:28px;font-size:13px;font-weight:700;color:#c9bfab}
+.bar{height:4px;background:#1a2036;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--kn)}
+.turn{margin-top:28px;font-size:13px;line-height:1.7;color:#c9bfab;border-left:3px solid var(--br);padding-left:12px}
+</style></head><body>
+<main>
+ <h1>マネキンは動かない</h1><p class="lead">閉店後の百貨店 ・ 参加する</p>
+ <section id="form">
+  <label for="room">部屋番号</label><input id="room" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4けたの数字">
+  <p class="hint">テレビに出ている番号です</p>
+  <label for="name">名前</label><input id="name" maxlength="8" autocomplete="nickname" placeholder="8文字まで">
+  <p class="hint">テレビとほかの人の画面に出ます</p>
+  <button id="join">参加する</button>
+  <p class="err" id="err"></p>
+ </section>
+ <section id="wait">
+  <p class="st" id="st">参加しました<small>テレビで始まるのを待っています</small></p>
+  <ol id="plist"></ol>
+  <div class="pre"><span id="pret">館の準備をしています</span><div class="bar"><i id="preb"></i></div></div>
+  <p class="turn">始まったら、スマホを横向きにしてください。音はテレビから出ます。</p>
+  <button class="sub" id="leave">参加をやめる</button>
+ </section>
+</main>
+<script>
+/* ================= 通信(テレビとスマホをつなぐ) =================
+   Firebase Realtime Database(プロジェクト bakudan-bakuro)の mannequin/rooms/<部屋番号> を使う。
+   ?local をつけると、同じパソコンのタブどうしでつなぐ試験用の通信になる(Firebaseを使わない)。
+   置き場所:
+     meta          部屋の情報(計算役=テレビのuid、段階、何夜目か、各スマホの開始階)
+     players/<uid> 参加者の名前
+     pub/st        その夜の動かない情報(名前・陣営・飾りのマネキン)
+     pub/dy        毎秒8回の状態(位置・時刻・出来事・お知らせ)
+     in/<uid>      スマホからの自分の位置(毎秒10回)
+     act/<id>      スマホからの操作(確認・階の移動)。テレビが読んだら消す */
+(() => {
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCUzrL7fYIkwI9ZViLuYzEGQnTmeActHL4',
+  authDomain: 'bakudan-bakuro.firebaseapp.com',
+  databaseURL: 'https://bakudan-bakuro-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'bakudan-bakuro',
+  storageBucket: 'bakudan-bakuro.firebasestorage.app',
+  messagingSenderId: '859840529697',
+  appId: '1:859840529697:web:a3218b9805f55527ce2a60'
+};
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const ROOT = 'mannequin/rooms/';
+
+// ---- Firebase でつなぐ ----
+let fb = null;
+async function fbOpen(room) {
+  if (!fb) {
+    const [A, U, D] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-database.js')]);
+    const app = A.initializeApp(FIREBASE_CONFIG, 'mannequin'), auth = U.getAuth(app), db = D.getDatabase(app);
+    const cred = await U.signInAnonymously(auth); fb = { D, db, uid: cred.user.uid };
+  }
+  const { D, db, uid } = fb, r = p => D.ref(db, ROOT + room + (p ? '/' + p : ''));
+  return {
+    uid, local: false,
+    set: (p, v) => D.set(r(p), v), update: (p, v) => D.update(r(p), v), remove: p => D.remove(r(p)),
+    push: (p, v) => D.push(r(p), v),
+    get: p => D.get(r(p)).then(s => s.val()),
+    on: (p, cb) => D.onValue(r(p), s => cb(s.val())),
+    onAdd: (p, cb) => D.onChildAdded(r(p), s => cb(s.key, s.val())),
+    onDrop: (p, v) => D.onDisconnect(r(p)).set(v) };
+}
+
+// ---- 同じパソコンのタブどうしでつなぐ(試験用) ----
+function localOpen(room) {
+  let uid = sessionStorage.getItem('mqLuid'); if (!uid) { uid = 'L' + Math.random().toString(36).slice(2, 9); sessionStorage.setItem('mqLuid', uid); }
+  // 各タブで手元に写しを持つ(localStorage の反映はタブどうしで遅れることがあるため、知らせに値をのせる)
+  const K = p => 'mqL:' + room + '/' + p, bc = new BroadcastChannel('mqL-' + room), subs = [], mem = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('mqL:' + room + '/')) try { mem[k.slice(('mqL:' + room + '/').length)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
+  const getPath = p => { const parts = p.split('/'); return parts.slice(1).reduce((o, k) => o == null ? null : o[k] ?? null, mem[parts[0]] ?? null); };
+  const put = (p, v) => { const parts = p.split('/'); let top = mem[parts[0]];
+    if (parts.length === 1) top = v; else { top = top || {}; let o = top; for (const k of parts.slice(1, -1)) o = o[k] = o[k] || {}; if (v == null) delete o[parts[parts.length - 1]]; else o[parts[parts.length - 1]] = v; }
+    if (top == null) delete mem[parts[0]]; else mem[parts[0]] = top; return parts[0]; };
+  const write = (p, v, kind) => { const t = put(p, v); if (mem[t] == null) localStorage.removeItem(K(t)); else localStorage.setItem(K(t), JSON.stringify(mem[t]));
+    const msg = { p, v, kind }; bc.postMessage(msg); fire(msg); };
+  const fire = m => { for (const s of subs) s(m); };
+  bc.onmessage = e => { put(e.data.p, e.data.v); fire(e.data); };
+  const under = (a, b) => a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
+  return Promise.resolve({
+    uid, local: true,
+    set: (p, v) => (write(p, JSON.parse(JSON.stringify(v ?? null)), 'set'), Promise.resolve()),
+    update: (p, v) => { for (const k in v) write(p + '/' + k, v[k], 'set'); return Promise.resolve(); },
+    remove: p => (write(p, null, 'set'), Promise.resolve()),
+    push: (p, v) => { const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); write(p + '/' + k, v, 'add'); return Promise.resolve({ key: k }); },
+    get: p => Promise.resolve(getPath(p)),
+    on: (p, cb) => { cb(getPath(p)); subs.push(m => { if (under(m.p, p)) cb(getPath(p)); }); },
+    onAdd: (p, cb) => { const now = getPath(p) || {}; for (const k in now) cb(k, now[k]); subs.push(m => { if (m.kind === 'add' && m.p.startsWith(p + '/') && m.v != null) cb(m.p.slice(p.length + 1), m.v); }); },
+    onDrop: () => {} });
+}
+
+const MQNET = window.MQNET = { open: (room, local) => local ? localOpen(room) : fbOpen(room) };
+
+// ---- 状態の受け渡し ----
+// テレビ側の id をスマホ側では 'you' に置き換える(画面の処理はひとり用と同じものを使うため)
+MQNET.remap = (S, me) => {
+  const m = id => id === me ? 'you' : id;
+  if (S.e && S.e[me]) { S.e.you = S.e[me]; delete S.e[me]; S.e.you.id = 'you'; }
+  for (const id in S.e || {}) { const e = S.e[id]; if (e.by) e.by = m(e.by); }
+  if (S.guards) S.guards = S.guards.map(m); if (S.mans) S.mans = S.mans.map(m); if (S.guard) S.guard = m(S.guard);
+  if (S.names && S.names[me] != null) S.names.you = S.names[me];
+  for (const l of S.log || []) { l.w = m(l.w || ''); if (l.c) l.c = m(l.c); if (l.b) l.b = m(l.b); }
+  for (const l of S.pm || []) l.w = m(l.w);
+  return S; };
+// 送る状態を小さくする:数は小数2桁、CPUの内部情報は送らない
+MQNET.pack = (S, keys) => JSON.parse(JSON.stringify(keys ? Object.fromEntries(keys.map(k => [k, S[k]])) : S, (k, v) => k === 'cpu' ? undefined : typeof v === 'number' ? Math.round(v * 100) / 100 : v));
+
+// ---- スマホ側(各階のページ) ----
+const NETC = window.NETC = {
+  conn: null, latest: null, st: null, recvAt: 0, snapT: 0, n: 0,
+  boot(NI, FLOOR, cb) {
+    let started = false, meta = null;
+    const wait = document.createElement('div'); wait.id = 'netwait';
+    wait.style.cssText = 'position:fixed;left:0;right:0;bottom:18%;z-index:40;text-align:center;font:700 14px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;color:#efe6d2;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 3px #000';
+    wait.textContent = 'テレビにつないでいます'; document.body.appendChild(wait);
+    const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f]; };
+    const tryStart = () => {
+      if (started || !this.st || !this.latest || !meta) return;
+      if (meta.night !== NI.night) return;
+      const S = this.compose(); if (!S || !S.e.you) { wait.textContent = 'この夜には参加していません'; return; }
+      const y = S.e.you;
+      if (y.tr) { wait.textContent = '移動中'; return; }
+      if (y.f !== FLOOR) { wait.textContent = `${y.f}階へ移ります`; setTimeout(() => go(y.f), 600); started = true; return; }
+      started = true; wait.remove(); cb(S); };
+    MQNET.open(NI.room, NI.local).then(c => {
+      this.conn = c;
+      c.on('meta', v => { meta = v; if (!v) return;
+        if (v.night > NI.night && v.assign && v.assign[NI.pid]) { NI.night = v.night; sessionStorage.setItem('mqnet', JSON.stringify(NI)); sessionStorage.removeItem('mqintro'); go(v.assign[NI.pid]); }
+        if (v.phase === 'lobby') location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1';
+        tryStart(); });
+      c.on('pub/st', v => { if (v && v.night === NI.night) { this.st = v; tryStart(); } });
+      c.on('pub/dy', v => { if (!v || v.night !== NI.night) return; this.latest = v; this.recvAt = performance.now(); this.n++; tryStart(); });
+    }).catch(e => { wait.textContent = 'つながりませんでした。読み込み直してください'; console.error(e); });
+    this.NI = NI;
+  },
+  compose() {   // 動かない情報と毎回の状態を合わせ、自分を 'you' にした状態を作る
+    const S = Object.assign(JSON.parse(JSON.stringify(this.st)), JSON.parse(JSON.stringify(this.latest)));
+    S.log = S.log || []; S.pm = S.pm || []; S.ev = S.ev || {}; if (S.ev.buzzF == null) S.ev.buzzF = {}; S.dec = S.dec || { 1: [], 2: [], 3: [] };
+    for (const id in S.e) { const e = S.e[id]; e.tr = e.tr || null; e.instr = e.instr || null; }
+    this.snapT = S.t; this.used = this.n; return MQNET.remap(S, this.NI.pid); },
+  apply(ST, dt) {   // 新しい状態が届いていれば取り込む。自分の位置はスマホのものを使い、他の人はなめらかに寄せる
+    const now = performance.now();
+    if (this.used !== this.n) {
+      const S = this.compose(), y = ST.e.you, keep = !S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr;
+      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide, dash: y.dash } : null;
+      for (const k in S) if (k !== 'e') ST[k] = S[k];
+      for (const id in S.e) { const nw = S.e[id], cur = ST.e[id];
+        if (!cur) { ST.e[id] = nw; continue; }
+        if (id !== 'you' && cur.f === nw.f && !cur.tr && !nw.tr && Math.hypot(cur.x - nw.x, cur.z - nw.z) < 3) { nw._tx = nw.x; nw._tz = nw.z; nw._tf = nw.face; nw.x = cur.x; nw.z = cur.z; nw.face = cur.face; }
+        for (const k in cur) if (!(k in nw)) delete cur[k];
+        Object.assign(cur, nw); }
+      if (mine && !ST.e.you.tr) Object.assign(ST.e.you, mine);
+    } else ST.t = this.snapT + Math.min(0.3, (now - this.recvAt) / 1000);
+    const k = Math.min(1, dt * 10);
+    for (const id in ST.e) { const e = ST.e[id]; if (id === 'you' || e._tx == null) continue;
+      e.x += (e._tx - e.x) * k; e.z += (e._tz - e.z) * k; const d = Math.atan2(Math.sin(e._tf - e.face), Math.cos(e._tf - e.face)); e.face += d * k; } },
+  started() {   // 自分の位置を毎秒10回テレビへ送る
+    const c = this.conn, pid = this.NI.pid; let seq = 0;
+    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c) return; const y = S.e.you; if (!y || y.tr || y.out || y.back) return;
+      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
+  act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
+  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) return; sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
+})();
+
+const Q = new URLSearchParams(location.search), LOCAL = Q.get('local') === '1', $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+$('room').value = Q.get('r') || ''; try { $('name').value = localStorage.getItem('mq_name') || ''; } catch (e) {}
+let conn = null, ROOM = '', joined = false;
+$('join').onclick = async () => {
+  const room = $('room').value.trim(), name = $('name').value.trim();
+  if (!/^\d{4}$/.test(room)) { $('err').textContent = '部屋番号は4けたの数字で入れてください'; return; }
+  if (!name) { $('err').textContent = '名前を入れてください'; return; }
+  if (name.length > 8) { $('err').textContent = '名前は8文字までです'; return; }
+  $('join').disabled = true; $('err').textContent = 'つないでいます';
+  try {
+    conn = await MQNET.open(room, LOCAL); const meta = await conn.get('meta');
+    if (!meta) { $('err').textContent = 'この番号の部屋はありません。テレビの番号を確かめてください'; $('join').disabled = false; return; }
+    ROOM = room; try { localStorage.setItem('mq_name', name); } catch (e) {}
+    await conn.set('players/' + conn.uid, { name, t: Date.now() });
+    joined = true; $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload();
+  } catch (e) { console.error(e); $('err').textContent = 'つながりませんでした。電波の届く場所で、もう一度押してください'; $('join').disabled = false; } };
+$('leave').onclick = async () => { if (conn) await conn.remove('players/' + conn.uid).catch(() => {}); location.reload(); };
+function watch() {
+  conn.on('players', v => { const ps = Object.entries(v || {}).filter(([, p]) => p && p.name).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+    $('plist').innerHTML = ps.map(([u, p], i) => `<li class="${u === conn.uid ? 'me' : ''}"><i>${i + 1}</i>${esc(p.name)}</li>`).join('');
+    if (joined && !ps.some(([u]) => u === conn.uid)) $('st').innerHTML = '参加が取り消されました<small>もう一度参加するには、読み込み直してください</small>'; });
+  conn.on('meta', m => { if (!m) { $('st').innerHTML = '部屋が閉じられました<small>テレビの番号を確かめてください</small>'; return; }
+    if (m.phase === 'night' && m.assign) {
+      if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
+      else $('st').innerHTML = 'いまの夜が終わるまで待ってください<small>次の夜から参加できます</small>'; }
+    else $('st').innerHTML = '参加しました<small>テレビで始まるのを待っています</small>'; }); }
+// 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
+async function preload() {
+  try {
+    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-v2');
+    let done = 0; const total = parts.length;
+    for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `館の準備をしています(${done}/${total})` : '館の準備ができました'; }
+  } catch (e) { $('pret').textContent = '館の準備は、始まってから行います'; } }
+// 夜のあとで受付に戻ったとき:同じ部屋なら、名前を入れ直さずに待つ
+(async () => { let ni = null; try { ni = JSON.parse(sessionStorage.getItem('mqnet') || 'null'); } catch (e) {}
+  if (!ni || ni.room !== Q.get('r')) return;
+  try { conn = await MQNET.open(ni.room, LOCAL); const me = await conn.get('players/' + conn.uid); if (!me) return;
+    ROOM = ni.room; joined = true; $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload(); } catch (e) {} })();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
