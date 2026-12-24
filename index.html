@@ -28,6 +28,7 @@ h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-w
 .dir a{display:flex;align-items:baseline;gap:16px;color:var(--kn);text-decoration:none;border-bottom:1px solid #2a241a;padding:7px 2px;font-size:14px;letter-spacing:.1em}
 .dir a b{font-weight:600;color:var(--br);width:3.4em;white-space:nowrap}
 .dir a span{font-size:12px;color:var(--mu)}
+.pre{font-size:11px;letter-spacing:.08em;color:var(--mu);margin:10px 0 18px}.pre b{color:var(--br);font-weight:600}
 .note{font-size:11px;line-height:1.7;color:var(--mu);letter-spacing:.04em;margin:14px 0 0;max-width:40em}
 @media (max-width:560px){main{grid-template-columns:1fr;align-content:start}h1{writing-mode:horizontal-tb;border-left:0;border-bottom:1px solid var(--br);padding:0 0 10px;margin-bottom:16px;font-size:26px}}
 </style>
@@ -41,6 +42,7 @@ h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-w
 <a href="#" data-role="m" class="sage"><b>マネキン</b><span>持ち物を取り戻し、窓へ戻る</span></a>
 <a href="#" data-role="g" class="junkai"><b>夜警</b><span>巡回を守りながら、動く像を捕まえる</span></a>
 </div>
+<p class="pre" id="pre">館の準備をしています</p>
 <div class="dir"><div>テレビとスマホで遊ぶ</div>
 <a href="tv.html"><b>テレビ</b>部屋を作る<span>パソコンでテレビに映す</span></a>
 <a href="join.html"><b>参加</b>部屋に入る<span>スマホで番号を入れる</span></a>
@@ -55,6 +57,10 @@ h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-w
 </main>
 <script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
 document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); } catch (x) {} }));
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// 3階分の館のデータを先にこのスマホへ保存しておく(遊んでいる途中の階の移動が速くなる。メモリには1階分ずつしか読まない)
+(async () => { const el = document.getElementById('pre'); try { const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-v2'); let n = 0;
+  for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } n++; el.innerHTML = n < parts.length ? `館の準備をしています <b>${n} / ${parts.length}</b>` : '館の準備ができました(3階分をこのスマホに保存済み)'; }
+} catch (e) { el.textContent = ''; } })();</script>
 </body>
 </html>
