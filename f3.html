@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>マネキンは動かない 3D試作(3階)</title>
 <style>
@@ -582,8 +583,8 @@ box(7.35, 0, 2.45, 7.85, 0.55, 3.55, M.cherry); box(7.33, 0.55, 2.43, 7.87, 0.58
 // 画面は消灯(夜なので光らせない)
 table3(5.55, 2.65, 6.45, 3.35, 0.45, M.cherry); placeModel('gamepad', 5.85, 0.45, 2.85, Math.PI / 2, 1.0); placeModel('gamepad', 5.85, 0.45, 3.15, Math.PI / 2, 1.0);   // コントローラーは席の前に2つそろえて
 // 在庫の置き場:台車、脚立、分電盤、ごみ袋、催事場の天井の扇風機
-placeModel('handtruck', 19.05, 0, 3.75, 0.3, 1.0); placeModel('ladder', 24.5, 0, 3.6, 0, 1.0); placeModel('powerbox', 17.25, 1.55, 0.12, 0, 1.0);
-for (const [x, z, r] of [[26.35, 5.0, 0.2], [25.95, 5.25, 1.3], [26.45, 5.55, 2.4]]) placeModel('trashbag', x, 0, z, r, 0.9);
+placeModel('handtruck', 23.2, 0, 3.75, 0.3, 1.0); placeModel('ladder', 24.5, 0, 3.6, 0, 1.0); placeModel('powerbox', 17.25, 1.55, 0.12, 0, 1.0);
+for (const [x, z, r] of [[26.35, 20.0, 0.2], [25.95, 20.25, 1.3], [26.45, 20.55, 2.4]]) placeModel('trashbag', x, 0, z, r, 0.9);   // 奥の角へ(階段Bへの通路をふさがない)
 // (天井扇・ちりとりは売り場に合わないので外した)
 
 // 迷路の中:木箱2つにボール、つみきの机にチェス、仮装コーナーに宝箱、棚の上に顕微鏡とウクレレ
@@ -629,7 +630,7 @@ placeModel('balloon', 24.2, 1.02, 18.4, 0.3, 0.17);                            /
 placeModel('xdeco', 25.35, 2.28, FD - 0.21, -Math.PI / 2, 0.7);               // 靴下とニットの飾り(RebuilderAI)
 
 // 台車に段ボールを2つ(Cargo trolley、ahmagh2e、CC BY 4.0)
-placeModel('trolley', 21.2, 0, 3.55, Math.PI / 2, 0.006); placeModel('cardboard', 21.45, 0.13, 3.55, 0.05); placeModel('cardboard', 21.0, 0.13, 3.55, -0.08); placeModel('cardboard', 21.25, 0.46, 3.55, 0.3);
+placeModel('trolley', 21.8, 0, 3.55, Math.PI / 2, 0.006); placeModel('cardboard', 22.05, 0.13, 3.55, 0.05); placeModel('cardboard', 21.6, 0.13, 3.55, -0.08); placeModel('cardboard', 21.85, 0.46, 3.55, 0.3);
 
 stairDoors();   // 階段の扉2か所
 
@@ -658,7 +659,7 @@ const SOLID = [[13.35, 18.98, 16.45, 20.12], [0, 0, FW, 0.25], [0, 0, 0.25, FD],
   [0.6, 5.6, 7.0, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8.0, 13.0], [0.6, 13.6, 5.6, 14.4], [8.0, 13.8, 12.0, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12.0, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16.0, 6.8, 19.6],
   [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15],
   [15.0, 7.0, 16.6, 7.9], [18.4, 7.0, 20.0, 7.9], [15.0, 10.0, 16.6, 10.9], [18.4, 10.0, 20.0, 10.9], [15.0, 13.0, 16.6, 13.9], [18.4, 13.0, 20.0, 13.9], [15.0, 16.0, 16.6, 16.9], [18.4, 16.0, 20.0, 16.9],
-  [24.2, 5.8, FW, 13.0], [23.4, 15.0, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24.0, 18.2, 26.4, 18.9], [18.4, 0.25, 25.0, 3.0], [20.5, 3.05, 21.9, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [18.7, 3.4, 19.4, 4.4], [24.0, 3.35, 25.0, 3.85], [25.7, 4.7, 26.8, 5.75], [13.7, 21.0, 14.3, 21.6],
+  [24.2, 5.8, FW, 13.0], [23.4, 15.0, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24.0, 18.2, 26.4, 18.9], [18.4, 0.25, 25.0, 3.0], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24.0, 3.35, 25.0, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21.0, 14.3, 21.6],
   ...[[9.9, 7.9], [10.3, 6.7], [4.6, 12.8], [17.6, 18.6]].map(([x, z]) => [x - 0.3, z - 0.3, x + 0.3, z + 0.3])];
 
 /* ================= GL ================= */
@@ -1021,6 +1022,7 @@ const PASS = [
   ...({ 1: [{ k: 'E', x: 8.5, z: 1.7, out: [-1, 0], label: 'エスカレーター', go: [[2, 'E1']] }],
         2: [{ k: 'E1', x: 17.5, z: 2.2, out: [0, 1], label: 'エスカレーター', go: [[1, 'E']] }, { k: 'E2', x: 8.5, z: 3.5, out: [-1, 0], label: 'エスカレーター', go: [[3, 'E']] }],
         3: [{ k: 'E', x: 17.6, z: 3.5, out: [1, 0], label: 'エスカレーター', go: [[2, 'E2']] }] })[FLOOR]];
+if (FLOOR === 1) PASS[0].out = [0, -1];   // 1階の階段Aは、扉を出て壁ぎわの通路を手前へ(右はショーウィンドウ)
 for (const p of PASS) if (!p.go) p.go = [FLOOR + 1, FLOOR - 1].filter(f => f >= 1 && f <= 3).map(f => [f, p.k]);   // 階段は上下とも
 const FLOORFILE = f => (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f];
 let FREEZE = 0, MOVING = false, CD = 0;
@@ -1155,7 +1157,7 @@ function draw(time) {
 let ST = null, NEW = null, FX = null;
 try { ST = JSON.parse(sessionStorage.getItem('mqgame') || 'null'); NEW = JSON.parse(sessionStorage.getItem('mqnew') || 'null'); sessionStorage.removeItem('mqnew'); } catch (e) {}
 if (!ST && !NEW) return;   // ゲームなし:見本(歩き回るだけ)のまま
-const W = {"1": {"solid": [[4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [1.2, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.5, 1.6, 6.1, 2.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [23.2, 1.8, 25.4, 2.8], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.6, 5.3, 16.4, 6.3], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]]}, "2": {"solid": [[9.3, 1.2, 9.7, 4], [9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [6.8, 2.5, 8.8, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [18.4, 0.5, 25, 4.2], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [12.3, 8.9, 15.7, 12.3], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]]}, "3": {"solid": [[13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [24.2, 5.8, 27, 13], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [20.5, 3.05, 21.9, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [18.7, 3.4, 19.4, 4.4], [24, 3.35, 25, 3.85], [25.7, 4.7, 26.8, 5.75], [13.7, 21, 14.3, 21.6], [9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]]}};
+const W = {"1": {"solid": [[4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.6, 5.3, 16.4, 6.3], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [18.4, 0.5, 25, 4.2], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [12.3, 8.9, 15.7, 12.3], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]]}, "3": {"solid": [[13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [24.2, 5.8, 27, 13], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24, 3.35, 25, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21, 14.3, 21.6], [9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]]}};
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
@@ -1167,13 +1169,13 @@ const ITEMS = ['帽子', 'ハンドバッグ', 'スカーフ', '手袋', '革靴
 const TRAVEL = { A: 6, B: 6, E: 4, E1: 4, E2: 4 }, COOL = 25;
 // 通り道(全階):[立つ場所, 部屋の内側へ出る向き, 行き先]
 const PS = {
-  1: [{ k: 'A', x: 0.85, z: 20.6, o: [1, 0], to: [[2, 'A']] }, { k: 'B', x: 26.15, z: 2.6, o: [-1, 0], to: [[2, 'B']] }, { k: 'E', x: 8.5, z: 1.7, o: [-1, 0], to: [[2, 'E1']] }],
+  1: [{ k: 'A', x: 0.85, z: 20.6, o: [0, -1], to: [[2, 'A']] }, { k: 'B', x: 26.15, z: 2.6, o: [-1, 0], to: [[2, 'B']] }, { k: 'E', x: 8.5, z: 1.7, o: [-1, 0], to: [[2, 'E1']] }],
   2: [{ k: 'A', x: 0.85, z: 20.6, o: [1, 0], to: [[3, 'A'], [1, 'A']] }, { k: 'B', x: 26.15, z: 2.6, o: [-1, 0], to: [[3, 'B'], [1, 'B']] },
       { k: 'E1', x: 17.5, z: 2.2, o: [0, 1], to: [[1, 'E']] }, { k: 'E2', x: 8.5, z: 3.5, o: [-1, 0], to: [[3, 'E']] }],
   3: [{ k: 'A', x: 0.85, z: 20.6, o: [1, 0], to: [[2, 'A']] }, { k: 'B', x: 26.15, z: 2.6, o: [-1, 0], to: [[2, 'B']] }, { k: 'E', x: 17.6, z: 3.5, o: [1, 0], to: [[2, 'E2']] }] };
 const passOf = (f, k) => PS[f].find(p => p.k === k);
 // ショーウィンドウ(1階の正面、左右2つの窓)の立ち位置。戻り先と飾りのマネキンをここから選ぶ。手前の床(z 18.8)の印に立つと戻れる
-const WIN_Y = 0.35, SLOTS = [2.2, 3.3, 4.4, 5.5, 6.6, 7.7, 19.4, 20.5, 21.6, 22.7, 23.8, 24.9].map((x, i) => ({ i, x, z: 18.8, sx: x, sz: i % 2 ? 20.85 : 20.6, side: x < 13 ? '正面左の窓' : '正面右の窓' }));
+const WIN_Y = 0.35, SLOTS = [3.3, 4.4, 5.5, 6.6, 7.7, 19.4, 20.5, 21.6, 22.7, 23.8, 24.9].map((x, i) => ({ i, x, z: 18.8, sx: x, sz: i % 2 ? 20.85 : 20.6, side: x < 13 ? '正面左の窓' : '正面右の窓' }));
 // 試着室(2階の左の壁ぎわ):中に入ると外から見えない
 const BOOTHS = [{ x0: 0.25, z0: 5.06, x1: 1.6, z1: 6.7, cx: 1.6, cz: 5.88 }, { x0: 0.25, z0: 6.76, x1: 1.6, z1: 8.36, cx: 1.6, cz: 7.56 }];
 const boothAt = (f, x, z) => f !== 2 ? -1 : BOOTHS.findIndex(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1);
@@ -1241,7 +1243,8 @@ function newGame(role) {
     lit: 0, litNow: false, trk: -1, hide: -1, cpu: p !== 'you' ? { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) } : null }; });
   const used = [], names2 = shuf(ITEMS);
   mans.forEach((p, i) => { const e = S.e[p], f = Math.random() < 0.5 ? 2 : 3, q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
-  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: 1, x: i ? 13.5 : 13.5, z: i ? 6.5 : 15.5, face: i ? 0 : Math.PI, mv: false, dash: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
+  const gstart = [[13.5, 17.5], [13.5, 6.5]].map(([x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(1, px, pz, 0.45)) return [px, pz]; } return [x, z]; });   // 什器に重ならない場所
+  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: 1, x: gstart[i][0], z: gstart[i][1], face: i ? 0 : Math.PI, mv: false, dash: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
     cpu: id !== 'you' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
   placeDecoys(S);
   // 出来事:7つから2つ。1つ目は45〜100秒、2つ目は1つ目の45秒以上あと・最後の40秒より前
@@ -1423,39 +1426,48 @@ if (you.tr) { const p = passOf(you.tr.to, you.tr.k); you.f = you.tr.to; you.tr =
 ST.youFloor = FLOOR; you.f = FLOOR;
 // 見本の要素を片づける:切り替えボタンを隠し、役で目線を決める
 document.getElementById('v').style.display = 'none';
-const md = document.getElementById('md'); md.textContent = ROLE === 'g' ? '夜警' : 'マネキン';
+
 if (ROLE === 'm' && MODE !== 'mq') { MODE = 'mq'; } if (ROLE === 'g') MODE = 'guard';
 if (NEW) { if (ROLE === 'm') { PMQ.x = you.x; PMQ.z = you.z; PMQ.face = -you.face; CAM.a = you.face + Math.PI; } else { P.x = you.x; P.z = you.z; P.yaw = Math.PI; } }
 NPC.path = [[-50, -50], [-51, -50]]; NPC.walking = false;
 
 /* ---- 画面の表示 ---- */
 const css = document.createElement('style'); css.textContent = `
-#hud{position:fixed;top:48px;left:max(16px,env(safe-area-inset-left));z-index:6;font-size:13px;line-height:1.7;max-width:46vw;pointer-events:none}
-#hud .obj{background:rgba(24,32,60,.85);border-left:2px solid #b8944a;padding:6px 12px;margin-bottom:6px}
-#hud .obj b{color:#ddbe6e;font-weight:400}
-#hud .gauge{display:inline-block;vertical-align:middle;width:120px;height:8px;margin-left:8px;background:#0e1428;border:1px solid #39436b;position:relative}
+#bar{display:none}
+:root{--pl:rgba(14,19,38,.84);--br:#b8944a;--kn:#efe6d2;--sb:#a3abc0;--ej:#a8323e;--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--st:max(10px,env(safe-area-inset-top))}
+#hud{position:fixed;top:var(--st);left:var(--sl);z-index:6;font-size:13px;line-height:1.5;max-width:min(44vw,360px);pointer-events:none;font-feature-settings:"palt";letter-spacing:.03em}
+#hud .pn{background:var(--pl);border-left:2px solid var(--br);padding:6px 12px 7px}
+#hud .r1{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .fl{font-size:15px;font-weight:700;color:var(--br);letter-spacing:.04em}
+#hud b{color:#ddbe6e;font-weight:500}
+#hud .r2{font-size:12px;color:var(--sb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .gauge{display:inline-block;vertical-align:middle;width:96px;height:6px;margin:0 8px 2px 6px;background:#0a0e1d;border:1px solid #39436b;position:relative}
 #hud .gauge i{position:absolute;left:0;top:0;bottom:0;background:#ddbe6e}
-#hud .gauge i.low{background:#a8323e}
-#hud .gauge s{position:absolute;top:-1px;bottom:-1px;width:1px;background:#0e1428}
-#clock{position:fixed;top:48px;right:max(16px,env(safe-area-inset-right));z-index:6;font-size:22px;letter-spacing:.08em;font-variant-numeric:tabular-nums;background:rgba(24,32,60,.85);padding:2px 12px;pointer-events:none}
-#flash{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:7;font-size:15px;background:rgba(24,32,60,.92);border:1px solid #39436b;padding:8px 18px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
-#flash.d{border-color:#a8323e;color:#f3d6d6}
-#mst{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:6;font-size:15px;font-weight:700;padding:5px 16px;background:rgba(24,32,60,.9);border:1px solid #39436b;pointer-events:none;display:none;white-space:nowrap}
-#mst.d{background:#7a2430;border-color:#d9a35a;color:#fff}
-#chk,#dash{position:fixed;z-index:7;display:none;font:inherit;color:#efe6d2;border-radius:50%;width:84px;height:84px;letter-spacing:.06em}
-#chk{right:max(150px,16vw);bottom:150px;font-size:16px;font-weight:700;background:rgba(24,32,60,.92);border:2px solid #b8944a}
-#chk.off{border-color:#39436b;color:#98a1b6}
-#dash{left:max(150px,16vw);bottom:150px;font-size:13px;background:rgba(24,32,60,.8);border:1px solid #39436b}
-#dash.on{border-color:#b8944a;background:rgba(122,36,48,.85)}
-#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(239,230,210,.5);z-index:6;pointer-events:none;display:none}
-#cross.on{background:#ddbe6e;box-shadow:0 0 0 6px rgba(221,190,110,.25)}
-.tag{position:fixed;z-index:5;transform:translate(-50%,-100%);font-size:12px;line-height:1;padding:3px 5px 2px;color:#5a1a22;background:#efe6d2;border:1px solid #b8944a;pointer-events:none;display:none;font-variant-numeric:tabular-nums}
-#mini{position:fixed;right:max(16px,env(safe-area-inset-right));top:86px;z-index:6;width:150px;height:122px;background:rgba(5,7,12,.7);border:1px solid #39436b;pointer-events:none}
+#hud .gauge i.low{background:var(--ej)}
+#hud .gauge s{position:absolute;top:-1px;bottom:-1px;width:1px;background:#0a0e1d}
+#hud .ev{margin-top:4px;background:var(--pl);border-left:2px solid var(--ej);padding:3px 12px;font-size:12px;color:#f0d9d9;white-space:nowrap}
+#clock{position:fixed;top:var(--st);right:var(--sr);z-index:6;font-size:20px;line-height:30px;letter-spacing:.06em;font-variant-numeric:tabular-nums;background:var(--pl);padding:0 12px;pointer-events:none}
+#qb{position:fixed;top:var(--st);right:calc(var(--sr) + 78px);z-index:6;height:30px;font:inherit;font-size:11px;color:var(--sb);background:var(--pl);border:0;padding:0 10px;letter-spacing:.06em}
+#mini{position:fixed;right:var(--sr);top:calc(var(--st) + 36px);z-index:6;width:128px;height:104px;background:rgba(5,7,12,.72);border:1px solid #2b3354;pointer-events:none}
+#mst{position:fixed;left:50%;top:var(--st);transform:translateX(-50%);z-index:7;font-size:14px;font-weight:700;line-height:30px;padding:0 16px;background:var(--pl);pointer-events:none;display:none;white-space:nowrap;letter-spacing:.08em}
+#mst.d{background:#7a2430;color:#fff}
+#flash{position:fixed;left:50%;top:calc(var(--st) + 40px);transform:translateX(-50%);z-index:7;font-size:13px;background:var(--pl);border-left:2px solid var(--br);padding:6px 14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;letter-spacing:.04em}
+#flash.d{border-left-color:var(--ej);color:#f3d6d6}
+#chk,#dash{position:fixed;z-index:7;display:none;font:inherit;color:var(--kn);border-radius:50%;letter-spacing:.06em;-webkit-tap-highlight-color:transparent}
+#chk{width:72px;height:72px;right:calc(max(96px,13vw) + 74px);bottom:60px;font-size:15px;font-weight:700;background:rgba(14,19,38,.9);border:2px solid var(--br)}
+#chk.off{border-color:#39436b;color:var(--sb)}
+#dash{width:62px;height:62px;left:calc(max(96px,13vw) + 74px);bottom:65px;font-size:12px;background:var(--pl);border:1px solid #39436b}
+#dash.on{border-color:var(--br);background:rgba(122,36,48,.88)}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(239,230,210,.45);z-index:6;pointer-events:none;display:none}
+#cross.on{background:#ddbe6e;box-shadow:0 0 0 5px rgba(221,190,110,.22)}
+.tag{position:fixed;z-index:5;transform:translate(-50%,-100%);font-size:12px;line-height:1;padding:3px 5px 2px;color:#5a1a22;background:var(--kn);border:1px solid var(--br);pointer-events:none;display:none;font-variant-numeric:tabular-nums}
+#gobar{bottom:max(16px,env(safe-area-inset-bottom)) !important}
+#gobar button{padding:8px 18px !important;font-size:14px !important}
 #res{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(5,7,12,.88)}
-#res div{max-width:30em;padding:28px 32px;border:1px solid #39436b;background:#0d1220;line-height:1.9}
-#res h2{font-size:22px;letter-spacing:.16em;margin:0 0 8px;font-weight:700}
-#res p{font-size:13px;color:#98a1b6;margin:0 0 6px}
-#res button{font:inherit;color:#efe6d2;background:none;border:1px solid #b8944a;padding:10px 20px;margin:16px 10px 0 0;letter-spacing:.12em}
+#res div{max-width:30em;max-height:90vh;overflow:auto;padding:22px 30px;border:1px solid #39436b;background:#0d1220;line-height:1.8}
+#res h2{font-size:22px;letter-spacing:.16em;margin:0 0 6px;font-weight:700}
+#res p{font-size:13px;color:var(--sb);margin:0 0 4px}
+#res button{font:inherit;color:var(--kn);background:none;border:1px solid var(--br);padding:9px 20px;margin:12px 10px 0 0;letter-spacing:.12em}
 #wflash{position:fixed;inset:0;z-index:5;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.2s}`;
 document.head.appendChild(css);
 const mk = (tag, id, html = '') => { const e = document.createElement(tag); if (id) e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -1464,11 +1476,12 @@ const hud = mk('div', 'hud'), clock = mk('div', 'clock'), fl = mk('div', 'flash'
 const itemTag = mk('div', null, ''); itemTag.className = 'tag'; itemTag.style.background = '#ddbe6e'; itemTag.style.color = '#1a1f33';
 const tags = {}; for (const p of ST.mans) if (p !== 'you') { const t = mk('div', null, ''); t.className = 'tag'; t.textContent = E()[p].no; tags[p] = t; }
 mini.width = 300; mini.height = 244;
+const qb = mk('button', 'qb', ''); const q0 = document.getElementById('q'); const qsync = () => { qb.textContent = q0 ? q0.textContent : ''; }; qsync(); qb.onclick = () => { if (q0) { q0.click(); qsync(); } };
 let flT = 0; function flash(s, d) { fl.textContent = s; fl.className = d ? 'd' : ''; fl.style.opacity = 1; flT = performance.now() + 2600; }
 function whiteFlash(a) { wf.style.transition = 'none'; wf.style.opacity = a; requestAnimationFrame(() => { wf.style.transition = 'opacity 1.2s'; wf.style.opacity = 0; }); }
 // 速歩き:押しているあいだ
-let DASH = false; const dOn = e => { e.preventDefault(); DASH = true; dashB.classList.add('on'); }, dOff = () => { DASH = false; dashB.classList.remove('on'); };
-dashB.addEventListener('touchstart', dOn, { passive: false }); dashB.addEventListener('touchend', dOff); dashB.addEventListener('touchcancel', dOff); dashB.addEventListener('mousedown', dOn); addEventListener('mouseup', dOff);
+let DASH = false; const dSet = v => { DASH = v; dashB.classList.toggle('on', v); };
+dashB.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); dSet(!DASH); }, { passive: false }); dashB.addEventListener('mousedown', e => { e.preventDefault(); dSet(!DASH); });
 ['touchstart', 'touchmove', 'touchend'].forEach(ev => chk.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
 // 夜警の確認:照準(画面の中央)に一番近い像か試着室のカーテン
 const proj = (x, y, z) => { const m = window.__VP; if (!m) return null; const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
@@ -1505,23 +1518,25 @@ function evLine() { const S = ST, t = S.t, a = [];
   if (S.ev.lock > t) a.push(`${S.ev.lockK === 'A' ? '正面左' : '奥右'}の階段は施錠中 あと${Math.ceil(S.ev.lock - t)}秒`);
   if (S.ev.quake > t) a.push('地震で揺れています');
   if (S.ev.buzz > t) { const fs = Object.keys(S.ev.buzzF); a.push(fs.length ? `防犯ブザー:${fs.join('階・')}階で動きあり` : '防犯ブザー:動きなし'); }
-  return a.map(s => `<div class="obj" style="border-color:#a8323e">${s}</div>`).join(''); }
+  return a.map(x => `<div class="ev">${x}</div>`).join(''); }
 function drawHud() {
   const y = me(), left = Math.max(0, NIGHT - ST.t), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
   clock.textContent = `${mm}:${String(ss).padStart(2, '0')}`;
-  let h = '';
-  if (y.r === 'm') { h += !y.item.got ? `<div class="obj">あなたは <b>${y.no}番</b> まず <b>${y.item.name}</b> を取り戻す<br>${y.item.f}階 ${y.item.area}${FLOOR === y.item.f ? '(金の札の場所)' : ''}</div>`
-      : `<div class="obj">あなたは <b>${y.no}番</b> 戻る場所 <b>1階 ${y.home.side}</b>${ST.t < OPEN_AT ? `<br>窓が開くまで あと${Math.ceil(OPEN_AT - ST.t)}秒` : ''}</div>`;
+  let r1 = '', r2 = '';
+  if (y.r === 'm') {
+    if (y.out) { r1 = '捕まりました'; r2 = '開店まで見物です'; }
+    else if (y.back) { r1 = 'ショーウィンドウに戻りました'; }
+    else if (!y.item.got) { r1 = `${y.no}番 <b>${y.item.name}</b>を取り戻す`; r2 = `${y.item.f}階 ${y.item.area}${FLOOR === y.item.f ? '・金の札の場所' : ''}`; }
+    else { r1 = `${y.no}番 1階の<b>${y.home.side}</b>へ`; r2 = ST.t < (ST.openAt || OPEN_AT) ? `窓が開くまで あと${Math.ceil((ST.openAt || OPEN_AT) - ST.t)}秒` : (FLOOR !== 1 ? '1階へ下りる' : '床の金の印に立つ'); }
     const st = y.out || y.back ? '' : y.trk >= ST.t ? '見つかった。逃げろ' : y.litNow ? '照らされている。動くな' : '';
     mst.textContent = st; mst.style.display = st ? 'block' : 'none'; mst.className = y.trk >= ST.t ? 'd' : ''; }
   else { const back = ST.mans.filter(p => E()[p].back).length, out = ST.mans.filter(p => E()[p].out).length, k = Math.floor(y.stam / STAM.check);
-    h += `<div class="obj">${y.instr ? `巡回指示 <b>${y.instr.f}階 ${y.instr.area}</b> あと${Math.max(0, Math.ceil(y.instr.deadline - ST.t))}秒` : '次の巡回指示を待っています'}</div>`;
-    h += `<div class="obj">体力<span class="gauge"><i class="${k < 1 ? 'low' : ''}" style="width:${y.stam}%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></span></div>`;
-    h += `<div class="obj">捕まえた ${out}体 ・ 戻られた ${back}体(${ST.need}体で負け)${y.miss ? ` ・ 始末書${y.miss}枚` : ''}${ST.t < y.lightOff ? `<br>懐中電灯が点かない あと${Math.ceil(y.lightOff - ST.t)}秒` : ''}</div>`;
+    r1 = y.instr ? `巡回 <b>${y.instr.f}階 ${y.instr.area}</b> あと${Math.max(0, Math.ceil(y.instr.deadline - ST.t))}秒` : (ST.t < y.lightOff ? `懐中電灯が点かない あと${Math.ceil(y.lightOff - ST.t)}秒` : '巡回の指示を待っています');
+    r2 = `体力<span class="gauge"><i class="${k < 1 ? 'low' : ''}" style="width:${y.stam}%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></span>捕獲 ${out} ・ 帰還 ${back}/${ST.need}${y.miss ? ` ・ 始末書${y.miss}` : ''}`;
     const o = aimed(innerWidth / 2, innerHeight / 2, AIM_R()); cross.className = o && (o.booth != null ? o.d <= BOOTH_R : o.d <= CHECK_R) ? 'on' : '';
-    chk.className = y.stam < STAM.check ? 'off' : ''; }
-  h += evLine();
-  hud.innerHTML = h; if (performance.now() > flT) fl.style.opacity = 0;
+    chk.className = y.stam < STAM.check ? 'off' : ''; if (DASH && y.stam <= 0) dSet(false); }
+  hud.innerHTML = `<div class="pn"><div class="r1"><span class="fl">${FLOOR}F</span><span>${r1}</span></div>${r2 ? `<div class="r2">${r2}</div>` : ''}</div>` + evLine();
+  if (performance.now() > flT) fl.style.opacity = 0;
   const g = y.r === 'g'; chk.style.display = dashB.style.display = cross.style.display = g && !resShown ? 'block' : 'none'; }
 // 仲間の番号札:マネキンの画面にだけ、見えている仲間の頭の上に出す。自分の持ち物の場所も札で示す(本人にだけ見える)
 function drawTags() {

@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>マネキンは動かない 試作</title>
 <style>
@@ -24,6 +25,7 @@ small{display:block;font-size:11px;color:#98a1b6}
 <a href="f1.html">1階<small>化粧品・服飾雑貨</small></a>
 <a href="f2.html">2階<small>婦人服・紳士服</small></a>
 <a href="f3.html">3階<small>おもちゃ・催事場</small></a>
+<p style="font-size:12px;color:#98a1b6;margin-top:24px">iPhoneは、Safariの共有ボタンから「ホーム画面に追加」して、そこから開くと上の帯が出ずに画面いっぱいで遊べます。</p>
 <p style="font-size:11px;color:#98a1b6;margin-top:24px">夜警のモデル:「Security guard」Professor E12^2(CC BY 4.0、sketchfab.com/profanity2009)/動き:Universal Animation Library(Quaternius)</p>
 </main>
 <script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
