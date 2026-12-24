@@ -1278,14 +1278,161 @@ const SFX = (() => {
   return api; })();
 window.SFX = SFX;
 
+/* ================= 通信(テレビとスマホをつなぐ) =================
+   Firebase Realtime Database(プロジェクト bakudan-bakuro)の mannequin/rooms/<部屋番号> を使う。
+   ?local をつけると、同じパソコンのタブどうしでつなぐ試験用の通信になる(Firebaseを使わない)。
+   置き場所:
+     meta          部屋の情報(計算役=テレビのuid、段階、何夜目か、各スマホの開始階)
+     players/<uid> 参加者の名前
+     pub/st        その夜の動かない情報(名前・陣営・飾りのマネキン)
+     pub/dy        毎秒8回の状態(位置・時刻・出来事・お知らせ)
+     in/<uid>      スマホからの自分の位置(毎秒10回)
+     act/<id>      スマホからの操作(確認・階の移動)。テレビが読んだら消す */
+(() => {
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCUzrL7fYIkwI9ZViLuYzEGQnTmeActHL4',
+  authDomain: 'bakudan-bakuro.firebaseapp.com',
+  databaseURL: 'https://bakudan-bakuro-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'bakudan-bakuro',
+  storageBucket: 'bakudan-bakuro.firebasestorage.app',
+  messagingSenderId: '859840529697',
+  appId: '1:859840529697:web:a3218b9805f55527ce2a60'
+};
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const ROOT = 'mannequin/rooms/';
+
+// ---- Firebase でつなぐ ----
+let fb = null;
+async function fbOpen(room) {
+  if (!fb) {
+    const [A, U, D] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-database.js')]);
+    const app = A.initializeApp(FIREBASE_CONFIG, 'mannequin'), auth = U.getAuth(app), db = D.getDatabase(app);
+    const cred = await U.signInAnonymously(auth); fb = { D, db, uid: cred.user.uid };
+  }
+  const { D, db, uid } = fb, r = p => D.ref(db, ROOT + room + (p ? '/' + p : ''));
+  return {
+    uid, local: false,
+    set: (p, v) => D.set(r(p), v), update: (p, v) => D.update(r(p), v), remove: p => D.remove(r(p)),
+    push: (p, v) => D.push(r(p), v),
+    get: p => D.get(r(p)).then(s => s.val()),
+    on: (p, cb) => D.onValue(r(p), s => cb(s.val())),
+    onAdd: (p, cb) => D.onChildAdded(r(p), s => cb(s.key, s.val())),
+    onDrop: (p, v) => D.onDisconnect(r(p)).set(v) };
+}
+
+// ---- 同じパソコンのタブどうしでつなぐ(試験用) ----
+function localOpen(room) {
+  let uid = sessionStorage.getItem('mqLuid'); if (!uid) { uid = 'L' + Math.random().toString(36).slice(2, 9); sessionStorage.setItem('mqLuid', uid); }
+  // 各タブで手元に写しを持つ(localStorage の反映はタブどうしで遅れることがあるため、知らせに値をのせる)
+  const K = p => 'mqL:' + room + '/' + p, bc = new BroadcastChannel('mqL-' + room), subs = [], mem = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('mqL:' + room + '/')) try { mem[k.slice(('mqL:' + room + '/').length)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
+  const getPath = p => { const parts = p.split('/'); return parts.slice(1).reduce((o, k) => o == null ? null : o[k] ?? null, mem[parts[0]] ?? null); };
+  const put = (p, v) => { const parts = p.split('/'); let top = mem[parts[0]];
+    if (parts.length === 1) top = v; else { top = top || {}; let o = top; for (const k of parts.slice(1, -1)) o = o[k] = o[k] || {}; if (v == null) delete o[parts[parts.length - 1]]; else o[parts[parts.length - 1]] = v; }
+    if (top == null) delete mem[parts[0]]; else mem[parts[0]] = top; return parts[0]; };
+  const write = (p, v, kind) => { const t = put(p, v); if (mem[t] == null) localStorage.removeItem(K(t)); else localStorage.setItem(K(t), JSON.stringify(mem[t]));
+    const msg = { p, v, kind }; bc.postMessage(msg); fire(msg); };
+  const fire = m => { for (const s of subs) s(m); };
+  bc.onmessage = e => { put(e.data.p, e.data.v); fire(e.data); };
+  const under = (a, b) => a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
+  return Promise.resolve({
+    uid, local: true,
+    set: (p, v) => (write(p, JSON.parse(JSON.stringify(v ?? null)), 'set'), Promise.resolve()),
+    update: (p, v) => { for (const k in v) write(p + '/' + k, v[k], 'set'); return Promise.resolve(); },
+    remove: p => (write(p, null, 'set'), Promise.resolve()),
+    push: (p, v) => { const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); write(p + '/' + k, v, 'add'); return Promise.resolve({ key: k }); },
+    get: p => Promise.resolve(getPath(p)),
+    on: (p, cb) => { cb(getPath(p)); subs.push(m => { if (under(m.p, p)) cb(getPath(p)); }); },
+    onAdd: (p, cb) => { const now = getPath(p) || {}; for (const k in now) cb(k, now[k]); subs.push(m => { if (m.kind === 'add' && m.p.startsWith(p + '/') && m.v != null) cb(m.p.slice(p.length + 1), m.v); }); },
+    onDrop: () => {} });
+}
+
+const MQNET = window.MQNET = { open: (room, local) => local ? localOpen(room) : fbOpen(room) };
+
+// ---- 状態の受け渡し ----
+// テレビ側の id をスマホ側では 'you' に置き換える(画面の処理はひとり用と同じものを使うため)
+MQNET.remap = (S, me) => {
+  const m = id => id === me ? 'you' : id;
+  if (S.e && S.e[me]) { S.e.you = S.e[me]; delete S.e[me]; S.e.you.id = 'you'; }
+  for (const id in S.e || {}) { const e = S.e[id]; if (e.by) e.by = m(e.by); }
+  if (S.guards) S.guards = S.guards.map(m); if (S.mans) S.mans = S.mans.map(m); if (S.guard) S.guard = m(S.guard);
+  if (S.names && S.names[me] != null) S.names.you = S.names[me];
+  for (const l of S.log || []) { l.w = m(l.w || ''); if (l.c) l.c = m(l.c); if (l.b) l.b = m(l.b); }
+  for (const l of S.pm || []) l.w = m(l.w);
+  return S; };
+// 送る状態を小さくする:数は小数2桁、CPUの内部情報は送らない
+MQNET.pack = (S, keys) => JSON.parse(JSON.stringify(keys ? Object.fromEntries(keys.map(k => [k, S[k]])) : S, (k, v) => k === 'cpu' ? undefined : typeof v === 'number' ? Math.round(v * 100) / 100 : v));
+
+// ---- スマホ側(各階のページ) ----
+const NETC = window.NETC = {
+  conn: null, latest: null, st: null, recvAt: 0, snapT: 0, n: 0,
+  boot(NI, FLOOR, cb) {
+    let started = false, meta = null;
+    const wait = document.createElement('div'); wait.id = 'netwait';
+    wait.style.cssText = 'position:fixed;left:0;right:0;bottom:18%;z-index:40;text-align:center;font:700 14px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;color:#efe6d2;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 3px #000';
+    wait.textContent = 'テレビにつないでいます'; document.body.appendChild(wait);
+    const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f]; };
+    const tryStart = () => {
+      if (started || !this.st || !this.latest || !meta) return;
+      if (meta.night !== NI.night) return;
+      const S = this.compose(); if (!S || !S.e.you) { wait.textContent = 'この夜には参加していません'; return; }
+      const y = S.e.you;
+      if (y.tr) { wait.textContent = '移動中'; return; }
+      if (y.f !== FLOOR) { wait.textContent = `${y.f}階へ移ります`; setTimeout(() => go(y.f), 600); started = true; return; }
+      started = true; wait.remove(); cb(S); };
+    MQNET.open(NI.room, NI.local).then(c => {
+      this.conn = c;
+      c.on('meta', v => { meta = v; if (!v) return;
+        if (v.night > NI.night && v.assign && v.assign[NI.pid]) { NI.night = v.night; sessionStorage.setItem('mqnet', JSON.stringify(NI)); sessionStorage.removeItem('mqintro'); go(v.assign[NI.pid]); }
+        if (v.phase === 'lobby') location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1';
+        tryStart(); });
+      c.on('pub/st', v => { if (v && v.night === NI.night) { this.st = v; tryStart(); } });
+      c.on('pub/dy', v => { if (!v || v.night !== NI.night) return; this.latest = v; this.recvAt = performance.now(); this.n++; tryStart(); });
+    }).catch(e => { wait.textContent = 'つながりませんでした。読み込み直してください'; console.error(e); });
+    this.NI = NI;
+  },
+  compose() {   // 動かない情報と毎回の状態を合わせ、自分を 'you' にした状態を作る
+    const S = Object.assign(JSON.parse(JSON.stringify(this.st)), JSON.parse(JSON.stringify(this.latest)));
+    S.log = S.log || []; S.pm = S.pm || []; S.ev = S.ev || {}; if (S.ev.buzzF == null) S.ev.buzzF = {}; S.dec = S.dec || { 1: [], 2: [], 3: [] };
+    for (const id in S.e) { const e = S.e[id]; e.tr = e.tr || null; e.instr = e.instr || null; }
+    this.snapT = S.t; this.used = this.n; return MQNET.remap(S, this.NI.pid); },
+  apply(ST, dt) {   // 新しい状態が届いていれば取り込む。自分の位置はスマホのものを使い、他の人はなめらかに寄せる
+    const now = performance.now();
+    if (this.used !== this.n) {
+      const S = this.compose(), y = ST.e.you, keep = !S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr;
+      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide, dash: y.dash } : null;
+      for (const k in S) if (k !== 'e') ST[k] = S[k];
+      for (const id in S.e) { const nw = S.e[id], cur = ST.e[id];
+        if (!cur) { ST.e[id] = nw; continue; }
+        if (id !== 'you' && cur.f === nw.f && !cur.tr && !nw.tr && Math.hypot(cur.x - nw.x, cur.z - nw.z) < 3) { nw._tx = nw.x; nw._tz = nw.z; nw._tf = nw.face; nw.x = cur.x; nw.z = cur.z; nw.face = cur.face; }
+        for (const k in cur) if (!(k in nw)) delete cur[k];
+        Object.assign(cur, nw); }
+      if (mine && !ST.e.you.tr) Object.assign(ST.e.you, mine);
+    } else ST.t = this.snapT + Math.min(0.3, (now - this.recvAt) / 1000);
+    const k = Math.min(1, dt * 10);
+    for (const id in ST.e) { const e = ST.e[id]; if (id === 'you' || e._tx == null) continue;
+      e.x += (e._tx - e.x) * k; e.z += (e._tz - e.z) * k; const d = Math.atan2(Math.sin(e._tf - e.face), Math.cos(e._tf - e.face)); e.face += d * k; } },
+  started() {   // 自分の位置を毎秒10回テレビへ送る
+    const c = this.conn, pid = this.NI.pid; let seq = 0;
+    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c) return; const y = S.e.you; if (!y || y.tr || y.out || y.back) return;
+      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
+  act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
+  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) return; sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
+})();
+
 /* ================= ゲーム(ひとりでCPU相手に遊ぶ) =================
    館の全体(3フロア・全員)をこのページで計算する。階を移るときは状態を保存し、次の階のページで続きから計算する。
    後で通信対戦にするときは、この計算をテレビ側(PC)に移す。 */
 (() => {
-let ST = null, NEW = null, FX = null;
-try { ST = JSON.parse(sessionStorage.getItem('mqgame') || 'null'); NEW = JSON.parse(sessionStorage.getItem('mqnew') || 'null'); sessionStorage.removeItem('mqnew'); } catch (e) {}
-if (!ST && !NEW) return;   // ゲームなし:見本(歩き回るだけ)のまま
+let ST = null, NEW = null, FX = null, NETI = null;
+try { NETI = JSON.parse(sessionStorage.getItem('mqnet') || 'null'); } catch (e) {}
+if (NETI && window.NETC) { NETC.boot(NETI, FLOOR, S => { ST = S; MAIN(); }); }   // 通信対戦:計算はテレビ側。状態が届いてから始める
+else { NETI = null; try { ST = JSON.parse(sessionStorage.getItem('mqgame') || 'null'); NEW = JSON.parse(sessionStorage.getItem('mqnew') || 'null'); sessionStorage.removeItem('mqnew'); } catch (e) {}
+  if (!ST && !NEW) return;   // ゲームなし:見本(歩き回るだけ)のまま
+  setTimeout(() => MAIN(), 0); }
+function MAIN() {
 const W = {"1": {"solid": [[4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.6, 5.3, 16.4, 6.3], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [18.4, 0.5, 25, 4.2], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [12.3, 8.9, 15.7, 12.3], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]]}, "3": {"solid": [[13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [24.2, 5.8, 27, 13], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24, 3.35, 25, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21, 14.3, 21.6], [9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]]}};
+/*@@CORE_START@@*/
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
@@ -1365,19 +1512,20 @@ const areaName = (f, x, z) => { const dd = a => Math.hypot(Math.max(a[1] - x, 0,
 const okSlots = () => SLOTS.filter(s => !blockedAt(1, s.x, s.z, 0.25));
 
 /* ---- 新しいゲーム ---- */
-function newGame(role) {
-  const ids = ['you', 'c1', 'c2', 'c3', 'c4'], names = { you: 'あなた', c1: 'CPU一号', c2: 'CPU二号', c3: 'CPU三号', c4: 'CPU四号' };
-  const NG = ids.length >= 5 ? 2 : 1, cg = shuf(ids.slice(1)), guards = role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
+function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu:[id...] }
+  const ids = spec ? spec.ids : ['you', 'c1', 'c2', 'c3', 'c4'], names = spec ? spec.names : { you: 'あなた', c1: 'CPU一号', c2: 'CPU二号', c3: 'CPU三号', c4: 'CPU四号' };
+  const NG = ids.length >= 5 ? 2 : 1, cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
+  const isCpu = id => spec ? spec.cpu.includes(id) : id !== 'you';
   const guard = guards[0], mans = ids.filter(p => !guards.includes(p)), homes = shuf(okSlots());
-  const S = { t: 0, saved: 0, names, guard, guards, mans, need: Math.ceil(mans.length * WIN_RATIO), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: FLOOR, ev: {}, evq: [] };
+  const S = { t: 0, saved: 0, names, guard, guards, mans, need: Math.ceil(mans.length * WIN_RATIO), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [] };
   const G2 = { x: 13.5, z: 11 }, spawn = f => { let q = freePt(f); for (let k = 0; k < 60 && f === 2 && Math.hypot(q.x - G2.x, q.z - G2.z) < 9; k++) q = freePt(f); return q; };   // 2階の夜警から9m以上離す
-  mans.forEach((p, i) => { const f = p === 'you' ? FLOOR : (i % 2 ? 2 : 3), pt = spawn(f); S.e[p] = { id: p, no: i + 1, r: 'm', f, x: pt.x, z: pt.z, face: rnd(-3, 3), mv: false, home: homes[i], out: false, back: false, tr: null, cd: 0,
-    lit: 0, litNow: false, trk: -1, hide: -1, cpu: p !== 'you' ? { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) } : null }; });
+  mans.forEach((p, i) => { const f = p === 'you' && !spec ? FLOOR : (i % 2 ? 2 : 3), pt = spawn(f); S.e[p] = { id: p, no: i + 1, r: 'm', f, x: pt.x, z: pt.z, face: rnd(-3, 3), mv: false, home: homes[i], out: false, back: false, tr: null, cd: 0,
+    lit: 0, litNow: false, trk: -1, hide: -1, cpu: isCpu(p) ? { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) } : null }; });
   const used = [], names2 = shuf(ITEMS);
   mans.forEach((p, i) => { const e = S.e[p], f = Math.random() < 0.5 ? 2 : 3, q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
   const gstart = [[1, 13.5, 17.5], [2, 13.5, 11]].map(([f, x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(f, px, pz, 0.45)) return [f, px, pz]; } return [f, x, z]; });   // 什器に重ならない場所
   guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, dash: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
-    cpu: id !== 'you' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
+    cpu: isCpu(id) ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
   placeDecoys(S);
   // 出来事:7つから2つ。1つ目は45〜100秒、2つ目は1つ目の45秒以上あと・最後の40秒より前
   const ks = shuf(Object.keys(EVENTS)).slice(0, 2), t1 = rnd(45, 100), t2 = rnd(t1 + 45, NIGHT - 40);
@@ -1387,7 +1535,8 @@ function newGame(role) {
 /* ---- 1コマの計算 ---- */
 const E = () => ST.e, me = () => ST.e.you;
 // cap:記録して全員の画面に出す。who を渡すとその人の画面にだけ出す
-function cap(t, danger, who) { ST.log.push({ t: Math.round(ST.t), s: t }); if (ST.log.length > 40) ST.log.shift(); if (ST.youFloor && (!who || who === 'you')) flash(t, danger); }
+function cap(t, danger, who, x) { ST.log.push(Object.assign({ n: ++ST.ln, t: Math.round(ST.t), s: t, d: !!danger, w: who || '' }, x || {})); if (ST.log.length > 40) ST.log.shift(); if (ST.youFloor && (!who || who === 'you')) flash(t, danger); }
+function note(id, s, d, sub) { if (ST.net) { ST.pm.push({ n: ++ST.pn, w: id, s, d: !!d, sub: sub || '' }); if (ST.pm.length > 30) ST.pm.shift(); } else if (id === 'you' && ST.youFloor) flash(s, d, sub); }
 const free_ = m => !m.out && !m.back && !m.tr;
 function lightCovers(g, m) {
   if (g.tr || m.tr || m.hide >= 0 || g.f !== m.f || ST.t < g.lightOff) return false; const d = Math.hypot(m.x - g.x, m.z - g.z); if (d > LIGHT_R) return false; if (d < 0.6) return true;
@@ -1439,6 +1588,12 @@ function cpuMq(e, dt) {
     c.via = cand[0].k; c.viaF = e.f; c.viaT = tf; }
   const p = passOf(e.f, c.via);
   if (walkTo(e, p.x, p.z, MQ_SPD, dt) && ST.t >= e.cd && !e.litNow) { e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
+function humanMq(m, t) {   // 通信対戦:人が動かすマネキンの持ち物と帰着(スマホから届いた位置で判定)
+  const open = t >= (ST.openAt || OPEN_AT);
+  if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { m.item.got = true; note(m.id, `${m.item.name}を取り戻した!`, false, `次は 1Fの${m.home.side}へ`); }
+  const atHome = m.f === 1 && Math.hypot(m.x - m.home.x, m.z - m.home.z) < 0.7;
+  if (atHome && !(m.item.got && open)) { if (!m.hm) note(m.id, !m.item.got ? `${m.item.name}を取り戻してから戻れます` : `窓が開くまで あと${Math.ceil((ST.openAt || OPEN_AT) - t)}秒`); m.hm = 1; } else m.hm = 0;
+  if (atHome && m.item.got && open) { arriveHome(m); note(m.id, 'ショーウィンドウに戻りました'); } }
 function arriveHome(e) { SFX.home(); e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}がショーウィンドウに戻りました`); }
 function cpuGuard(g, dt) {
   const c = g.cpu;
@@ -1489,25 +1644,26 @@ function guardMemory(g) {
 function figuresNear(g, r) {
   const out = [];
   for (const p of ST.mans) { const m = E()[p]; if (free_(m) && m.hide < 0 && m.f === g.f) { const d = Math.hypot(m.x - g.x, m.z - g.z); if (d <= r) out.push({ m, d, x: m.x, z: m.z }); } }
-  for (const dc of ST.dec[g.f]) { if (dc.slot != null) continue; const d = Math.hypot(dc.x - g.x, dc.z - g.z); if (d <= r) out.push({ decoy: true, d, x: dc.x, z: dc.z, y: dc.y }); }
+  for (const dc of ST.dec[g.f]) { if (dc.slot != null) continue; const d = Math.hypot(dc.x - g.x, dc.z - g.z); if (d <= r) out.push({ decoy: true, i: ST.dec[g.f].indexOf(dc), d, x: dc.x, z: dc.z, y: dc.y }); }
   return out.sort((a, b) => a.d - b.d); }
-function useStam(g) { if (g.stam < STAM.check) { if (g.id === 'you') flash('息が上がって確認できない', true); return false; } g.stam -= STAM.check; return true; }
+function useStam(g) { if (g.stam < STAM.check) { note(g.id, '息が上がって確認できない', true); return false; } g.stam -= STAM.check; return true; }
 function check(g, fig) {
   if (!useStam(g)) return;
-  if (fig.decoy) { if (g.id === 'you') flash('ただの人形'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形`); }
+  if (fig.decoy) { if (!g.cpu) note(g.id, 'ただの人形'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形`); }
   else capture(g, fig.m, '確認'); }
 function checkBooth(g, i) {
   if (!useStam(g)) return; const m = ST.mans.map(p => E()[p]).find(q => q.hide === i);
-  if (m) capture(g, m, '試着室'); else { if (g.id === 'you') flash('試着室は空っぽ'); else cap(`${ST.names[g.id]}が試着室を開けた。空っぽ`); } }
-function capture(g, m, how) { SFX.capture(); m.out = true; m.mv = false; m.hide = -1; m.caughtAt = ST.t;
-  if (ST.youFloor && window.__MQUI) captureFx(g, m, how); else cap(`${ST.names[m.id]}が捕まった(${m.f}F・${{ 確認: '確かめられた', 試着室: '試着室で', 追跡: '追いつかれた' }[how] || how})`, true); }
+  if (m) capture(g, m, '試着室'); else { if (!g.cpu) note(g.id, '試着室は空っぽ'); else cap(`${ST.names[g.id]}が試着室を開けた。空っぽ`); } }
+function capture(g, m, how) { SFX.capture(); m.out = true; m.mv = false; m.hide = -1; m.caughtAt = ST.t; m.by = g.id; m.how = how;
+  if (ST.youFloor && window.__MQUI) captureFx(g, m, how); else cap(`${ST.names[m.id]}が捕まった(${m.f}F・${{ 確認: '確かめられた', 試着室: '試着室で', 追跡: '追いつかれた' }[how] || how})`, true, '', { c: m.id, b: g.id }); }
 function issueInstr(g) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
   a = pick(AREAS[f]), pt = freePt(f, a);
-  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + ORDER.limit }; SFX.chime(); if (g.id === 'you' && ST.youFloor) flash('巡回指示', false, `${f}F ${a[0]} ・ ${ORDER.limit}秒以内`); else cap(`巡回指示:${f}階 ${a[0]}(${ORDER.limit}秒以内)`, false, g.id); }
+  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + ORDER.limit }; SFX.chime(); if (!g.cpu) note(g.id, '巡回指示', false, `${f}F ${a[0]} ・ ${ORDER.limit}秒以内`); else cap(`巡回指示:${f}階 ${a[0]}(${ORDER.limit}秒以内)`, false, g.id); }
 // 出来事
 function startEvent(k) {
   const SF = { lights: 'lights', esc: 'esc', quake: 'quake', thunder: 'thunder', buzzer: 'buzzer', lock: 'lock', remodel: 'remodel' }; if (SF[k]) SFX[SF[k]]();
   const S = ST, t = S.t, mm = S.mans.map(p => S.e[p]).filter(m => free_(m) && m.hide < 0);
+  S.ev.fxn = (S.ev.fxn || 0) + 1; S.ev.fxk = k;   // スマホ側の画面効果の合図
   if (k === 'lights') { let n = 0; for (const m of mm) if (m.mv) { m.trk = t + TRACK; n++; } cap(n ? `全館点灯:動いていたマネキンが${n}体いました` : '全館点灯:動いていたマネキンはいませんでした', n > 0); FX = 'lights'; }
   else if (k === 'esc') { S.ev.esc = t + 30; cap('エスカレーターが止まりました(30秒)', true); }
   else if (k === 'quake') { S.ev.quake = t + 5; cap('地震。揺れているあいだは、動いても気づかれない', true); }
@@ -1522,7 +1678,8 @@ function step(dt) {
   const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
   if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT) SFX.tick(Math.ceil(NIGHT - t));
   if (t0 < (S.openAt || OPEN_AT) && t >= (S.openAt || OPEN_AT)) SFX.chimeDown();
-  for (const id in S.e) { const e = S.e[id]; if (e.tr && t >= e.tr.t0 + e.tr.dur && (id !== 'you' || S.simAll)) endTransit(e); }
+  for (const id in S.e) { const e = S.e[id]; if (e.tr && t >= e.tr.t0 + e.tr.dur && (id !== 'you' || S.simAll || S.net)) endTransit(e); }
+  if (S.net) for (const p of S.mans) { const m = S.e[p]; if (!m.cpu && free_(m)) humanMq(m, t); }
   // 出来事(全館点灯だけ3秒前に予告)
   for (const q of S.evq) { if (q.done) continue; if (q.k === 'lights' && !q.warn && t >= q.t - 3) { q.warn = true; cap('まもなく点検のため全館点灯します', true); SFX.warn(); }
     if (t >= q.t) { q.done = true; startEvent(q.k); } }
@@ -1553,18 +1710,20 @@ function step(dt) {
   if (back + alive.filter(p => !S.e[p].back).length < S.need) return endNight('g', '戻れるマネキンが足りなくなりました');
   if (t >= NIGHT) return back >= S.need ? endNight('m', `開店。${back}体が戻りました`) : endNight('g', `開店。戻れたのは${back}体でした`); }
 function endNight(w, why) { ST.end = { w, why }; SFX.end(w); cap(why, true); }
+/*@@CORE_END@@*/
 
 /* ---- このページの準備 ---- */
 if (NEW) { ST = newGame(NEW.role); ST.saved = Date.now(); }
-else { const lag = Math.min(60, (Date.now() - ST.saved) / 1000); SFX.mute(true); for (let k = 0; k < lag; k += 0.1) step(0.1); SFX.mute(false); }   // 移動していたあいだの続きを計算
+else if (!NETI) { const lag = Math.min(60, (Date.now() - ST.saved) / 1000); SFX.mute(true); for (let k = 0; k < lag; k += 0.1) step(0.1); SFX.mute(false); }   // 移動していたあいだの続きを計算
 const you = me(); const ROLE = you.r;
-if (you.tr) { const p = passOf(you.tr.to, you.tr.k); you.f = you.tr.to; you.tr = null; you.cd = you.r === 'g' ? 0 : ST.t + COOL; if (p) { you.x = p.x + p.o[0] * 0.6; you.z = p.z + p.o[1] * 0.6; } }
+if (you.tr && !NETI) { const p = passOf(you.tr.to, you.tr.k); you.f = you.tr.to; you.tr = null; you.cd = you.r === 'g' ? 0 : ST.t + COOL; if (p) { you.x = p.x + p.o[0] * 0.6; you.z = p.z + p.o[1] * 0.6; } }
 ST.youFloor = FLOOR; you.f = FLOOR;
 // 見本の要素を片づける:切り替えボタンを隠し、役で目線を決める
 document.getElementById('v').style.display = 'none';
 
 if (ROLE === 'm' && MODE !== 'mq') { MODE = 'mq'; } if (ROLE === 'g') MODE = 'guard';
-if (NEW) { if (ROLE === 'm') { PMQ.x = you.x; PMQ.z = you.z; PMQ.face = -you.face; CAM.a = you.face + Math.PI; } else { P.x = you.x; P.z = you.z; P.yaw = Math.PI; } }
+if (NEW || NETI) { if (ROLE === 'm') { PMQ.x = you.x; PMQ.z = you.z; PMQ.face = -you.face; CAM.a = you.face + Math.PI; } else { P.x = you.x; P.z = you.z; P.yaw = NEW ? Math.PI : Math.PI - you.face; } }
+if (NETI) { SFX.mute(true); NETC.started(); }   // 通信対戦:音はテレビからだけ
 NPC.path = [[-50, -50], [-51, -50]]; NPC.walking = false;
 
 /* ---- 画面の表示 ----
@@ -1682,6 +1841,7 @@ const css = document.createElement('style'); css.textContent = `
 #cut .bar{position:absolute;left:0;right:0;height:13vh;background:#000;transform:scaleY(0);transition:transform .25s ease-out}
 #cut .bar.t{top:0;transform-origin:top}#cut .bar.b{bottom:0;transform-origin:bottom}
 #cut.on .bar{transform:scaleY(1)}
+#res .wait{font-size:13px;opacity:.75;margin-top:14px}
 #cut .stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg) scale(2.6);opacity:0;font-family:var(--mc);font-weight:900;font-size:clamp(48px,13vh,86px);letter-spacing:.12em;line-height:1;
   color:var(--sh);border:6px solid var(--sh);padding:10px 14px 8px 22px;background:rgba(239,230,210,.92)}
 #cut.on .stamp{animation:slam .42s cubic-bezier(.2,1.6,.4,1) .18s forwards}
@@ -1737,8 +1897,10 @@ function targets() {   // 画面に見えている確認の候補 [{fig|booth, s
   return out.filter(o => o.sx > -50 && o.sx < innerWidth + 50 && o.sy > -50 && o.sy < innerHeight + 50); }
 function aimed(px, py, rad) { let best = null, bd = rad; for (const o of targets()) { const d = Math.hypot(o.sx - px, o.sy - py); if (d < bd) { bd = d; best = o; } } return best; }
 function doCheck(o) { const g = me(); if (!o) return; hitRing(o);
-  if (o.booth != null) { if (o.d > BOOTH_R) { flash('カーテンにもっと近づいてから'); return; } checkBooth(g, o.booth); return; }
-  if (o.d > CHECK_R) { flash('遠すぎて確認できない'); return; } check(g, o.fig); }
+  if (o.booth != null) { if (o.d > BOOTH_R) { flash('カーテンにもっと近づいてから'); return; } if (NETI) { if (g.stam < STAM.check) { flash('息が上がって確認できない', true); return; } NETC.act({ a: 'booth', i: o.booth }); return; } checkBooth(g, o.booth); return; }
+  if (o.d > CHECK_R) { flash('遠すぎて確認できない'); return; }
+  if (NETI) { if (g.stam < STAM.check) { flash('息が上がって確認できない', true); return; } NETC.act(o.fig.decoy ? { a: 'chk', d: o.fig.i } : { a: 'chk', m: o.fig.m.id }); return; }
+  check(g, o.fig); }
 // 足もとの輪:確認できる距離の像(人形も同じ)に金の輪、少し遠い像に点線の輪。どれが本物かの手がかりにはならない
 const RP = [], ringAt = (i, o) => { let r = RP[i]; if (!r) r = RP[i] = mk('div', null, '', 'rng');
   const by = o.booth != null ? 0.02 : (o.fig.y || 0) + 0.03, ox = o.booth != null ? BOOTHS[o.booth].cx : o.fig.x, oz = o.booth != null ? BOOTHS[o.booth].cz : o.fig.z;
@@ -1854,8 +2016,9 @@ function showResult() {
   resShown = true; const S = ST, y = me(), mine = y.r === 'm' ? 'm' : 'g', win = S.end.w === mine;
   const rows = S.mans.map(p => { const e = S.e[p]; return `<tr><td>No.${e.no} ${S.names[p]}</td><td class="${e.out ? 'c' : ''}">${e.back ? '戻った' : e.out ? '捕まった' : '戻れなかった'}</td></tr>`; }).join('');
   res.innerHTML = `<div class="notice"><div class="k">閉店後の記録 ・ ${Math.floor(S.t / 60)}分${Math.floor(S.t % 60)}秒</div><h2>${S.end.w === 'm' ? 'マネキンの勝ち' : '夜警の勝ち'}</h2><p>${S.end.why}</p><p>あなたは${y.r === 'm' ? 'マネキン' : '夜警'}で、${win ? '勝ちました' : '負けました'}</p>
-    <table>${rows}</table><div class="bt"><button id="again" class="pri">もう一夜</button><button id="home">はじめの画面へ</button></div></div>`;
+    <table>${rows}</table>${NETI ? '<p class="wait">次の夜は、テレビの操作で始まります</p>' : '<div class="bt"><button id="again" class="pri">もう一夜</button><button id="home">はじめの画面へ</button></div>'}</div>`;
   res.style.display = 'flex'; itemTag.style.display = 'none'; for (const p in capTags) capTags[p].style.display = 'none'; mkGoal.style.display = mkMate.style.display = 'none'; for (const p in tags) tags[p].style.display = 'none'; try { sessionStorage.removeItem('mqgame'); } catch (e) {}
+  if (NETI) return;
   document.getElementById('again').onclick = () => { try { sessionStorage.setItem('mqnew', JSON.stringify({ role: y.r })); } catch (e) {} location.href = y.r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); };
   document.getElementById('home').onclick = () => { location.href = 'index.html'; }; }
 function finishFast() { SFX.mute(true); for (let k = 0; k < NIGHT * 4 + 8 && !ST.end; k++) step(0.25); SFX.mute(false); if (ST.end) SFX.end(ST.end.w); if (!ST.end) endNight('g', '時間切れ'); showResult(); }
@@ -1869,6 +2032,15 @@ function vis(m, dt) {
   v.mats = mqPoseMats(v.pose); return { x: m.x, z: m.z, face: -m.face, lift: (m.mv ? Math.abs(Math.sin(v.ph * Math.PI * 2)) * 0.018 : 0) + (m.back ? WIN_Y : 0), mats: v.mats }; }
 function decoyVis(d, i) { const key = FLOOR + ':' + i; if (!DMATS[key]) DMATS[key] = mqPoseMats(mqNorm(MQPOSES[d.p % MQPOSES.length])); return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: DMATS[key] }; }
 let shakeT = 0;
+// 通信対戦:届いた状態の変化に合わせて、このスマホの画面を動かす
+const NR = { ln: 0, pn: 0, out: {}, init: false };
+function netReact(y) { const S = ST;
+  if (!NR.init) { NR.init = true; NR.ln = S.log.reduce((a, e) => Math.max(a, e.n), 0); NR.pn = S.pm.reduce((a, e) => Math.max(a, e.n), 0); for (const p of S.mans) NR.out[p] = S.e[p].out; if (y.back) NR.back = true; NR.fx = S.ev.fxn || 0; }
+  for (const e of S.log) if (e.n > NR.ln) { NR.ln = e.n; if ((!e.w || e.w === 'you') && e.c !== 'you' && e.b !== 'you') flash(e.s, e.d); }
+  for (const e of S.pm) if (e.n > NR.pn) { NR.pn = e.n; if (e.w === 'you') flash(e.s, e.d, e.sub); }
+  for (const p of S.mans) { const m = S.e[p]; if (m.out && !NR.out[p]) { NR.out[p] = true; if (p === 'you' || m.by === 'you') captureFx(S.e[m.by] || y, m, m.how); } }
+  if ((S.ev.fxn || 0) > NR.fx) { NR.fx = S.ev.fxn; if (S.ev.fxk === 'lights' || S.ev.fxk === 'thunder') FX = S.ev.fxk; }
+  if (y.back && !NR.back) { NR.back = true; PMQ.x = y.home.sx; PMQ.z = y.home.sz; PMQ.face = Math.PI; GAME.ylift = WIN_Y; FREEZE = 999; } }
 const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: () => ST, ff: sec => { SFX.mute(true); for (let k = 0; k < sec * 10 && !ST.end; k++) step(0.1); SFX.mute(false); return ST.end; },
   passLock: k => passLock(k),
   _sim(role) { if (!GAME._m) { GAME._m = 1; SFX.mute(true); } ST = newGame(role); ST.openAt = window.OPENAT || 0; const y = ST.e.you; y.cpu = y.r === 'g' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) }; ST.youFloor = 0; ST.simAll = true; return ST; },   // 試験用:全員CPUで1夜
@@ -1880,13 +2052,13 @@ const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: 
     if (resShown) return; const y = me(), S = ST;
     if (!MOVING) { if (y.r === 'm') { if (!y.out && !y.back) { y.mv = Math.hypot(PMQ.vx, PMQ.vz) > 0.25; y.x = PMQ.x; y.z = PMQ.z; y.face = -PMQ.face; y.hide = boothAt(FLOOR, y.x, y.z); } }
       else { const dx = P.x - y.x, dz = P.z - y.z; y.mv = Math.hypot(dx, dz) > 0.002; y.x = P.x; y.z = P.z; y.face = Math.atan2(Math.sin(P.yaw), -Math.cos(P.yaw)); y.dash = DASH && y.stam > 0; } }
-    step(Math.min(dt, 0.1));
+    if (NETI) { NETC.apply(ST, dt); netReact(y); } else step(Math.min(dt, 0.1));
     // プレイヤーのマネキン:ショーウィンドウの印に立てば戻る
-    if (y.r === 'm' && !y.out && !y.back && !y.item.got && FLOOR === y.item.f && Math.hypot(y.x - y.item.x, y.z - y.item.z) < 0.9) { y.item.got = true; flash(`${y.item.name}を取り戻した!`, false, `次は 1Fの${y.home.side}へ`); }
+    if (!NETI && y.r === 'm' && !y.out && !y.back && !y.item.got && FLOOR === y.item.f && Math.hypot(y.x - y.item.x, y.z - y.item.z) < 0.9) { y.item.got = true; flash(`${y.item.name}を取り戻した!`, false, `次は 1Fの${y.home.side}へ`); }
     const atHome = y.r === 'm' && !y.out && !y.back && FLOOR === 1 && Math.hypot(y.x - y.home.x, y.z - y.home.z) < 0.7;
-    if (atHome && !(y.item.got && S.t >= (S.openAt || OPEN_AT))) { if (!GAME.homeMsg) flash(!y.item.got ? `${y.item.name}を取り戻してから戻れます` : `窓が開くまで あと${Math.ceil(OPEN_AT - S.t)}秒`); GAME.homeMsg = true; } else GAME.homeMsg = false;
-    if (atHome && y.item.got && S.t >= (S.openAt || OPEN_AT)) { arriveHome(y); PMQ.x = y.home.sx; PMQ.z = y.home.sz; PMQ.face = Math.PI; GAME.ylift = WIN_Y; FREEZE = 999; flash('ショーウィンドウに戻りました'); setTimeout(finishFast, 1800); }
-    if (y.r === 'm' && y.out && !GAME.caughtShown) { GAME.caughtShown = true; FREEZE = 999; setTimeout(() => { cut.classList.remove('on'); finishFast(); }, 3200); }
+    if (!NETI && atHome && !(y.item.got && S.t >= (S.openAt || OPEN_AT))) { if (!GAME.homeMsg) flash(!y.item.got ? `${y.item.name}を取り戻してから戻れます` : `窓が開くまで あと${Math.ceil(OPEN_AT - S.t)}秒`); GAME.homeMsg = true; } else GAME.homeMsg = false;
+    if (!NETI && atHome && y.item.got && S.t >= (S.openAt || OPEN_AT)) { arriveHome(y); PMQ.x = y.home.sx; PMQ.z = y.home.sz; PMQ.face = Math.PI; GAME.ylift = WIN_Y; FREEZE = 999; flash('ショーウィンドウに戻りました'); setTimeout(finishFast, 1800); }
+    if (y.r === 'm' && y.out && !GAME.caughtShown) { GAME.caughtShown = true; FREEZE = 999; setTimeout(() => { cut.classList.remove('on'); if (!NETI) finishFast(); }, 3200); }
     if (y.r === 'm' && !GAME.openMsg && S.t >= (S.openAt || OPEN_AT) && !y.out && !y.back) { GAME.openMsg = true; flash('ショーウィンドウが開いた', false, y.item.got ? `1Fの${y.home.side}へ` : `先に${y.item.name}を`); }
     if (y.r === 'g') { PMQ.x = -100; PMQ.z = -100; GAME.light = S.t < y.lightOff ? 0 : 1; }
     // 夜警の見た目(このページの階にいるとき)
@@ -1910,11 +2082,13 @@ const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: 
     if (!GAME.bell && S.t < 15 && NEW) { GAME.bell = 1; const b = () => { setTimeout(() => SFX.start(), 50); removeEventListener('pointerdown', b, true); }; addEventListener('pointerdown', b, true); }
     drawHud(); drawTags(); drawMarks(); },
   // 階を移るとき:自分を移動中にして保存
-  save(f, k, label) { const y = me(); y.tr = { to: f, k, t0: ST.t, dur: TRAVEL[k] || 5 }; y.mv = false; y.hide = -1; ST.saved = Date.now();
+  save(f, k, label) { const y = me(); y.tr = { to: f, k, t0: ST.t, dur: TRAVEL[k] || 5 }; y.mv = false; y.hide = -1; ST.saved = Date.now(); if (NETI) { NETC.act({ a: 'tr', f, k }); return; }
     try { sessionStorage.setItem('mqgame', JSON.stringify(ST)); } catch (e) {} } };
 window.__MQUI = true;
-window.addEventListener('pagehide', () => { if (!resShown && ST && !ST.end && !MOVING) { ST.saved = Date.now(); try { sessionStorage.setItem('mqgame', JSON.stringify(ST)); } catch (e) {} } });
+window.addEventListener('pagehide', () => { if (!NETI && !resShown && ST && !ST.end && !MOVING) { ST.saved = Date.now(); try { sessionStorage.setItem('mqgame', JSON.stringify(ST)); } catch (e) {} } });
+if (NETI) NETC.intro(() => flash(ROLE === 'm' ? `あなたはマネキン(${you.no}番)` : 'あなたは夜警', false, ROLE === 'm' ? `${you.item.f}階の${you.item.name}を取り戻して、1階の窓へ` : '動くマネキンを照らして捕まえよう'));
 if (NEW) cap(ROLE === 'm' ? `あなたはマネキン(${you.no}番)。${you.item.f}階の${you.item.name}を取り戻して、1階の窓へ` : 'あなたは夜警。動くマネキンを照らして捕まえよう');
+}   // MAIN
 })();
 
 loadMats().then(() => requestAnimationFrame(frame));
