@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>マネキンは動かない 3D試作(2階・第5版)</title>
+<style>
+html,body{margin:0;height:100%;background:#05070c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:'BIZ UDGothic',sans-serif;color:#efe6d2;letter-spacing:.05em}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;left:0;right:0;top:0;height:40px;display:flex;align-items:center;gap:16px;padding:0 max(16px,env(safe-area-inset-left));background:rgba(24,32,60,.85);border-bottom:1px solid #b8944a;font-size:13px}
+#bar b{color:#ddbe6e;font-size:18px}
+#bar span{color:#98a1b6}
+#bar #v{margin-left:auto}
+#bar button{font:inherit;font-size:12px;color:#98a1b6;background:rgba(24,32,60,.9);border:1px solid #39436b;padding:5px 10px}
+#fps{font-variant-numeric:tabular-nums}
+.pad{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border:1.5px solid rgba(239,230,210,.3);border-radius:50%;pointer-events:none;opacity:.55}
+.pad i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(239,230,210,.16);border:1.5px solid rgba(221,190,110,.7)}
+.pad span{position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center;font-size:11px;color:#98a1b6}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#05070c;font-size:16px;z-index:9}
+@media (orientation:portrait){#rot{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar"><b>2F</b><span id="md">3D試作・夜警の目線</span><span id="ld">材質を読み込み中</span><span id="fps"></span><button id="v">マネキンの目線へ</button><button id="q" style="margin-left:8px">画質 高</button></div>
+<div class="pad" id="pm"><i></i><span>移動</span></div>
+<div class="pad" id="pl"><i></i><span>見回す</span></div>
+<div id="rot">スマホを横向きにしてください</div>
+<script src="c.v1.p0.js"></script><script src="d2.v1.p0.js"></script><script src="d2.v1.p1.js"></script><script>(0, eval)(__P.c); (0, eval)(__P.d2); __P = null;</script>
+<script>
+/* 3D試作(品質B・第3版):夜警の人物と動きにQuaternius(CC0)、家具・照明・植物にPoly Haven(CC0)を加えた。
+   床・壁・木・布にPoly Havenの材質(CC0)、マネキンにPrototyping Mannequin(CC0、burning_barb)を使う。
+   それ以外の形と看板はプログラムで作る
+   立体マネキン、しわのある服、材質ごとの細かな凹凸、懐中電灯の影、床の映り込み、光の筋、物の接する所の陰り(SSAO)、輪郭のなめらか化(FXAA) */
+'use strict';
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');
+
+/* ================= 形 ================= */
+function FBuf() { let a = new Float32Array(1 << 20), n = 0;
+  return { push(...x) { if (n + x.length > a.length) { const b = new Float32Array(a.length * 2); b.set(a); a = b; } for (let i = 0; i < x.length; i++) a[n++] = x[i]; return n; },
+    get length() { return n; }, set length(v) { n = v; }, splice(i) { const r = a.slice(i, n); n = i; return r; }, arr() { const r = a.slice(0, n); a = new Float32Array(16); return r; } }; }
+const V = FBuf();   // 位置3 法線3 色3 粗さ 金属 発光 材質
+const ID = { plain: 0, marble: 1, carpet: 2, wall: 3, sign: 4, cloth: 5, wood: 6, carpet2: 7, ceil: 8, poster: 9, glass: 10, knit: 11 };
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+function tri(a, b, c, na, nb, nc, m) { for (const [p, n] of [[a, na], [b, nb], [c, nc]]) V.push(p[0], p[1], p[2], n[0], n[1], n[2], m.c[0], m.c[1], m.c[2], m.r, m.mt, m.e || 0, m.id || 0); }
+function quad(a, b, c, d, m) { const n = norm(cross(sub(b, a), sub(c, a))); tri(a, b, c, n, n, n, m); tri(a, c, d, n, n, n, m); }
+function box(x0, y0, z0, x1, y1, z1, m, skipBottom = true) {
+  const p = (x, y, z) => [x, y, z];
+  quad(p(x0, y1, z0), p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), m); if (!skipBottom) quad(p(x0, y0, z1), p(x0, y0, z0), p(x1, y0, z0), p(x1, y0, z1), m);
+  quad(p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1), m); quad(p(x1, y0, z0), p(x0, y0, z0), p(x0, y1, z0), p(x1, y1, z0), m);
+  quad(p(x1, y0, z1), p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), m); quad(p(x0, y0, z0), p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), m);
+}
+// 角を丸めた箱(たたんだ服・台の天板など)
+function rbox(x0, y0, z0, x1, y1, z1, rr, m) {
+  box(x0 + rr, y0, z0, x1 - rr, y1, z1, m); box(x0, y0, z0 + rr, x1, y1, z1 - rr, m);
+  for (const [x, z] of [[x0 + rr, z0 + rr], [x1 - rr, z0 + rr], [x0 + rr, z1 - rr], [x1 - rr, z1 - rr]]) cylY(x, z, y0, y1, rr, m, 8, true);
+}
+function ellipsoid(c, r, basis, m, seg = 20) {
+  const [ex, ey, ez] = basis || [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const P = (u, v) => { const x = Math.cos(v) * Math.cos(u), y = Math.sin(v), z = Math.cos(v) * Math.sin(u);
+    const lp = [x * r[0], y * r[1], z * r[2]], ln = norm([x / r[0], y / r[1], z / r[2]]);
+    return [add(c, add(add(mul(ex, lp[0]), mul(ey, lp[1])), mul(ez, lp[2]))), norm(add(add(mul(ex, ln[0]), mul(ey, ln[1])), mul(ez, ln[2])))]; };
+  const hs = seg >> 1;
+  for (let i = 0; i < seg; i++) for (let j = 0; j < hs; j++) {
+    const u0 = i / seg * Math.PI * 2, u1 = (i + 1) / seg * Math.PI * 2, v0 = -Math.PI / 2 + j / hs * Math.PI, v1 = -Math.PI / 2 + (j + 1) / hs * Math.PI;
+    const a = P(u0, v0), b = P(u1, v0), cc = P(u1, v1), d = P(u0, v1);
+    tri(a[0], d[0], cc[0], a[1], d[1], cc[1], m); tri(a[0], cc[0], b[0], a[1], cc[1], b[1], m);
+  }
+}
+function tube(a, b, ra, rb, m, seg = 16, cap = true) {
+  const ax = norm(sub(b, a)), t = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u = norm(cross(ax, t)), v = cross(ax, u), L = Math.hypot(...sub(b, a));
+  for (let i = 0; i < seg; i++) {
+    const t0 = i / seg * Math.PI * 2, t1 = (i + 1) / seg * Math.PI * 2;
+    const d0 = add(mul(u, Math.cos(t0)), mul(v, Math.sin(t0))), d1 = add(mul(u, Math.cos(t1)), mul(v, Math.sin(t1)));
+    const k = (ra - rb) / L, n0 = norm(add(d0, mul(ax, k))), n1 = norm(add(d1, mul(ax, k)));
+    const p0 = add(a, mul(d0, ra)), p1 = add(a, mul(d1, ra)), q0 = add(b, mul(d0, rb)), q1 = add(b, mul(d1, rb));
+    tri(p0, q1, p1, n0, n1, n1, m); tri(p0, q0, q1, n0, n0, n1, m);
+  }
+  if (cap) { ellipsoid(a, [ra, ra, ra], null, m, seg); ellipsoid(b, [rb, rb, rb], null, m, seg); }
+}
+function cylY(x, z, y0, y1, r, m, seg = 20, capTop = true) {
+  tube([x, y0, z], [x, y1, z], r, r, m, seg, false);
+  if (capTop) for (let i = 0; i < seg; i++) { const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2; tri([x, y1, z], [x + Math.cos(a1) * r, y1, z + Math.sin(a1) * r], [x + Math.cos(a0) * r, y1, z + Math.sin(a0) * r], [0, 1, 0], [0, 1, 0], [0, 1, 0], m); }
+}
+
+/* ================= 材質 ================= */
+const M = {
+  resin: { c: [0.88, 0.87, 0.84], r: 0.2, mt: 0 }, resinB: { c: [0.06, 0.06, 0.065], r: 0.25, mt: 0 }, seam: { c: [0.5, 0.49, 0.47], r: 0.45, mt: 0 },
+  marble: { c: [1, 1, 1], r: 0.22, mt: 0, id: 20 }, carpet: { c: [0.36, 0.055, 0.085], r: 1.15, mt: 0, id: 21 }, carpet2: { c: [0.06, 0.085, 0.2], r: 1.15, mt: 0, id: 21 },
+  wall: { c: [0.72, 0.7, 0.66], r: 0.95, mt: 0, id: 22 }, ceil: { c: [0.62, 0.61, 0.6], r: 1.0, mt: 0, id: 40 },
+  brass: { c: [0.92, 0.72, 0.4], r: 0.25, mt: 1 }, chrome: { c: [0.92, 0.92, 0.94], r: 0.12, mt: 1 }, steel: { c: [0.7, 0.71, 0.74], r: 0.35, mt: 1 }, brushed: { c: [1, 1, 1], r: 0.55, mt: 1, id: 31 },
+  dark: { c: [0.05, 0.055, 0.07], r: 0.6, mt: 0 }, wood: { c: [1, 1, 1], r: 1.0, mt: 0, id: 23 }, woodL: { c: [1, 1, 1], r: 1.0, mt: 0, id: 24 },
+  navy: { c: [0.06, 0.08, 0.17], r: 1.0, mt: 0, id: 29 }, sign: { c: [1, 1, 1], r: 0.4, mt: 0, e: 1, id: ID.sign }, poster: { c: [1, 1, 1], r: 0.3, mt: 0, e: 0, id: ID.poster },
+  exit: { c: [0.15, 0.85, 0.45], r: 0.4, mt: 0, e: 3.0 }, amber: { c: [1.0, 0.6, 0.2], r: 0.4, mt: 0, e: 4.0 }, lampOff: { c: [0.55, 0.55, 0.58], r: 0.2, mt: 0 },
+  warm: { c: [1.0, 0.86, 0.62], r: 0.3, mt: 0, e: 5.0 }, glass: { c: [0.6, 0.66, 0.72], r: 0.05, mt: 0, id: ID.glass },
+};
+const cloth = (c, knit) => ({ c, r: 1.0, mt: 0, id: knit ? 26 : 25 });   // 25 無地の布(スエード) 26 パイル地
+const BOUCLE = { c: [0.92, 0.92, 0.92], r: 1.0, mt: 0, id: 27 }, DENIM = { c: [1, 1, 1], r: 1.0, mt: 0, id: 28 };
+
+/* ================= マネキン(Prototyping Mannequin を部位に分けてポーズを付ける) ================= */
+const MQDATA = __D.MQDATA;
+const MQ = (() => { const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer; const d = MQDATA;
+  return { P: new Float32Array(b(d.P)), N: new Int8Array(b(d.N)), S: new Uint8Array(b(d.S)), K: new Uint8Array(b(d.K)), I: new Uint16Array(b(d.I)) }; })();
+// 部位: 0腰から下 1胸 2頭 3/4上腕 5/6前腕 7/8手 9/10もも 11/12すね 13/14足(奇数=-x側、偶数=+x側)
+const MP = { waist: [0, 1.113, 0.063], neck: [0, 1.474, 0.024], sh: [0.178, 1.338, 0.039], el: [0.421, 1.341, 0.04], wr: [0.6905, 1.344, 0.044], hip: [0.084, 0.841, 0.03], kn: [0.128, 0.455, 0.016], an: [0.158, 0.077, 0.012] };
+const MT = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+const MRx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; };
+const MRy = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
+const MRz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
+const M4 = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
+const about = (p, R) => M4(M4(MT(p[0], p[1], p[2]), R), MT(-p[0], -p[1], -p[2]));
+const sideP = (p, sd) => [p[0] * sd, p[1], p[2]];
+// pose: sh[[下げ,前],[下げ,前]] el[曲げ,曲げ] hp[[前,開き],..] kn[曲げ,..] tw(胸のひねり) hd(首) y(台の高さ)
+// ポーズの候補(おとりとプレイヤーで同じ)。wide:腕や脚を大きく広げる形(壁や棚のそばでは選ばない)
+const MQPOSES = [
+  { sh: [[1.3, 0.3], [1.2, -0.2]], el: [0.4, 0.6], hp: [[0.1, 0.03], [-0.1, 0.03]], kn: [0.1, 0], tw: 0.2, hd: 0.3 },
+  { sh: [[1.38, 0.0], [0.6, 0.5]], el: [0.1, 1.5], hp: [[0.0, 0.04], [0.0, 0.04]], kn: [0, 0], hd: -0.4 },
+  { sh: [[1.25, 0.2], [1.3, 0.0]], el: [0.6, 0.3], hp: [[0.05, 0.03], [-0.05, 0.03]], kn: [0, 0.06], hd: 0.5 },
+  { sh: [[0.5, 0.9], [1.3, 0.05]], el: [0.3, 0.2], hp: [[0.25, 0], [-0.08, 0.03]], kn: [0.3, 0], hd: -0.2, wide: 1 },
+  { sh: [[1.35, -0.2], [1.0, 0.5]], el: [0.1, 1.4], hp: [[0.0, 0.06], [0.0, 0.06]], kn: [0, 0], hd: 0.1 },
+  { sh: [[1.36, 0.0], [1.3, 0.0]], el: [0.15, 0.2], hp: [[0.05, 0.03], [-0.05, 0.03]], kn: [0, 0.04], hd: 0.4 },
+  { sh: [[1.2, 0.5], [1.38, 0.0]], el: [1.1, 0.1], hp: [[0.15, 0.0], [-0.05, 0.04]], kn: [0.2, 0], hd: -0.3 },
+  { sh: [[0.55, 0.85], [1.25, 0.1]], el: [1.4, 0.3], hp: [[0.12, 0.03], [-0.05, 0.03]], kn: [0.15, 0], hd: 0.3, wide: 1 },
+  { sh: [[1.35, 0.0], [0.4, -0.6]], el: [0.1, 1.2], hp: [[0.0, 0.05], [0.0, 0.05]], kn: [0, 0], hd: -0.4, tw: 0.25, wide: 1 },
+  { sh: [[1.2, -0.55], [1.15, 0.6]], el: [0.5, 0.95], hp: [[0.75, 0.02], [-0.18, 0]], kn: [1.05, 0.06], tw: 0.15, hd: 0.35, wide: 1 },
+  { sh: [[1.3, 0.25], [0.9, 0.6]], el: [0.3, 1.2], hp: [[0.08, 0.03], [-0.04, 0.03]], kn: [0.12, 0], hd: 0.4 },
+  { sh: [[0.25, 0.0], [0.25, 0.0]], el: [0.2, 0.2], hp: [[0.05, 0.08], [-0.05, 0.08]], kn: [0, 0], hd: 0.2, wide: 1 }];
+function mannequin(x, z, face, pose, finish = 'white', stand = true) { if (!(x === 0 && z === 0)) pose = { ...MQPOSES[Math.floor(Math.random() * MQPOSES.length)], y: pose.y || 0 };
+  const y0 = pose.y || 0, base = M4(MT(x, y0, z), MRy(-face)), S = new Array(15);
+  S[0] = base; S[1] = M4(base, about(MP.waist, M4(MRy(pose.tw || 0), MRx(-(pose.lean || 0))))); S[2] = M4(S[1], about(MP.neck, M4(MRy(pose.hd || 0), MRx(pose.nod || 0))));
+  for (const [k, sd] of [[0, -1], [1, 1]]) {
+    const sh = pose.sh[k], hp = pose.hp[k];
+    S[3 + k] = M4(S[1], about(sideP(MP.sh, sd), M4(MRx(-sh[1]), MRz(-sd * sh[0]))));
+    S[5 + k] = M4(S[3 + k], about(sideP(MP.el, sd), MRy(-sd * pose.el[k])));
+    S[7 + k] = M4(S[5 + k], about(sideP(MP.wr, sd), M4(MRy(-sd * 0.15), MRz(-sd * 0.1))));
+    S[9 + k] = M4(S[0], about(sideP(MP.hip, sd), M4(MRx(-hp[0]), MRz(sd * (hp[1] || 0)))));
+    S[11 + k] = M4(S[9 + k], about(sideP(MP.kn, sd), MRx(pose.kn[k])));
+    S[13 + k] = M4(S[11 + k], about(sideP(MP.an, sd), MRx(-(pose.kn[k] - hp[0]) * 0.3)));
+  }
+  finish = 'white'; const body = finish === 'black' ? M.resinB : M.resin, jm = finish === 'black' ? { c: [0.3, 0.3, 0.31], r: 0.4, mt: 0 } : M.seam;
+  const tp = (m, i) => { const P = MQ.P; return [m[0] * P[i * 3] + m[4] * P[i * 3 + 1] + m[8] * P[i * 3 + 2] + m[12], m[1] * P[i * 3] + m[5] * P[i * 3 + 1] + m[9] * P[i * 3 + 2] + m[13], m[2] * P[i * 3] + m[6] * P[i * 3 + 1] + m[10] * P[i * 3 + 2] + m[14]]; };
+  const tn = (m, i) => { const N = MQ.N, a = N[i * 3] / 127, b = N[i * 3 + 1] / 127, c = N[i * 3 + 2] / 127; return norm([m[0] * a + m[4] * b + m[8] * c, m[1] * a + m[5] * b + m[9] * c, m[2] * a + m[6] * b + m[10] * c]); };
+  const I = MQ.I;
+  for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], ma = S[MQ.S[a]], mb = S[MQ.S[b]], mc = S[MQ.S[c]];
+    tri(tp(ma, a), tp(mb, b), tp(mc, c), tn(ma, a), tn(mb, b), tn(mc, c), MQ.K[a] ? jm : body); }
+  if (false && stand) { const w = (p) => { const m = base; return [m[0] * p[0] + m[8] * p[2] + m[12], p[1] + m[13], m[2] * p[0] + m[10] * p[2] + m[14]]; };
+    const g = w([0, 0, -0.32]); cylY(g[0], g[2], g[1], g[1] + 0.014, 0.2, M.chrome, 28); tube(add(g, [0, 0.014, 0]), w([0, 0.9, -0.075]), 0.011, 0.011, M.chrome, 10, false); }
+}
+
+/* ================= 服(厚みのある形・袖・ハンガー) ================= */
+// 服はUV付きで家具と同じ箱(MV)に入れる。材質は布の画像をUV(メートル)で貼る:id 160 + 材質の層
+const MV = FBuf();
+function mtri(a, b, c, na, nb, nc, ua, ub, uc, col, m) { for (const [p, n, u] of [[a, na, ua], [b, nb, ub], [c, nc, uc]]) MV.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], m[0], m[1], m[2], m[3], u[0], u[1]); }
+const FAB = { suede: 5, terry: 6, boucle: 7, denim: 8, velvet: 9, jersey: 23, corduroy: 24, jacquard: 25, fleece: 26, gingham: 27, satin: 28, herring: 29, teddy: 30, fauxfur: 31, wleather: 32 };
+const GT = {   // 長さ・肩幅・厚み・袖の長さ・すその広がり
+  shirt: { L: 0.74, W: 0.44, D: 0.075, S: 0.6, flare: 0.0, fab: 'jersey' }, knit: { L: 0.64, W: 0.47, D: 0.1, S: 0.58, flare: -0.04, fab: 'fleece' },
+  coat: { L: 1.02, W: 0.5, D: 0.12, S: 0.64, flare: 0.08, fab: 'herring' }, jacket: { L: 0.76, W: 0.5, D: 0.11, S: 0.62, flare: 0.02, fab: 'corduroy' },
+  skirt: { L: 0.62, W: 0.42, D: 0.08, S: 0, flare: 0.3, fab: 'satin' }, dress: { L: 0.98, W: 0.4, D: 0.075, S: 0.12, flare: 0.38, fab: 'satin' }, pants: { L: 0.95, W: 0.36, D: 0.06, S: 0, flare: 0.0, fab: 'denim' } };
+// (x, z) にフック。rd = レールの向き(単位ベクトル [x, z])。服の幅はレールに直角
+function garment(x, z, rd, type, col, ph, top = 1.62, fab = null) { if (!arguments[8] && gmodOf(type)) { if (hasModel(gmodOf(type)[0])) return garmentModel(x, z, rd, type, col, top); if (!propgReady()) { const a = [...arguments]; (window.__GQ = window.__GQ || []).push(() => hasModel(gmodOf(type)[0]) ? garmentModel(x, z, rd, type, col, top) : garment(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], true)); return; } }
+  const g = GT[type], F = FAB[fab || g.fab], colored = F === 7 || F === 8 || F === 25 || F === 27, c = colored ? [0.72, 0.72, 0.72] : col.map(v => Math.min(v, 0.3) * (0.85 + 0.3 * rnd()));
+  const ja = (rnd() - 0.5) * 0.28, jc = Math.cos(ja), js = Math.sin(ja), rr = [rd[0] * jc - rd[1] * js, rd[0] * js + rd[1] * jc];
+  const m = [1.0, 0, 0, 160 + F], wv = [-rr[1], rr[0]], tv = rr, Lr = g.L * (0.95 + rnd() * 0.1);                 // 幅の向き、厚みの向き(レール方向)
+  const P = (u, s, h) => [x + wv[0] * u + tv[0] * s, h, z + wv[1] * u + tv[1] * s];
+  const NS = 22, NV = 13, rings = [];
+  const yTop = top - 0.07;
+  for (let j = 0; j <= NV; j++) { const v = j / NV, ring = [];
+    const a = (g.W / 2) * (v < 0.1 ? 0.94 + v * 0.6 : v < 0.55 ? 1.0 - (v - 0.1) * 0.22 : 0.9 + (v - 0.55) * (0.22 + g.flare * 2.2)) , b = (g.D / 2) * (0.75 + 0.25 * Math.sin(Math.PI * Math.min(1, v * 1.4)));
+    for (let i = 0; i <= NS; i++) { const th = i / NS * Math.PI * 2, ct = Math.cos(th), st = Math.sin(th);
+      const fold = (Math.sin(th * 7 + ph) * 0.6 + Math.sin(th * 12 + ph * 1.7) * 0.4) * 0.016 * Math.pow(v, 1.3) + Math.sin(v * 9 + ph) * 0.004;
+      const h = yTop - 0.065 * Math.abs(ct) * (1 - Math.min(1, v * 3)) - v * Lr + Math.sin(th * 3 + ph) * 0.008 * v;
+      ring.push({ p: P(ct * (a + fold), st * (b + fold * 0.4), h), u: th / (Math.PI * 2) * Math.PI * (a + b), v: v * Lr }); }
+    rings.push(ring); }
+  const nrm = (j, i) => { const r = rings[j], a = r[(i + 1) % NS].p, b = r[(i + NS - 1) % NS].p, c = rings[Math.min(NV, j + 1)][i].p, d = rings[Math.max(0, j - 1)][i].p; return norm(cross(sub(a, b), sub(d, c))); };
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NS; i++) { const A = rings[j][i], B = rings[j][i + 1], C = rings[j + 1][i + 1], D = rings[j + 1][i];
+    const na = nrm(j, i % NS), nb = nrm(j, (i + 1) % NS), nc = nrm(j + 1, (i + 1) % NS), nd = nrm(j + 1, i % NS);
+    mtri(A.p, B.p, C.p, na, nb, nc, [A.u, A.v], [B.u, B.v], [C.u, C.v], c, m); mtri(A.p, C.p, D.p, na, nc, nd, [A.u, A.v], [C.u, C.v], [D.u, D.v], c, m); }
+  // 肩(上をふさぐ)
+  const t0 = rings[0], cen = P(0, 0, yTop + 0.012);
+  for (let i = 0; i < NS; i++) mtri(cen, t0[i + 1].p, t0[i].p, [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0], [t0[i + 1].u, 0], [t0[i].u, 0], c, m);
+  // 袖:肩の端から体の横に沿って下へ
+  if (g.S > 0.05) for (const sd of [-1, 1]) { const a0 = g.W / 2 + 0.01, s0 = P(sd * a0, 0.004, yTop - 0.07), s1 = P(sd * (a0 + 0.012), 0.018 * Math.sin(ph + sd), yTop - 0.07 - g.S);
+    const ax = norm(sub(s1, s0)), u0 = norm(cross(ax, [tv[0], 0, tv[1]])), v0 = cross(ax, u0), NSl = 12, NL = 6;
+    for (let k = 0; k < NL; k++) for (let i = 0; i < NSl; i++) { const q = (kk, ii) => { const t = kk / NL, th = ii / NSl * Math.PI * 2, r = (0.05 - 0.012 * t) * (1 + 0.08 * Math.sin(th * 3 + ph + kk)), cpos = add(s0, mul(sub(s1, s0), t));
+        const d = add(mul(u0, Math.cos(th) * r * 0.75), mul(v0, Math.sin(th) * r)); return { p: add(cpos, d), n: norm(d), uv: [th * 0.05, t * g.S] }; };
+      const A = q(k, i), B = q(k, i + 1), C = q(k + 1, i + 1), D = q(k + 1, i); mtri(A.p, B.p, C.p, A.n, B.n, C.n, A.uv, B.uv, C.uv, c, m); mtri(A.p, C.p, D.p, A.n, C.n, D.n, A.uv, C.uv, D.uv, c, m); } }
+  // えり(シャツ・上着)
+  if (type === 'shirt' || type === 'jacket' || type === 'coat') tube(P(0, -0.012, yTop + 0.005), P(0, 0.012, yTop + 0.005), 0.055, 0.05, { c: c.map(v => v * 0.9), r: 0.9, mt: 0 }, 12, false);
+  // ハンガー(木)とフック
+  const hw = g.W / 2 - 0.015, hangerM = { c: [0.32, 0.2, 0.11], r: 0.45, mt: 0 };
+  tube(P(-hw, 0, yTop - 0.045), P(0, 0, yTop + 0.02), 0.011, 0.011, hangerM, 8, false); tube(P(0, 0, yTop + 0.02), P(hw, 0, yTop - 0.045), 0.011, 0.011, hangerM, 8, false);
+  tube(P(0, 0, yTop + 0.02), P(0, 0, top + 0.035), 0.0035, 0.0035, { c: [0.75, 0.75, 0.78], r: 0.35, mt: 1 }, 6, false);
+}
+function rack(x0, z0, x1, z1, items, top = 1.62) {   // 両端に柱のある一本のレール。items: [[種類, 色, 布]...]
+  const L = Math.hypot(x1 - x0, z1 - z0), rd = [(x1 - x0) / L, (z1 - z0) / L], ch = { c: [0.78, 0.6, 0.34], r: 0.3, mt: 1 };
+  rackFrame(x0, z0, x1, z1, top, ch, rd, L);
+  const n = Math.floor((L - 0.3) / 0.1); for (let i = 0; i < n; i++) { const t = (0.15 + i * 0.1 + (rnd() - 0.5) * 0.02) / L, it = items[Math.floor(i / 3) % items.length];
+    garment(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, rd, it[0], it[1], rnd() * 6, top, it[2]); }
+}
+function roundRack(cx, cz, items, top = 1.32) {
+  const ch = { c: [0.78, 0.6, 0.34], r: 0.3, mt: 1 }; cylY(cx, cz, 0, top + 0.02, 0.025, ch, 10); cylY(cx, cz, 0, 0.03, 0.42, ch, 28);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, rd = [Math.cos(a), Math.sin(a)]; tube([cx, top + 0.02, cz], [cx + rd[0] * 0.66, top + 0.02, cz + rd[1] * 0.66], 0.012, 0.012, ch, 8, true);
+    for (let j = 0; j < 4; j++) { const r = 0.24 + j * 0.12, it = items[(k + j) % items.length]; garment(cx + rd[0] * r, cz + rd[1] * r, rd, it[0], it[1], rnd() * 6, top, it[2]); } }
+}
+function foldedStack(x, z, y, n, col, w = 0.34, d = 0.3) { if (!arguments[7] && !propgReady()) { const a = [...arguments]; (window.__GQ = window.__GQ || []).push(() => foldedStack(a[0], a[1], a[2], a[3], a[4], a[5], a[6], hasModel('fshirt') ? 0 : 1)); return; }
+  if (!arguments[7] && hasModel('fshirt') && n > 0) { const b = mbb('fshirt'), along = w >= d, bw = b[3] - b[0], bd = b[5] - b[2], tm = col.map(v => Math.min(1.5, Math.min(v, 0.32) * 2.2));
+    let pD = 0.25; try { TRK; pD = 0.5; } catch (e) {}   // ときどきたたんだジーンズの山にする(3階のワゴンは多めに)。DENIM FOLDED(vmmaniac、CC BY 4.0)
+    if (hasModel('denimF') && rnd() < pD) { const e = mbb('denimF'), sy = Math.min(0.16, n * 0.033) / (e[4] - e[1]); placeModelS('denimF', x + w / 2, y - e[1] * sy, z + d / 2, along ? 0 : Math.PI / 2, (along ? w : d) / (e[3] - e[0]), sy, (along ? d : w) / (e[5] - e[2]), (e[0] + e[3]) / 2, (e[2] + e[5]) / 2, [[1, 1, 1], [0.7, 0.75, 0.85], [1.15, 1.1, 1.05]][Math.floor(rnd() * 3)]); return; }
+    const hh = (b[4] - b[1]) * 0.6 * 1.14;   // 段のあいだを少しあけ、上下の段が食い込んで模様のようにちらつかないように。 重ねた全部の段を、たたんだシャツのモデルで(下の段ほどわずかにずらす)
+    for (let k = 0; k < n; k++) { const j = (rnd() - 0.5) * 0.012; placeModelS('fshirt', x + w / 2 + j, y - b[1] * 0.6 + k * hh, z + d / 2 + j, (along ? 0 : Math.PI / 2) + (rnd() - 0.5) * 0.06, (along ? w : d) / bw, 0.6, (along ? d : w) / bd, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2, tm); }
+    return; }
+  for (let k = 0; k < n; k++) { const j = (rnd() - 0.5) * 0.015; rbox(x + j, y, z + j, x + w + j, y + 0.036, z + d + j, 0.018, cloth(col.map(v => Math.min(v, 0.32)), true)); y += 0.036; }
+}
+// 看板とポスター:UV付きの面(id 4 / 9)。中心c、右向きr、幅w、高さh
+const SIGNS = [];
+function texQuad(c, r, w, h, id, k, em = 0) { const up = [0, 1, 0], n = norm(cross(r, up)), hw = mul(r, w / 2), hh = [0, h / 2, 0];
+  const a = sub(sub(c, hw), hh), b = sub(add(c, hw), hh), cc = add(add(c, hw), hh), d = add(sub(c, hw), hh), col = [k, 0, 0], m = [0.4, 0, em, id];
+  mtri(a, b, cc, n, n, n, [0, 1], [1, 1], [1, 0], col, m); mtri(a, cc, d, n, n, n, [0, 1], [1, 0], [0, 0], col, m); }
+function sign(c, r, w, h, text, st = 'base') { const key = text + '|' + st; let k = SIGNS.findIndex(q => q.key === key); if (k < 0) { k = SIGNS.length; SIGNS.push({ key, text, st, a: w / h }); } texQuad(c, r, w, h, 4, k, st === 'exitG' ? 1 : 0); }
+// 試着室のカーテン(波打つ布)
+function curtain(x0, z0, x1, z1, y0, y1, col) {   // カーテン(Curtain Flannel、lugsserg、CC BY 4.0)を幅・高さに合わせて掛ける
+  if (!propgReady()) { (window.__GQ = window.__GQ || []).push(() => curtain(x0, z0, x1, z1, y0, y1, col)); return; }
+  if (hasModel('curtain')) { const b = mbb('curtain'), Lc = Math.hypot(x1 - x0, z1 - z0); placeModelS('curtain', (x0 + x1) / 2, y0 - b[1] * (y1 - y0) / (b[4] - b[1]), (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0), Lc / (b[3] - b[0]), (y1 - y0) / (b[4] - b[1]), 0.8, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2, col.map(v => Math.min(1.3, v * 1.6))); return; }
+  const L = Math.hypot(x1 - x0, z1 - z0), rd = [(x1 - x0) / L, (z1 - z0) / L], nv = [rd[1], -rd[0]], N = 28, m = [1.0, 0, 0, 160 + FAB.velvet];
+  const p = (i, j) => { const t = i / N, y = y0 + (y1 - y0) * j, w = Math.sin(t * Math.PI * 9) * 0.035 * (0.6 + 0.4 * j); return [x0 + (x1 - x0) * t + nv[0] * w, y, z0 + (z1 - z0) * t + nv[1] * w]; };
+  const nn = (i) => { const t = i / N, dw = Math.cos(t * Math.PI * 9) * 0.035 * Math.PI * 9 / L; return norm([nv[0] - rd[0] * dw, 0, nv[1] - rd[1] * dw]); };
+  for (let i = 0; i < N; i++) for (let j = 0; j < 6; j++) { const a = p(i, j / 6), b = p(i + 1, j / 6), c = p(i + 1, (j + 1) / 6), d = p(i, (j + 1) / 6), na = nn(i), nb = nn(i + 1);
+    const ua = [i / N * L, (1 - j / 6) * (y1 - y0)], ub = [(i + 1) / N * L, ua[1]], uc = [ub[0], (1 - (j + 1) / 6) * (y1 - y0)], ud = [ua[0], uc[1]];
+    mtri(a, b, c, na, nb, nb, ua, ub, uc, col, m); mtri(a, c, d, na, nb, na, ua, uc, ud, col, m); }
+  tube([x0, y1 + 0.03, z0], [x1, y1 + 0.03, z1], 0.012, 0.012, M.brass, 8, true); }
+
+/* ================= 売り場(2階・広げた版) ================= */
+const FW = 27, FD = 22, H = 3.8;
+const COL = [[0.3, 0.05, 0.07], [0.36, 0.28, 0.19], [0.07, 0.1, 0.2], [0.22, 0.16, 0.26], [0.42, 0.4, 0.36], [0.09, 0.17, 0.12], [0.34, 0.17, 0.13]];
+const COLM = [[0.05, 0.06, 0.1], [0.1, 0.105, 0.115], [0.2, 0.16, 0.12], [0.38, 0.39, 0.4], [0.07, 0.09, 0.14]];
+// 床:奥の中央に、1階から上ってくるエスカレーターの穴(EH2)をあける
+const EH2 = [9.2, 0.8, 16.9, 2.6];
+{ const [hx0, hz0, hx1, hz1] = EH2; const FLOOR2M = { c: [0.62, 0.45, 0.33], r: 0.42, mt: 0, id: 24 }, fq = (x0, z0, x1, z1) => quad([x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], FLOOR2M);
+  fq(0, hz1, FW, FD); fq(0, 0, FW, hz0); fq(0, hz0, hx0, hz1); fq(hx1, hz0, FW, hz1); }
+// エスカレーター(奥の中央・x方向):手前の列(z 1.0〜2.4)は1階へ下りる穴、奥の列(z 2.8〜4.2)は3階へ上る
+{ const [x0, z0, x1, z1] = EH2, D = 4.6, DK = { c: [0.012, 0.012, 0.014], r: 0.9, mt: 0 };
+  quad([x0, 0, z0], [x1, 0, z0], [x1, -D, z0], [x0, -D, z0], DK); quad([x1, 0, z1], [x0, 0, z1], [x0, -D, z1], [x1, -D, z1], DK); quad([x0, 0, z1], [x0, 0, z0], [x0, -D, z0], [x0, -D, z1], DK); quad([x1, 0, z0], [x1, 0, z1], [x1, -D, z1], [x1, -D, z0], DK);
+  quad([x0, -D, z1], [x1, -D, z1], [x1, -D, z0], [x0, -D, z0], DK);
+  { const za = 1.0, zb = 2.4, n = 22, xt = x1 - 1.0, xb = x0 + 0.8, dx = (xt - xb) / n, dy = D / n;   // 下り(1階へ):東の端が2階の床、西へ沈む
+    box(xt, -0.05, za, x1, 0, zb, M.brushed); for (let i = 0; i < n; i++) box(xt - (i + 1) * dx, -(i + 1) * dy, za + 0.08, xt - i * dx + 0.01, -i * dy, zb - 0.08, i % 2 ? M.dark : { ...M.dark, c: [0.08, 0.08, 0.09] });
+    for (const z of [za, zb]) { quad([x1, 0.06, z], [xt, 0.06, z], [xt, 1.0, z], [x1, 1.0, z], M.glass); quad([xt, 0.06, z], [xb, -D + 0.06, z], [xb, -D + 1.0, z], [xt, 1.0, z], M.glass);
+      tube([x1, 1.02, z], [xt, 1.02, z], 0.04, 0.04, M.resinB, 10, true); tube([xt, 1.02, z], [xb, -D + 1.02, z], 0.04, 0.04, M.resinB, 10, true); } }
+  { const za = 2.8, zb = 4.2, xa = x0, xb = x1, run = 1.0, n = 20, e1 = xa + run, e2 = xb - run, dy = H / n, dx = (e2 - e1) / n;   // 上り(3階へ):西の端が2階の床、東へ上って天井の穴へ
+    box(xa, 0, za, e1, 0.05, zb, M.brushed);
+    for (let i = 0; i < n; i++) box(e1 + i * dx, 0, za + 0.08, e1 + (i + 1) * dx + 0.01, (i + 1) * dy, zb - 0.08, i % 2 ? M.dark : { ...M.dark, c: [0.08, 0.08, 0.09] });
+    for (const z of [za, zb]) { const s = z === za ? 0 : -0.06; quad([xa, 0, z + s], [e1, 0, z + s], [e2, H, z + s], [xb, H, z + s], M.brushed);
+      quad([xa, 0.06, z + s + 0.03], [xa, 1.0, z + s + 0.03], [e1, 1.0, z + s + 0.03], [e1, 0.06, z + s + 0.03], M.glass); quad([e1, 0.06, z + s + 0.03], [e1, 1.0, z + s + 0.03], [e2, H + 1.0, z + s + 0.03], [e2, H + 0.06, z + s + 0.03], M.glass);
+      tube([xa, 1.02, z + s + 0.03], [e1, 1.02, z + s + 0.03], 0.04, 0.04, M.resinB, 10, true); tube([e1, 1.02, z + s + 0.03], [e2, H + 1.02, z + s + 0.03], 0.04, 0.04, M.resinB, 10, true); } } }
+const inlay = (x0, z0, x1, z1, m) => { quad([x0, 0.006, z1], [x1, 0.006, z1], [x1, 0.006, z0], [x0, 0.006, z0], m);
+  for (const [a, b, c, d] of [[x0, z0, x1, z0 + 0.05], [x0, z1 - 0.05, x1, z1], [x0, z0, x0 + 0.05, z1], [x1 - 0.05, z0, x1, z1]]) box(a, 0, b, c, 0.012, d, M.brass); };
+{ const GR = { c: [0.2, 0.185, 0.16], r: 1.15, mt: 0, id: 21 }, CH = { c: [0.065, 0.065, 0.07], r: 1.15, mt: 0, id: 21 }; inlay(0.15, 0.15, 9.8, 10.3, GR); inlay(0.15, 11.3, 9.8, 21.85, GR); inlay(18.3, 4.6, 26.85, 17.9, CH); inlay(18.3, 18.5, 26.85, 21.85, CH); }
+// 壁(4面)・天井・腰板
+quad([0, H, 0], [0, H, FD], [0, 0, FD], [0, 0, 0], M.wall); quad([FW, H, 0], [0, H, 0], [0, 0, 0], [FW, 0, 0], M.wall); quad([FW, H, FD], [FW, H, 0], [FW, 0, 0], [FW, 0, FD], M.wall); quad([0, H, FD], [FW, H, FD], [FW, 0, FD], [0, 0, FD], M.wall);
+quad([0, H, FD], [0, H, 0], [FW, H, 0], [FW, H, FD], M.ceil);
+for (const [x0, z0, x1, z1] of [[0.02, 0.02, FW - 0.02, 0.1], [0.02, 0.02, 0.1, FD], [FW - 0.1, 0.02, FW - 0.02, FD], [0.02, FD - 0.1, FW - 0.02, FD - 0.02]]) { box(x0, 0, z0, x1, 0.9, z1, M.wood); box(x0 - 0.008, 0.9, z0 - 0.008, x1 + 0.008, 0.93, z1 + 0.008, M.brass); box(x0, H - 0.32, z0, x1, H - 0.2, z1, M.wood); }
+for (let x = 1.5; x < FW; x += 3) for (let z = 1.5; z < FD; z += 3) { cylY(x, z, H - 0.02, H, 0.13, M.steel, 16, false); cylY(x, z, H - 0.025, H - 0.02, 0.1, M.lampOff, 16, true); }
+// 柱(通路に4本、店の中に2本)
+const PILLARS = [[11.2, 6.2], [16.8, 6.2], [11.2, 15.0], [16.8, 15.0], [5.2, 14.6], [22.4, 3.0]];
+for (const [px, pz] of PILLARS) { rbox(px - 0.45, 0, pz - 0.45, px + 0.45, H, pz + 0.45, 0.06, M.wall); box(px - 0.48, 0, pz - 0.48, px + 0.48, 0.14, pz + 0.48, M.dark); box(px - 0.475, 2.65, pz - 0.475, px + 0.475, 2.7, pz + 0.475, M.brass); }
+// (エレベーターはやめ、奥の中央はエスカレーターに)
+if (false) for (const x0 of [11.6, 14.0]) { box(x0 - 0.12, 0, 0.02, x0 + 1.82, 2.4, 0.1, M.brass); box(x0, 0, 0.1, x0 + 0.84, 2.25, 0.13, M.brushed); box(x0 + 0.86, 0, 0.1, x0 + 1.7, 2.25, 0.13, M.brushed); box(x0 + 0.55, 2.47, 0.05, x0 + 1.15, 2.62, 0.12, M.amber); }
+
+// 看板・非常口・ポスター
+// ブランドの見せ方:名前の看板は出さず、壁の仕上げ(溝彫り・石・漆)、間接照明の線、小さな真鍮の印で売り場を分ける
+function wbox(side, a0, a1, d0, d1, y0, y1, m) { if (side === 'L') box(0.12 + d0, y0, a0, 0.12 + d1, y1, a1, m); else if (side === 'R') box(FW - 0.12 - d1, y0, a0, FW - 0.12 - d0, y1, a1, m); else box(a0, y0, 0.1 + d0, a1, y1, 0.1 + d1, m); }
+function wpt(side, a, d, y) { return side === 'L' ? [0.12 + d, y, a] : side === 'R' ? [FW - 0.12 - d, y, a] : [a, y, 0.1 + d]; }
+function brandWall(side, a0, a1, y0, y1, kind) {
+  const cove = (col) => wbox(side, a0, a1, 0.0, 0.1, y0 - 0.025, y0 - 0.01, { c: col, r: 0.5, mt: 0, e: 1.1 });
+  const trim = () => { wbox(side, a0 - 0.01, a1 + 0.01, 0, 0.075, y0 - 0.01, y0 + 0.012, M.brass); wbox(side, a0 - 0.01, a1 + 0.01, 0, 0.075, y1 - 0.012, y1 + 0.01, M.brass); };
+  const mid = (a0 + a1) / 2;
+  if (kind === 'hana') { const m = { c: [0.6, 0.4, 0.4], r: 0.25, mt: 0 }, m2 = { c: [0.68, 0.47, 0.46], r: 0.2, mt: 0 }; wbox(side, a0, a1, 0, 0.04, y0, y1, m); for (let a = a0 + 0.03; a < a1 - 0.03; a += 0.07) wbox(side, a, a + 0.036, 0.04, 0.062, y0 + 0.02, y1 - 0.02, m2);
+    trim(); cove([1, 0.8, 0.62]); for (let i = 0; i < 5; i++) { const t = i / 5 * Math.PI * 2; ellipsoid(wpt(side, mid + Math.cos(t) * 0.07, 0.08, (y0 + y1) / 2 + Math.sin(t) * 0.07), [0.05, 0.05, 0.05], null, M.brass, 10); } ellipsoid(wpt(side, mid, 0.1, (y0 + y1) / 2), [0.03, 0.03, 0.03], null, M.brass, 8); }
+  if (kind === 'sora') { wbox(side, a0, a1, 0, 0.05, y0, y1, { ...M.marble, c: [0.62, 0.7, 0.78] }); for (const f of [0.35, 0.65]) wbox(side, a0, a1, 0.05, 0.056, y0 + (y1 - y0) * f, y0 + (y1 - y0) * f + 0.012, M.brass);
+    trim(); cove([0.75, 0.86, 1.0]); const c = wpt(side, mid, 0.06, (y0 + y1) / 2); let pr = null; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI * 2, p = side === 'B' ? [c[0] + Math.cos(t) * 0.14, c[1] + Math.sin(t) * 0.14, c[2]] : [c[0], c[1] + Math.sin(t) * 0.14, c[2] + Math.cos(t) * 0.14]; if (pr) tube(pr, p, 0.008, 0.008, M.brass, 5, false); pr = p; } }
+  if (kind === 'lumie') { wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.012, 0.012, 0.014], r: 0.08, mt: 0 }); for (let a = a0 + 0.12; a < a1 - 0.05; a += 0.24) wbox(side, a, a + 0.012, 0.04, 0.05, y0 + 0.04, y1 - 0.04, M.chrome); cove([0.92, 0.94, 1.0]); }
+  if (kind === 'tsubaki') { wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.3, 0.015, 0.035], r: 0.12, mt: 0 }); trim(); for (const a of [a0 + 0.04, a1 - 0.052]) wbox(side, a, a + 0.012, 0.04, 0.05, y0, y1, M.brass); cove([1, 0.78, 0.55]);
+    for (let i = 0; i < 5; i++) { const t = i / 5 * Math.PI * 2 - Math.PI / 2; ellipsoid(wpt(side, mid + Math.cos(t) * 0.08, 0.06, (y0 + y1) / 2 - Math.sin(t) * 0.08), [0.06, 0.06, 0.03], null, { c: [0.55, 0.03, 0.06], r: 0.4, mt: 0 }, 10); } ellipsoid(wpt(side, mid, 0.09, (y0 + y1) / 2), [0.035, 0.035, 0.02], null, M.brass, 8); }
+  if (kind === 'mimosa') { const m = { c: [0.55, 0.42, 0.12], r: 0.3, mt: 0.3 }; wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.06, 0.05, 0.03], r: 0.3, mt: 0 }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.09) wbox(side, a, a + 0.045, 0.04, 0.06, y0 + 0.02, y1 - 0.02, m);
+    trim(); cove([1, 0.85, 0.55]); for (let i = 0; i < 26; i++) { const t = i / 26, p = wpt(side, mid - 0.5 + t * 1.0, 0.08 + rnd() * 0.02, (y0 + y1) / 2 + Math.sin(t * 3.2) * 0.08 + (rnd() - 0.5) * 0.08); ellipsoid(p, [0.025, 0.025, 0.025], null, { c: [0.95, 0.75, 0.15], r: 0.5, mt: 0 }, 6); } }
+  if (kind === 'leather') { wbox(side, a0, a1, 0, 0.04, y0, y1, { ...M.leather, c: [0.22, 0.12, 0.06] }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.05) for (const yy of [y0 + 0.04, y1 - 0.05]) wbox(side, a, a + 0.025, 0.04, 0.045, yy, yy + 0.006, { c: [0.8, 0.65, 0.4], r: 0.6, mt: 0 }); cove([1, 0.82, 0.6]); }
+  if (kind === 'atelier') { const m = { ...M.oak, c: [0.9, 0.85, 0.8] }; wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.1, 0.07, 0.05], r: 0.4, mt: 0 }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.08) wbox(side, a, a + 0.05, 0.04, 0.065, y0 + 0.02, y1 - 0.02, m);
+    trim(); cove([1, 0.8, 0.55]); const c = wpt(side, mid, 0.08, (y0 + y1) / 2); let pr = null; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI * 2, p = side === 'B' ? [c[0] + Math.cos(t) * 0.12, c[1] + Math.sin(t) * 0.12, c[2]] : [c[0], c[1] + Math.sin(t) * 0.12, c[2] + Math.cos(t) * 0.12]; if (pr) tube(pr, p, 0.008, 0.008, M.brass, 5, false); pr = p; }
+    ellipsoid(c, [0.03, 0.055, 0.03], null, { c: [1, 0.7, 0.35], r: 0.5, mt: 0, e: 1.2 }, 10); }
+  if (kind === 'tailor') { wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.035, 0.045, 0.1], r: 1.0, mt: 0, id: 29 }); for (let a = a0 + 0.06; a < a1 - 0.04; a += 0.12) wbox(side, a, a + 0.006, 0.04, 0.043, y0, y1, { c: [0.55, 0.55, 0.58], r: 0.8, mt: 0 });
+    trim(); cove([0.85, 0.9, 1.0]); const c = wpt(side, mid, 0.06, (y0 + y1) / 2); for (const sg of [-1, 1]) { const d = side === 'B' ? [0.12, sg * 0.12, 0] : [0, sg * 0.12, 0.12]; tube(sub(c, d), add(c, d), 0.01, 0.01, M.brass, 6, true); } ellipsoid(c, [0.02, 0.02, 0.02], null, M.brass, 8); }
+}
+
+brandWall('B', 1.3, 6.9, 2.9, 3.5, 'atelier');
+   // 案内の札は扉の表示灯と重ならないよう上へ
+brandWall('R', 9.4, 14.6, 2.9, 3.45, 'tailor');
+
+for (const [px, k] of [[8.6, 0], [18.4, 1]]) { box(px - 0.42, 1.15, 0.06, px + 0.42, 2.25, 0.11, M.brass); texQuad([px, 1.7, 0.112], [1, 0, 0], 0.76, 1.02, 9, k); }
+// ---- アトリエ 灯(婦人服、左奥)
+rack(1.2, 1.6, 1.2, 4.6, [['shirt', COL[0]], ['shirt', COL[4]], ['shirt', COL[2], 'gingham'], ['knit', COL[1]]]);
+rack(3.6, 1.6, 3.6, 4.4, [['dress', COL[3]], ['skirt', COL[0]], ['dress', COL[5]], ['skirt', COL[4]]]);
+rack(6.9, 2.8, 8.7, 2.8, [['coat', COL[1]], ['coat', COL[2], 'wleather'], ['knit', COL[6]]]);
+roundRack(6.4, 6.6, [['dress', COL[6]], ['skirt', COL[1]], ['dress', COL[2]], ['knit', COL[4]]]);
+rbox(2.0, 0.72, 7.4, 4.2, 0.8, 9.2, 0.04, M.woodL); box(2.15, 0, 7.55, 4.05, 0.72, 9.05, M.navy);
+for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) foldedStack(2.08 + i * 0.52, 7.5 + j * 0.42, 0.8, 3 + ((i + j) % 4), COL[(i * 2 + j) % COL.length], 0.4, 0.34);
+// 試着室(2つ、左の壁ぎわ):中に隠れられる
+for (const z0 of [5.0, 6.7]) { box(0.1, 0, z0, 1.6, 2.3, z0 + 0.06, M.wood); box(0.1, 0, z0 + 1.6, 1.6, 2.3, z0 + 1.66, M.wood); box(0.1, 2.3, z0, 1.62, 2.36, z0 + 1.66, M.woodL); }
+curtain(1.6, 5.06, 1.6, 6.7, 0.06, 2.2, [0.5, 0.07, 0.11]); curtain(1.6, 6.76, 1.6, 8.36, 0.06, 2.2, [0.5, 0.07, 0.11]);   // 暗すぎて黒く見えたので明るいえんじに
+box(0.12, 0.1, 9.0, 0.16, 1.9, 9.8, M.wood); quad([0.17, 1.85, 9.05], [0.17, 1.85, 9.75], [0.17, 0.15, 9.75], [0.17, 0.15, 9.05], { ...M.chrome, r: 0.02 });   // 姿見
+// ---- ショーウィンドウ(右奥)
+rbox(18.4, 0, 0.5, 25.0, 0.3, 4.2, 0.05, M.woodL);   // 右の壁ぎわは階段の扉Bへの通路
+for (const [x, z, f, pose, fin] of [
+  [19.6, 2.5, 1.9, { sh: [[1.32, 0.08], [1.22, -0.06]], el: [0.25, 0.4], hp: [[0.12, 0.03], [-0.06, 0.05]], kn: [0.06, 0], tw: 0.1, hd: 0.3 }, 'white'],
+  [22.4 - 1.4, 1.6, 1.5, { sh: [[0.9, -0.25], [0.35, 0.95]], el: [1.55, 0.35], hp: [[0.04, 0.08], [-0.04, 0.02]], kn: [0, 0.1], tw: -0.15, hd: -0.35 }, 'black'],
+  [23.5, 2.6, 1.2, { sh: [[1.4, 0.05], [1.05, 1.1]], el: [0.2, 0.12], hp: [[0.28, 0], [-0.08, 0.03]], kn: [0.32, 0], hd: 0.2 }, 'white']])
+  mannequin(x, z, f, { ...pose, y: 0.3 }, fin);
+for (const x of [19.6, 21.0, 24.6]) { cylY(x, 3.9, H - 0.3, H, 0.012, M.steel, 6, false); ellipsoid([x, H - 0.35, 3.95], [0.07, 0.09, 0.07], null, M.dark, 12); ellipsoid([x, H - 0.42, 3.93], [0.045, 0.01, 0.045], null, M.warm, 10); }
+// ---- テーラー 紺(紳士服、右)
+
+rack(22.6, 8.0, 22.6, 11.0, [['jacket', COLM[0]], ['jacket', COLM[4]], ['jacket', COLM[1]]]);
+rack(20.0, 13.2, 23.6, 13.2, [['shirt', COLM[3]], ['shirt', [0.28, 0.33, 0.42]], ['shirt', COLM[3]], ['pants', COLM[0]]]);
+rack(19.6, 8.4, 19.6, 11.2, [['pants', COLM[0]], ['pants', COLM[1], 'corduroy'], ['pants', COLM[2], 'herring']], 1.1);
+box(23.4, 0, 15.0, 25.6, 0.85, 15.8, M.dark); box(23.38, 0.85, 14.98, 25.62, 0.88, 15.82, M.brass); box(23.45, 0.88, 15.05, 25.55, 1.05, 15.75, M.glass);
+for (let k = 0; k < 10; k++) rbox(23.55 + k * 0.2, 0.86, 15.15, 23.68 + k * 0.2, 0.88, 15.65, 0.02, cloth(COLM[k % COLM.length].map((v, i) => i === 0 && k % 3 === 0 ? 0.5 : v)));
+mannequin(24.4, 9.6, -1.6, { sh: [[1.36, 0.1], [0.55, 0.2]], el: [0.1, 1.7], hp: [[0.1, 0.02], [-0.1, 0.04]], kn: [0.08, 0], tw: 0.2, hd: -0.2 }, 'black', true);
+mannequin(21.0, 16.0, 2.6, { sh: [[1.38, 0.02], [1.33, -0.04]], el: [0.15, 0.3], hp: [[0.03, 0.02], [-0.03, 0.03]], kn: [0, 0.04] }, 'black', true);
+// ---- 中央の島(丸い台に3体)
+cylY(14.0, 10.6, 0, 0.22, 1.7, M.woodL, 40, true); cylY(14.0, 10.6, 0.22, 0.24, 1.72, M.brass, 40, false);
+mannequin(13.3, 10.0, 0.4, { sh: [[1.3, 0.2], [1.25, -0.1]], el: [0.3, 0.6], hp: [[0.05, 0.03], [-0.05, 0.03]], kn: [0, 0.05], tw: 0.1, hd: 0.3, y: 0.24 }, 'white', true);
+mannequin(14.8, 10.2, -0.6, { sh: [[0.6, 0.9], [1.3, 0.0]], el: [0.4, 0.2], hp: [[0.2, 0.0], [-0.05, 0.04]], kn: [0.25, 0], hd: -0.25, y: 0.24 }, 'white', true);
+mannequin(14.0, 11.5, 3.0, { sh: [[1.35, -0.1], [1.35, 0.1]], el: [0.1, 0.1], hp: [[0.0, 0.05], [0.0, 0.05]], kn: [0, 0], hd: 0.1, y: 0.24 }, 'black', true);
+// ---- 左手前(ニットと雑貨):背の高い棚の仕切り、平台、鉢、額
+for (const [x0, z0, x1, z1] of [[1.0, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7]]) { box(x0, 0, z0, x1, 1.75, z1, M.wood); for (const y of [0.45, 0.9, 1.35]) { box(x0 - 0.02, y, z0 - 0.04, x1 + 0.02, y + 0.03, z1 + 0.04, M.woodL); for (let x = x0 + 0.3; x < x1 - 0.2; x += 0.5) qModel(['bagL', 'bagW'][Math.round(x * 2) % 2], x, y + 0.03, z0 + 0.22, Math.PI, Math.round(x * 2) % 2 ? 0.27 * 1.45 / 2.05 : 0.27 / 2.36, [[0.4, 0.13, 0.09], [0.11, 0.09, 0.08], [0.66, 0.44, 0.26], [0.26, 0.07, 0.09]][Math.floor(rnd() * 4)]); } }   // 鞄(モデル)
+rbox(1.6, 0.72, 15.2, 4.0, 0.8, 16.8, 0.04, M.woodL); box(1.75, 0, 15.35, 3.85, 0.72, 16.65, M.navy);
+for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) foldedStack(1.68 + i * 0.58, 15.3 + j * 0.5, 0.8, 2 + ((i + j) % 3), COL[(i + j * 2) % COL.length], 0.44, 0.4);
+mannequin(7.6, 13.2, 1.0, { sh: [[1.2, 0.4], [1.3, -0.3]], el: [0.6, 0.2], hp: [[-0.1, 0.05], [0.15, 0.02]], kn: [0, 0.2], tw: -0.2, hd: 0.4 }, 'white', true);
+mannequin(3.0, 19.6, 0.2, { sh: [[1.38, 0.0], [1.0, 0.3]], el: [0.2, 1.2], hp: [[0.05, 0.03], [-0.05, 0.03]], kn: [0.05, 0], hd: -0.3 }, 'white', true);
+// 通路のマネキン(プレイヤー):片足を上げたまま
+const PMQ = { x: 12.0, z: 17.2, face: 2.4, vx: 0, vz: 0, ph: 0, lift: 0 }; const PM0 = V.length;
+mannequin(0, 0, 0, { sh: [[1.2, -0.55], [1.15, 0.6]], el: [0.5, 0.95], hp: [[0.75, 0.02], [-0.18, 0]], kn: [1.05, 0.06], tw: 0.15, hd: 0.35 }, 'white', false);
+V.splice(PM0); const PMV = new Float32Array(13);
+// 元の形(部品の番号を uv の x に入れる)
+const PMS = (() => { const I = MQ.I, P = MQ.P, N = MQ.N, out = new Float32Array(I.length * 15); let o = 0;
+  for (let t = 0; t < I.length; t++) { const v = I[t], m = MQ.K[v] ? M.seam : M.resin; out.set([P[v * 3], P[v * 3 + 1], P[v * 3 + 2], N[v * 3] / 127, N[v * 3 + 1] / 127, N[v * 3 + 2] / 127, m.c[0], m.c[1], m.c[2], m.r, m.mt, 0, 0, MQ.S[v], 0], o); o += 15; } return out; })();
+// ポーズ → 15部品の行列(mannequin() と同じ計算)
+function mqPoseMats(pose) { const base = MT(0, pose.y || 0, 0), S = new Array(15);
+  S[0] = base; S[1] = M4(base, about(MP.waist, M4(MRy(pose.tw || 0), MRx(-(pose.lean || 0))))); S[2] = M4(S[1], about(MP.neck, M4(MRy(pose.hd || 0), MRx(pose.nod || 0))));
+  for (const [k, sd] of [[0, -1], [1, 1]]) { const sh = pose.sh[k], hp = pose.hp[k];
+    S[3 + k] = M4(S[1], about(sideP(MP.sh, sd), M4(MRx(-sh[1]), MRz(-sd * sh[0])))); S[5 + k] = M4(S[3 + k], about(sideP(MP.el, sd), MRy(-sd * pose.el[k]))); S[7 + k] = M4(S[5 + k], about(sideP(MP.wr, sd), M4(MRy(-sd * 0.15), MRz(-sd * 0.1))));
+    S[9 + k] = M4(S[0], about(sideP(MP.hip, sd), M4(MRx(-hp[0]), MRz(sd * (hp[1] || 0))))); S[11 + k] = M4(S[9 + k], about(sideP(MP.kn, sd), MRx(pose.kn[k]))); S[13 + k] = M4(S[11 + k], about(sideP(MP.an, sd), MRx(-(pose.kn[k] - hp[0]) * 0.3))); }
+  const out = new Float32Array(240); S.forEach((m, i) => out.set(m, i * 16)); return out; }
+const mqNorm = p => ({ sh: p.sh, el: p.el, hp: p.hp, kn: p.kn, tw: p.tw || 0, hd: p.hd || 0, lean: p.lean || 0, nod: p.nod || 0, y: p.y || 0 });
+const mqLerp = (a, b, t) => { const L = (u, v) => Array.isArray(u) ? u.map((w, i) => L(w, v[i])) : u + (v - u) * t; const o = {}; for (const k of Object.keys(a)) o[k] = L(a[k], b[k]); return o; };
+const mqWalk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { sh: [[1.3, 0.42 * s], [1.3, -0.42 * s]], el: [0.2 + 0.35 * Math.max(0, -s), 0.2 + 0.35 * Math.max(0, s)], hp: [[-0.42 * s, 0.03], [0.42 * s, 0.03]],
+  kn: [0.75 * Math.max(0, -c) * Math.max(0, s + 0.3), 0.75 * Math.max(0, c) * Math.max(0, -s + 0.3)], tw: 0.08 * s, hd: 0, lean: 0.06, nod: -0.05, y: -0.03 + 0.03 * Math.abs(c) }; };
+PMQ.pose = mqNorm(MQPOSES[Math.floor(Math.random() * MQPOSES.length)]); PMQ.tgt = PMQ.pose; PMQ.from = PMQ.pose; PMQ.bt = 1; PMQ.mats = mqPoseMats(PMQ.pose);
+
+// 家具・照明・植物(Poly Havenのモデル)。形は15個ずつの数(位置3 法線3 色3 材質4 UV2)で別の箱に入れる
+const PROPS = __D.PROPS;
+const unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+const qex = p => { const I = p.i32 ? new Uint32Array(unb(p.I)) : new Uint16Array(unb(p.I)), Pq = new Uint16Array(unb(p.Pq)), Nq = new Int8Array(unb(p.Nq)), Uq = new Uint16Array(unb(p.Uq)), q = p.q, u = p.uq, n = I.length;
+  const P = new Float32Array(n * 3), N = new Int8Array(n * 3), UV = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { const v = I[i]; for (let a = 0; a < 3; a++) { P[i * 3 + a] = q[a] + Pq[v * 3 + a] * q[3 + a]; N[i * 3 + a] = Nq[v * 3 + a]; } UV[i * 2] = u[0] + Uq[v * 2] * u[2]; UV[i * 2 + 1] = u[1] + Uq[v * 2 + 1] * u[3]; }
+  return { L: p.L, tint: p.tint, mt: p.mt, alpha: p.alpha, n: p.n, P, N, UV }; };
+const PROPG = {}; for (const [k, prims] of Object.entries(PROPS.models)) PROPG[k] = prims.map(qex);
+if (window.__GQ) { const q = __GQ; window.__GQ = null; for (const f of q) f(); }
+function placeModel(name, x, y, z, ry = 0, sc = 1, tintMul = null) { const c = Math.cos(ry), s = Math.sin(ry);
+  for (const p of PROPG[name]) { const id = p.L < 0 ? 299 : (p.alpha ? 600 : 300) + p.L, t = tintMul ? p.tint.map((v, i) => v * tintMul[i]) : p.tint, r = p.L < 0 ? 0.6 : 1.0;
+    for (let i = 0; i < p.n; i++) { const px = p.P[i * 3] * sc, py = p.P[i * 3 + 1] * sc, pz = p.P[i * 3 + 2] * sc, nx = p.N[i * 3] / 127, ny = p.N[i * 3 + 1] / 127, nz = p.N[i * 3 + 2] / 127;
+      MV.push(x + px * c + pz * s, y + py, z - px * s + pz * c, nx * c + nz * s, ny, -nx * s + nz * c, t[0], t[1], t[2], r, p.mt, 0, id, p.UV[i * 2], p.UV[i * 2 + 1]); } } }
+placeModel('ottoman', 1.1, 0, 9.4, Math.PI / 2, 0.8);                               // 姿見の前のスツール
+placeModel('lounge', 25.9, 0, 17.1, -Math.PI / 2 - 0.3); placeModel('lounge', 25.5, 0, 20.4, -Math.PI / 2 - 0.5);   // テーラーと休憩所のラウンジチェア
+   // アトリエのペンダント照明(消灯)
+hangArt(0.24, 1.55, 18.0, Math.PI / 2, 1.0, 11); hangArt(0.24, 1.55, 19.3, Math.PI / 2, 0.8, 14); hangArt(FW - 0.24, 1.5, 19.4, -Math.PI / 2, 1.1, 13);   // 額には絵を入れる
+placeModel('table', 23.6, 0, 20.0); placeModel('vase', 23.35, 0.8, 20.0); placeModel('vase', 23.9, 0.8, 19.95, 1.2, 0.75);
+for (const [x, z, r] of [[8.5, 0.62, 0.5], [17.6, 0.5, 2.1], [0.75, 19.4, 1.0]]) { placeModel('plant', x, 0, z, r); cylY(x, z, 0.43, 0.5, 0.2, { c: [0.06, 0.045, 0.035], r: 0.95, mt: 0 }, 20, true); }
+// ぶつかる物(歩くとき)
+// 階段(全階共通・上下の階で同じ位置):A=左の壁の手前、B=右の壁の奥。エスカレーターと合わせて1つの階に3つの通り道
+var STAIRS = [{ id: 'A', wall: 'L', z0: 20.0, z1: 21.2 }, { id: 'B', wall: 'R', z0: 2.0, z1: 3.2 }];
+function stairDoors() { const DM = { c: [0.3, 0.34, 0.33], r: 0.45, mt: 0.5 }, BR = { c: [0.72, 0.53, 0.24], r: 0.3, mt: 1 }, CH = { c: [0.8, 0.8, 0.82], r: 0.2, mt: 1 };
+  for (const s of STAIRS) { const x = s.wall === 'L' ? 0 : FW, d = s.wall === 'L' ? 1 : -1, zc = (s.z0 + s.z1) / 2;
+    const X = (a, b) => [Math.min(x + d * a, x + d * b), Math.max(x + d * a, x + d * b)];
+    let [a0, a1] = X(0.06, 0.12); box(a0, 0, s.z0, a1, 2.2, s.z1, DM);                                   // 扉の板
+    [a0, a1] = X(0.06, 0.15); box(a0, 0, s.z0 - 0.07, a1, 2.27, s.z0, BR); box(a0, 0, s.z1, a1, 2.27, s.z1 + 0.07, BR); box(a0, 2.2, s.z0 - 0.07, a1, 2.27, s.z1 + 0.07, BR);   // 枠(左右と上)
+    [a0, a1] = X(0.12, 0.16); box(a0, 0.98, zc - 0.45, a1, 1.02, zc + 0.35, CH);                             // 押し棒
+    sign([x + d * 0.13, 2.47, zc], [0, 0, -d], 0.9, 0.22, '階段', 'exitG'); } }
+// モデルの大きさ(ローカルの箱)。[x0, y0, z0, x1, y1, z1]
+var _MBB;
+function mbb(n) { _MBB = _MBB || {}; if (_MBB[n]) return _MBB[n]; const r = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const p of PROPG[n]) for (let i = 0; i < p.n; i++) for (let a = 0; a < 3; a++) { const v = p.P[i * 3 + a]; if (v < r[a]) r[a] = v; if (v > r[a + 3]) r[a + 3] = v; } return _MBB[n] = r; }
+// 縦横奥行きを別々に縮めて置く(ハンガーの服を薄くする、たたんだ服を棚の幅に合わせる)。(cx, cz) をモデルの中心として扱う
+// 穴のあいたスキャンのモデル(編みぐるみのうさぎ):同じモデルを中心に向けて少し縮めた殻を内側に重ね、穴から床が透けて見えないようにする
+function placeShells(nm, x, y, z, ry, s, tm, fs = [0.94, 0.88]) { const b = mbb(nm), cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2, c = Math.cos(ry), sn = Math.sin(ry);
+  for (const f of fs) { const t = (tm || [1, 1, 1]).map(v => v * (0.75 + 0.25 * f)); placeModelS(nm, x + (cx * c + cz * sn) * s, y + cy * s * (1 - f), z + (-cx * sn + cz * c) * s, ry, s * f, s * f, s * f, cx, cz, t); } }
+function fitM(nm, x, y, z, ry, H, tm = null) { const b = mbb(nm), s = H / (b[4] - b[1]); placeModelS(nm, x, y - b[1] * s, z, ry, s, s, s, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2, tm); }   // 高さHに合わせて、底の中心を(x,y,z)へ
+function fitL(nm, x, y, z, ry, L, tm = null) { const b = mbb(nm), s = L / Math.max(b[3] - b[0], b[5] - b[2]); placeModelS(nm, x, y - b[1] * s, z, ry, s, s, s, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2, tm); }   // 長い辺をLに合わせて
+function placeModelS(name, x, y, z, ry, sx, sy, sz, cx = 0, cz = 0, tm = null) { const c = Math.cos(ry), s = Math.sin(ry);
+  for (const p of PROPG[name]) { const id = p.L < 0 ? 299 : (p.alpha ? 600 : 300) + p.L, t = tm ? p.tint.map((v, i) => v * tm[i]) : p.tint, r = p.L < 0 ? 0.6 : 1.0;
+    for (let i = 0; i < p.n; i++) { const px = (p.P[i * 3] - cx) * sx, py = p.P[i * 3 + 1] * sy, pz = (p.P[i * 3 + 2] - cz) * sz;
+      let nx = p.N[i * 3] / sx, ny = p.N[i * 3 + 1] / sy, nz = p.N[i * 3 + 2] / sz; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      MV.push(x + px * c + pz * s, y + py, z - px * s + pz * c, nx * c + nz * s, ny, -nx * s + nz * c, t[0], t[1], t[2], r, p.mt, 0, id, p.UV[i * 2], p.UV[i * 2 + 1]); } } }
+// ハンガーの服をモデルで(Sketchfab、CC BY 4.0)。種類ごとのモデルと、明るさの係数
+// ハンガーラックの枠:モデル(Clothes rack、1-3D.com、CC BY-SA 4.0)があればそれを長さ・高さに合わせて使う
+function rackFrame(x0, z0, x1, z1, top, ch, rd, L) {
+  if (!propgReady()) { (window.__GQ = window.__GQ || []).push(() => rackFrame(x0, z0, x1, z1, top, ch, rd, L)); return; }
+  if (hasModel('crack')) { const b = mbb('crack'); placeModelS('crack', (x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(-rd[1], rd[0]), (L + 0.04) / (b[3] - b[0]), (top + 0.05) / (b[4] - b[1]), (top + 0.05) / (b[4] - b[1]), (b[0] + b[3]) / 2, (b[2] + b[5]) / 2, [0.85, 0.85, 0.88]); return; }
+  for (const [px, pz] of [[x0, z0], [x1, z1]]) { tube([px, 0.02, pz], [px, top + 0.04, pz], 0.016, 0.016, ch, 12, false); tube([px - rd[1] * 0.3, 0.02, pz + rd[0] * 0.3], [px + rd[1] * 0.3, 0.02, pz - rd[0] * 0.3], 0.016, 0.016, ch, 10, true); }
+  tube([x0, top + 0.04, z0], [x1, top + 0.04, z1], 0.013, 0.013, ch, 12, true); }   // モデルがない階は今までの管の枠
+function propgReady() { try { PROPG; return true; } catch (e) { return false; } }
+function hasModel(n) { try { return !!(n && PROPG[n]); } catch (e) { return false; } }   // PROPG ができる前に呼ばれても落ちない
+// 種類ごとのモデルの候補(同じ品の並びは同じモデルにそろえる)。Sketchfab、いずれも CC BY 4.0
+function GMVf() { return { shirt: [['shirtM', 1.0], ['shirt2', 1.0], ['shirtW', 1.0], ['tshirt', 1.0]], jacket: [['jacketM', 1.0], ['bomber', 1.0], ['rockJ', 1.0]], coat: [['lcoat', 0.9], ['jacketM', 1.0], ['lcoat', 0.9]], dress: [['dressK', 1.0], ['dress2', 1.0], ['bdress', 1.0]], pants: [['denimP', 1.0]], skirt: [['skirtP', 1.0]], knit: [['knitTop', 1.1], ['knitJ', 1.0]] }; }
+function gmodOf(type) { const G = GMVf(); return G[type] ? G[type][0] : undefined; }
+function gmodPick(type, col) { const L = GMVf()[type].filter(v => hasModel(v[0])), k = Math.floor((col[0] * 13 + col[1] * 7 + col[2] * 5) * 10); return L[k % L.length]; }
+function garmentModel(x, z, rd, type, col, top) { const [nm, K] = gmodPick(type, col), b = mbb(nm), g = GT[type], H = b[4] - b[1];
+  const s = g.L / (H * (nm === 'shirtM' ? 0.86 : 1)), st = type === 'coat' && nm === 'jacketM', sy = st ? s * 1.3 : s, sx = Math.min(st ? s * 1.05 : s, g.W * 1.5 / (b[3] - b[0])), sz = Math.min(s, g.D * 1.5 / (b[5] - b[2]));
+  const ja = (rnd() - 0.5) * 0.24, jc = Math.cos(ja), js = Math.sin(ja), rr = [rd[0] * jc - rd[1] * js, rd[0] * js + rd[1] * jc], wv = [-rr[1], rr[0]], ry = Math.atan2(-wv[1], wv[0]);
+  const tm = col.map(v => Math.min(1.6, (0.32 + Math.min(v, 0.35) * 2.2) * K * (0.9 + 0.2 * rnd())));   // 濃い色でも真っ黒にならないよう、明るさの下限を持たせる
+  placeModelS(nm, x, top - 0.02 - b[4] * sy, z, ry, sx, sy, sz, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2, tm);
+  if (hasModel('hangerW') && type !== 'pants') { const h = mbb('hangerW'), hs = g.W * 0.92 / (h[3] - h[0]); placeModelS('hangerW', x, top + 0.035 - h[4] * hs, z, ry, hs, hs, hs, (h[0] + h[3]) / 2, (h[2] + h[5]) / 2); } }   // 木のハンガー(Wood clothes hanger、CC BY 4.0)
+// モデルを任意の向きで置く。R:ローカル→世界の3x3(行優先)。リースの枝など傾けて並べる物に使う
+function placeModelM(name, x, y, z, R, sc = 1) {
+  for (const p of PROPG[name]) { const id = p.L < 0 ? 299 : (p.alpha ? 600 : 300) + p.L, t = p.tint, r = p.L < 0 ? 0.6 : 1.0;
+    for (let i = 0; i < p.n; i++) { const a = p.P[i * 3] * sc, b = p.P[i * 3 + 1] * sc, c = p.P[i * 3 + 2] * sc, na = p.N[i * 3] / 127, nb = p.N[i * 3 + 1] / 127, nc = p.N[i * 3 + 2] / 127;
+      MV.push(x + R[0] * a + R[1] * b + R[2] * c, y + R[3] * a + R[4] * b + R[5] * c, z + R[6] * a + R[7] * b + R[8] * c,
+        R[0] * na + R[1] * nb + R[2] * nc, R[3] * na + R[4] * nb + R[5] * nc, R[6] * na + R[7] * nb + R[8] * nc, t[0], t[1], t[2], r, p.mt, 0, id, p.UV[i * 2], p.UV[i * 2 + 1]); } } }
+// 列(ローカルx,y,zが向く世界の向き)から回転を作る
+function colsR(X, Y, Z) { return [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]]; }
+// もみの小枝を曲線に沿って並べる(リース・ガーランド)。pts:曲線の点、out:外向き(壁から離れる向き)
+function sprigLine(pts, outAt, sc, step) { for (let i = 0; i + 1 < pts.length; i += step) { const p = pts[i], q = pts[Math.min(i + step, pts.length - 1)], T = norm(sub(q, p)), O = outAt(i), X = norm(cross(T, O)); placeModelM('sprig', p[0], p[1], p[2], colsR(X, O, T), sc); } }
+// ---- 共通の小物:防犯カメラ(天井の四隅)と消火器
+function cams(H) { for (const [x, z, ry] of [[0.3, 0.3, Math.PI / 4], [FW - 0.3, 0.3, -Math.PI / 4], [0.3, FD - 0.3, 3 * Math.PI / 4], [FW - 0.3, FD - 0.3, -3 * Math.PI / 4]]) placeModel('camera', x, H - 0.32, z, ry, 1.0); }
+function extg(list) { for (const [x, z, ry] of list) { placeModel('extinguisher', x, 0, z, ry, 1.0); } }
+
+// 壁に貼るポスター(真鍮の額)。p:壁の面の点 n:壁から外へ向く向き k:絵の番号
+function wallPoster(p, n, k, mat = M.brass) { const r = [n[2], 0, -n[0]], c = add(p, mul(n, 0.025)), e = [Math.abs(r[0]) * 0.42 + Math.abs(n[0]) * 0.025, 0, Math.abs(r[2]) * 0.42 + Math.abs(n[2]) * 0.025];
+  box(c[0] - e[0], 1.15, c[2] - e[2], c[0] + e[0], 2.25, c[2] + e[2], mat); texQuad([p[0] + n[0] * 0.052, 1.7, p[2] + n[2] * 0.052], r, 0.76, 1.02, 9, k); }
+
+// 額縁の3Dモデル(1F・2F)に横長の絵を入れて壁に掛ける。ry:絵の向き(0で+z向き)
+function hangArt(x, y, z, ry, sc, k) { const c = Math.cos(ry), s = Math.sin(ry); placeModel('frame', x, y, z, ry, sc); texQuad([x + 0.024 * sc * s, y, z + 0.024 * sc * c], [c, 0, -s], 0.52 * sc, 0.385 * sc, 9, k); }
+
+// 向きを指定して四角を張る(want:外向きにしたい向き)
+function quadW(a, b, c, d, m, want) { const n = cross(sub(b, a), sub(c, a)); if (n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0) quad(a, d, c, b, m); else quad(a, b, c, d, m); }
+// 弧を描くカウンター(中心 cx,cz、内径 r0・外径 r1、角度 a0..a1、高さ h)。胴は木、天板は大理石、外周に真鍮の帯と縦の目地
+function arcCounter(cx, cz, r0, r1, a0, a1, h, body, top, brass) { const N = 22, P = (r, a, y) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r];
+  for (let i = 0; i < N; i++) { const t0 = a0 + (a1 - a0) * i / N, t1 = a0 + (a1 - a0) * (i + 1) / N, tm = (t0 + t1) / 2, out = [Math.cos(tm), 0, Math.sin(tm)], inn = mul(out, -1);
+    quadW(P(r1, t0, 0), P(r1, t1, 0), P(r1, t1, 0.12), P(r1, t0, 0.12), top, out);                          // 足もと(石)
+    quadW(P(r1 - 0.02, t0, 0.12), P(r1 - 0.02, t1, 0.12), P(r1 - 0.02, t1, h - 0.16), P(r1 - 0.02, t0, h - 0.16), body, out);   // 胴(木)
+    quadW(P(r1, t0, h - 0.16), P(r1, t1, h - 0.16), P(r1, t1, h - 0.08), P(r1, t0, h - 0.08), brass, out);   // 真鍮の帯
+    quadW(P(r1 - 0.02, t0, h - 0.08), P(r1 - 0.02, t1, h - 0.08), P(r1 - 0.02, t1, h), P(r1 - 0.02, t0, h), body, out);
+    quadW(P(r0, t0, 0), P(r0, t1, 0), P(r0, t1, h), P(r0, t0, h), body, inn);                                   // 内側(係の側)
+    quadW(P(r0 - 0.04, t0, h), P(r1 + 0.05, t0, h), P(r1 + 0.05, t1, h), P(r0 - 0.04, t1, h), top, [0, -1, 0]);  // 天板の裏
+    quadW(P(r0 - 0.04, t0, h + 0.05), P(r1 + 0.05, t0, h + 0.05), P(r1 + 0.05, t1, h + 0.05), P(r0 - 0.04, t1, h + 0.05), top, [0, 1, 0]);
+    quadW(P(r1 + 0.05, t0, h), P(r1 + 0.05, t1, h), P(r1 + 0.05, t1, h + 0.05), P(r1 + 0.05, t0, h + 0.05), top, out);
+    if (i % 4 === 0) { const q = P(r1 - 0.005, t0, 0); box(q[0] - 0.012, 0.12, q[2] - 0.012, q[0] + 0.012, h - 0.16, q[2] + 0.012, brass); } }
+  for (const a of [a0, a1]) { const p0 = P(r0, a, 0), p1 = P(r1, a, 0), sd = [-Math.sin(a), 0, Math.cos(a)], w = a === a0 ? mul(sd, -1) : sd;
+    quadW(p0, p1, [p1[0], h, p1[2]], [p0[0], h, p0[2]], body, w); } }
+// 立て看板ではなく、柱の面に貼るポスター(真鍮の額)。柱の中心 px,pz、面の向き n、柱の半幅 hw
+function pillarPoster(px, pz, n, hw, k) { wallPoster([px + n[0] * hw, 0, pz + n[2] * hw], n, k); }
+// 机・台をモデルで:足もとの範囲(x0..x1, z0..z1)と高さ h に合わせて伸縮する。長い辺の向きもそろえる
+// 使う机:table(Wooden Table 02)/ptable(Painted Wooden Table)/ctable(Modern Coffee Table 01)、いずれも Poly Haven(CC0)/odesk(Modern Office Desk、Melisa、CC BY 4.0)
+function tableM(name, x0, z0, x1, z1, h) { const b = mbb(name), mw = b[3] - b[0], md = b[5] - b[2], mh = b[4] - b[1], W = x1 - x0, D = z1 - z0, rot = (W >= D) !== (mw >= md);
+  const sx = (rot ? D : W) / mw, sz = (rot ? W : D) / md, sy = h / mh;
+  placeModelS(name, (x0 + x1) / 2, -b[1] * sy, (z0 + z1) / 2, rot ? Math.PI / 2 : 0, sx, sy, sz, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2); }
+function pickTable(W, D, h) { const r = Math.max(W, D) / Math.min(W, D); return h < 0.5 ? 'ctable' : (r > 1.7 ? 'ptable' : 'table'); }
+function rtableAt(cx, cz, r, h) { const b = mbb('rtable'), s = 2 * r / (b[3] - b[0]); placeModelS('rtable', cx, -b[1] * h / (b[4] - b[1]), cz, 0, s, h / (b[4] - b[1]), s, (b[0] + b[3]) / 2, (b[2] + b[5]) / 2); }   // 丸テーブル(Round Table Furniture Model、Jeremy、CC BY 4.0)。大理石の天板と真鍮の脚
+function qModel(...a) { if (!propgReady()) { (window.__GQ = window.__GQ || []).push(() => placeModel(...a)); return; } placeModel(...a); }   // PROPG ができる前でも置ける placeModel
+// 紙袋(Paper packet、mrshakal、CC BY 4.0)。モデルは細かな面の寄せ集めで、間引くとすき間から奥の暗がりが黒い筋に見えるため、内側に同じ色の箱を入れてふさぐ
+function ppackAt(x, y, z, ry, sc, tm = null) { placeModel('ppack', x, y, z, ry, sc, tm); const t = tm || [1, 1, 1], col = { c: [0.74 * t[0], 0.57 * t[1], 0.4 * t[2]].map(v => Math.min(1, v) * 0.8), r: 0.85, mt: 0, id: 299 };   // 299:裏面も表と同じ向きで光を受ける無地
+  const c = Math.cos(ry), s = Math.sin(ry), w = 0.27 * sc, d = 0.13 * sc, h = 0.68 * sc, P = (u, v, k) => [x + u * c + k * s, y + v, z - u * s + k * c];
+  const A = P(-w, 0, -d), B = P(w, 0, -d), C = P(w, 0, d), D = P(-w, 0, d), E = P(-w, h, -d), F = P(w, h, -d), G = P(w, h, d), Hh = P(-w, h, d);
+  quad(E, F, B, A, col); quad(F, G, C, B, col); quad(G, Hh, D, C, col); quad(Hh, E, A, D, col); }   // 面は内向き(裏面扱いで影を受けない)
+// ---- 受け取った素材(2階・第6版)
+// (非常口の表示は階段の扉Bの誘導灯にまとめた)   // 非常口の表示(Sketchfab、CC BY 4.0)
+cams(H); extg([[0.32, 12.1, Math.PI / 2], [FW - 0.32, 12.1, -Math.PI / 2], [10.5, 0.4, 0]]);   // 壁の棚の手前に(棚の中に入り込まない)
+// ---- 第三・四弾:家具と置物(屏風・茶器・動物の置物は百貨店の売り場に合わないので外した)
+placeModel('sofa', 5.7, 0, 0.55, 0, 1.0);
+placeModel('dshelf', 0.32, 0, 11.0, 0, 1.0); placeModel('vase2', 0.32, 1.56, 10.75, 0, 1.0); placeModel('fhat', 0.32, 1.56, 11.25, Math.PI / 2, 1.0);
+placeModel('mcab', 21.8, 0, 17.9, 0, 1.0); placeModel('fhat', 21.0, 0.68, 17.9, 0.2, 1.0); placeModel('vase4', 22.4, 0.68, 17.9, 0, 1.0);
+placeModel('dcab', 26.6, 0, 19.0, -Math.PI / 2, 1.0);
+placeModel('vdrawer', 20.6, 0, 21.3, Math.PI, 1.0); placeModel('vase2', 21.0, 1.09, 21.2, 0, 1.0);
+placeModel('cconsole', 0.45, 0, 18.2, Math.PI / 2, 1.0); placeModel('vase2', 0.4, 0.95, 17.75, 0, 1.0); 
+// 壁の額は中の絵(画像)が届いてから掛ける
+
+
+// ---- ポスターと絵の掛け方(どこに・なぜ)
+// ポスター:区画の入口に面した柱に貼る。左の柱=婦人(ドレス・帽子)、右の柱=紳士(靴・ネクタイ)。通路を歩く人が、その区画に入る前に目にする位置
+pillarPoster(11.2, 6.2, [-1, 0, 0], 0.5, 8); pillarPoster(11.2, 15.0, [-1, 0, 0], 0.5, 10);
+pillarPoster(16.8, 6.2, [1, 0, 0], 0.5, 9); pillarPoster(16.8, 15.0, [1, 0, 0], 0.5, 11);
+// 絵:座って待つ・くつろぐ場所に掛ける。紳士服の奥の応接(革のいすと低い箪笥)の壁に横長3枚、婦人服の試着室前の待合ソファの上に縦長2枚
+for (const [x, z] of [[23.6, 20.0], [5.7, 2.1]]) { placeModel('chand2', x, 2.42, z, 0, 1.15); tube([x, 2.42 + 0.91 * 1.15, z], [x, H, z], 0.01, 0.01, { c: [0.86, 0.66, 0.36], r: 0.3, mt: 1 }, 6, true); }
+hangArt(20.6, 1.78, FD - 0.24, Math.PI, 1.5, 12); hangArt(23.0, 1.78, FD - 0.24, Math.PI, 1.5, 13); hangArt(25.4, 1.78, FD - 0.24, Math.PI, 1.5, 14);
+{ const WOODF = { c: [0.09, 0.055, 0.035], r: 0.45, mt: 0 }; for (const [x, k] of [[5.15, 15], [6.3, 16]]) { box(x - 0.42, 1.24, 0.06, x + 0.42, 2.34, 0.11, WOODF); texQuad([x, 1.79, 0.112], [1, 0, 0], 0.76, 1.02, 9, k); } }
+
+stairDoors();   // 階段の扉2か所
+// ---- 2F の組み直し(百貨店の婦人服・紳士服フロア)
+// 方針:通路は木の床、売り場はカーペット。売り場の境目は高さ1.45mの棚(区画の壁)で囲み、通路側に入口を開ける。
+// 壁ぎわは照明の入った作り付けの棚。柱は木で包む。通路の上は天井を一段上げて間接照明。
+const RENO_SOLID = [];
+const WAL = { c: [0.8, 0.58, 0.44], r: 0.45, mt: 0, id: 23 };          // 紳士服:ウォルナット
+const OAK = { c: [0.98, 0.9, 0.8], r: 0.5, mt: 0, id: 24 };            // 婦人服・ニット:明るい木
+const NICHE = { c: [0.92, 0.86, 0.76], r: 0.7, mt: 0, e: 0.18 };       // 棚の奥(照明が当たった明るい面)
+const BRS = { c: [0.78, 0.6, 0.34], r: 0.3, mt: 1 };
+
+// 区画の棚。長い向きは x か z。inner:売り場側の向き(+1/-1)。両側に畳んだ商品を並べる
+function gond(x0, z0, x1, z1, mat, inner, cols) {
+  const alongZ = (z1 - z0) > (x1 - x0);
+  box(x0 + 0.03, 0, z0 + 0.03, x1 - 0.03, 0.1, z1 - 0.03, M.dark); box(x0, 0.1, z0, x1, 1.42, z1, mat); box(x0 - 0.012, 1.42, z0 - 0.012, x1 + 0.012, 1.45, z1 + 0.012, BRS);
+  RENO_SOLID.push([x0, z0, x1, z1]);
+  const L = alongZ ? z1 - z0 : x1 - x0, n = Math.max(1, Math.floor((L - 0.2) / 0.5));
+  for (const side of [inner, -inner]) for (const y of side === inner ? [0.48, 0.92] : [0.92]) {
+    // 棚板(面から0.26出す)
+    if (alongZ) { const xf = side > 0 ? x1 : x0; box(Math.min(xf, xf + side * 0.26), y - 0.025, z0 + 0.06, Math.max(xf, xf + side * 0.26), y, z1 - 0.06, mat); }
+    else { const zf = side > 0 ? z1 : z0; box(x0 + 0.06, y - 0.025, Math.min(zf, zf + side * 0.26), x1 - 0.06, y, Math.max(zf, zf + side * 0.26), mat); }
+    // 鞄と財布を並べる(下の段は鞄、上の段は財布と鞄を交互に)。通路側へ向ける
+    const ry = alongZ ? (side > 0 ? Math.PI / 2 : -Math.PI / 2) : (side > 0 ? 0 : Math.PI), f = alongZ ? (side > 0 ? x1 : x0) + side * 0.13 : (side > 0 ? z1 : z0) + side * 0.13;
+    for (let i = 0; i < n; i++) { const t = (alongZ ? z0 : x0) + 0.25 + i * ((L - 0.5) / Math.max(1, n - 1)), [px, pz] = alongZ ? [f, t] : [t, f], c = BAGC2[(i + Math.round(y * 10)) % BAGC2.length];
+      if (y < 0.6 || (i + (side > 0 ? 0 : 1)) % 2 === 0) bag2(px, y, pz, ry + (rnd() - 0.5) * 0.2, 0.24 + rnd() * 0.05, c);
+      else for (const o of [-0.1, 0.1]) wallet2(px + (alongZ ? 0 : o), y, pz + (alongZ ? o : 0), ry, c); } }
+}
+// 壁の作り付け棚。wall:どの壁か('B'奥 z=0,'F'手前 z=FD,'L' x=0,'R' x=FW)。a0..a1:壁に沿った範囲。kind:'hang'服を掛ける/'shelf'畳んだ商品と鞄
+// 鞄・財布:モデル(Leather bag/Women's bag/Wallet、CC BY 4.0、Pink Leather Wallet、CC BY-NC 4.0)。ry は通路を向く角度
+const BAGC2 = [[0.18, 0.06, 0.04], [0.05, 0.04, 0.035], [0.3, 0.2, 0.12], [0.12, 0.03, 0.04], [0.32, 0.29, 0.25], [0.08, 0.1, 0.16]];
+let BAGI2 = 0;
+function bag2(x, y, z, ry, h, col) { const tm = col.map(v => Math.min(1.4, v * 2.2));
+  if (BAGI2++ % 2 === 0) placeModel('bagL', x, y, z, ry, h / 2.36, tm); else placeModel('bagW', x, y, z, ry, h * 1.45 / 2.05, tm); }
+let WALI = 0;
+function wallet2(x, y, z, ry, col) { const k = WALI++ % 3;
+  if (k === 1) placeModel('pwallet', x, y, z, ry, 0.0009); else placeModel('wallet', x, y, z, ry + (k ? 0.1 : -0.1), 0.012, k === 2 ? col.map(v => Math.min(1.4, v * 2.6)) : null); }
+function wallBays(wall, a0, a1, mat, kind, cols, top = 2.55) {
+  const d = 0.42, n = Math.max(1, Math.round((a1 - a0) / 1.6)), bw = (a1 - a0) / n;
+  const P = (a, o, y) => wall === 'B' ? [a, y, o] : wall === 'F' ? [a, y, FD - o] : wall === 'L' ? [o, y, a] : [FW - o, y, a];
+  const bx = (aa0, aa1, o0, o1, y0, y1, m) => { const p = P(aa0, o0, y0), q = P(aa1, o1, y1); box(Math.min(p[0], q[0]), y0, Math.min(p[2], q[2]), Math.max(p[0], q[0]), y1, Math.max(p[2], q[2]), m); };
+  bx(a0, a1, 0.0, d, 0, 0.12, M.dark); bx(a0 - 0.05, a1 + 0.05, 0.0, d + 0.04, top, top + 0.22, mat);     // 台輪と上の箱(照明が入る)
+  bx(a0 - 0.05, a1 + 0.05, d + 0.04, d + 0.05, top - 0.02, top, BRS);
+  { const p = P(a0, 0, 0), q = P(a1, d, 0); RENO_SOLID.push([Math.min(p[0], q[0]), Math.min(p[2], q[2]), Math.max(p[0], q[0]), Math.max(p[2], q[2])]); }
+  for (let i = 0; i <= n; i++) bx(a0 + i * bw - 0.04, a0 + i * bw + 0.04, 0.0, d, 0.12, top, mat);        // 縦の仕切り
+  for (let i = 0; i < n; i++) { const b0 = a0 + i * bw + 0.04, b1 = a0 + (i + 1) * bw - 0.04;
+    bx(b0, b1, 0.0, 0.02, 0.12, top, NICHE);                                                                // 奥の明るい面
+    if (kind === 'hang') { bx(b0, b1, 0.0, d, 1.92, 1.95, mat); bx(b0, b1, 0.0, d, 1.95, 1.97, mat);           // 上段:鞄・帽子の棚
+      const p = P(b0 + 0.05, 0.24, 1.72), q = P(b1 - 0.05, 0.24, 1.72); tube(p, q, 0.012, 0.012, BRS, 8, true);
+      const kinds = ['coat', 'jacket', 'shirt', 'dress'], it = []; for (let k = 0; k < 3; k++) it.push([kinds[(i + k) % 4], cols[(i * 2 + k) % cols.length]]);
+      const r0 = P(b0 + 0.12, 0.24, 0), r1 = P(b1 - 0.12, 0.24, 0); hangOnly(r0[0], r0[2], r1[0], r1[2], it, 1.72);
+      const NRh = wall === 'B' ? [0, 0, 1] : wall === 'F' ? [0, 0, -1] : wall === 'L' ? [1, 0, 0] : [-1, 0, 0], c = P((b0 + b1) / 2, 0.2, 1.97); bag2(c[0], 1.97, c[2], Math.atan2(NRh[0], NRh[2]), 0.24, BAGC2[i % BAGC2.length]); }
+    else if (kind === 'shoe') {   // 靴の棚:5段に、つま先を通路へ向けて並べる。cols は [モデル, 大きさ, 元の向き, 高さの補正, 幅, 色]
+      const NR = wall === 'B' ? [0, 0, 1] : wall === 'F' ? [0, 0, -1] : wall === 'L' ? [1, 0, 0] : [-1, 0, 0], al0 = Math.atan2(NR[0], NR[2]);
+      for (const y of [0.5, 0.9, 1.3, 1.7]) { bx(b0, b1, 0.0, d - 0.02, y - 0.025, y, mat); let a = b0 + 0.07, k = i * 3 + Math.round(y * 7);
+        for (;;) { const [nm, sc, phi, yo, w, tm] = cols[k++ % cols.length]; if (a + w > b1 - 0.05) break; const p = P(a + w / 2, 0.21, 0);
+          placeModel(nm, p[0], y + yo, p[2], al0 + (nm === 'shoeD' ? 0 : 0.45) - phi, sc, tm || null); a += w + 0.07; } }
+      bx(b0, b1, 0.0, d - 0.02, 2.175, 2.2, mat); const c = P((b0 + b1) / 2, 0.2, 2.2); bag2(c[0], 2.2, c[2], al0, 0.22, BAGC2[(i + 2) % BAGC2.length]); }   // 最上段にも棚板(鞄が浮かないように)
+    else { for (const y of [0.55, 1.0, 1.45, 1.9]) bx(b0, b1, 0.0, d - 0.02, y - 0.025, y, mat);   // 鞄と財布の棚:下・上の段に鞄、目の高さの段に財布
+      const NR = wall === 'B' ? [0, 0, 1] : wall === 'F' ? [0, 0, -1] : wall === 'L' ? [1, 0, 0] : [-1, 0, 0], al0 = Math.atan2(NR[0], NR[2]);
+      for (const y of [0.55, 1.45]) { const m = Math.max(1, Math.floor((b1 - b0) / 0.5)); for (let k = 0; k < m; k++) { const p = P(b0 + (k + 0.5) * (b1 - b0) / m, 0.22, 0);
+        bag2(p[0], y, p[2], al0 + (rnd() - 0.5) * 0.25, 0.26 + rnd() * 0.06, BAGC2[(i * 3 + k + Math.round(y * 5)) % BAGC2.length]); } }
+      { const m = Math.max(1, Math.floor((b1 - b0) / 0.42)); for (let k = 0; k < m; k++) { const p = P(b0 + (k + 0.5) * (b1 - b0) / m, 0.22, 0); bag2(p[0], 1.0, p[2], al0 + (rnd() - 0.5) * 0.25, 0.18 + rnd() * 0.04, BAGC2[(i * 2 + k + 3) % BAGC2.length]); }
+        for (let k = 0; k < m - 1; k++) { const p = P(b0 + (k + 1) * (b1 - b0) / m, 0.3, 0); wallet2(p[0], 1.0, p[2], al0, BAGC2[(i + k) % BAGC2.length]); } }   // 目の高さの段:小さめの鞄と、そのあいだに財布
+      const c = P((b0 + b1) / 2, 0.22, 1.9); bag2(c[0], 1.9, c[2], al0, 0.24, BAGC2[(i + 4) % BAGC2.length]); } }
+}
+// 掛けるだけ(柱なし):rack と同じ服を、壁の中のレールに掛ける
+function hangOnly(x0, z0, x1, z1, items, top) { rack(x0, z0, x1, z1, items, top); }
+
+// 柱:ウォルナットで包み、真鍮の台座と上の縁
+for (const [px, pz] of PILLARS) { if (pz < 4.3 && px > 18) continue; rbox(px - 0.5, 0.12, pz - 0.5, px + 0.5, H, pz + 0.5, 0.03, WAL);
+  box(px - 0.52, 0, pz - 0.52, px + 0.52, 0.12, pz + 0.52, BRS); box(px - 0.53, 2.9, pz - 0.53, px + 0.53, 2.96, pz + 0.53, BRS); }
+
+// 区画の棚(通路に面して入口を開ける)
+const CW = [[0.52, 0.48, 0.42], [0.2, 0.22, 0.3], [0.45, 0.12, 0.14], [0.6, 0.56, 0.5], [0.12, 0.13, 0.15]];   // 婦人:アイボリー・紺・ボルドー・グレージュ・黒
+const CM = [[0.06, 0.08, 0.16], [0.25, 0.25, 0.27], [0.3, 0.22, 0.15], [0.5, 0.52, 0.56], [0.08, 0.08, 0.09]];  // 紳士:紺・グレー・茶・水色・黒
+const CK = [[0.55, 0.5, 0.42], [0.42, 0.3, 0.2], [0.2, 0.28, 0.24], [0.45, 0.14, 0.12], [0.3, 0.3, 0.32]];     // ニット
+gond(9.3, 1.2, 9.7, 4.0, OAK, -1, CW); gond(9.3, 6.0, 9.7, 9.6, OAK, -1, CW);          // アトリエ:通路側
+gond(1.7, 9.75, 3.5, 10.15, OAK, -1, CW); gond(6.3, 9.75, 9.7, 10.15, OAK, -1, CW);    // アトリエ:手前の通路側
+gond(9.3, 11.8, 9.7, 13.6, OAK, -1, CK); gond(9.3, 18.2, 9.7, 21.4, OAK, -1, CK);      // ニット:通路側
+gond(18.3, 5.2, 18.7, 11.1, WAL, 1, CM); gond(18.3, 13.5, 18.7, 17.6, WAL, 1, CM);    // テーラー:通路側
+
+// 壁の作り付け棚
+wallBays('B', 0.3, 4.2, OAK, 'hang', CW);                 // アトリエの奥の壁
+// 靴(Sketchfab、CC BY 4.0):紳士=革靴とスニーカー、婦人=バレエシューズ(色違い)
+const SHM0 = [['shoeA', 0.00081, -0.665, 0.0045, 0.3], ['shoeD', 0.00065, 0, 0, 0.27], ['shoeA', 0.00081, -0.665, 0.0045, 0.3, [0.55, 0.42, 0.35]]];
+const SHM = [...SHM0, ...(hasModel('shoeJ') ? [['shoeJ', 0.27 / 4.07, -Math.PI / 2, 0, 0.27]] : []), ['shoeF', 0.0126, 0, -0.0004, 0.28], ['shoeF', 0.0126, 0, -0.0004, 0.28, [0.35, 0.35, 0.38]]];
+const SHN = (hasModel('shoeG') ? [['shoeG', 0.26 / 16.86, 0, 0, 0.22], ['shoeI', 0.25 / 238.7, Math.PI / 2, 0, 0.24], ['shoeH', 0.85, 0, 0, 0.3], ['shoeG', 0.26 / 16.86, 0, 0, 0.22, [0.5, 0.42, 0.4]]] : []);
+const SHW = [...SHN, ['shoeE', 0.0114, 1.571, -0.0009, 0.26], ['shoeE', 0.0114, 1.571, -0.0009, 0.26, [1.5, 0.3, 0.32]], ['shoeC', 0.026, 0.06, -0.0054, 0.25], ['shoeC', 0.026, 0.06, -0.0054, 0.25, [1.6, 0.35, 0.35]], ['shoeC', 0.026, 0.06, -0.0054, 0.25, [2.2, 2.0, 1.8]], ['shoeD', 0.00065, 0, 0, 0.27]];
+wallBays('F', 1.4, 5.2, OAK, 'shelf', CK);                // 鞄・財布の壁(ニットの手前)
+wallBays('F', 5.4, 9.0, OAK, 'shoe', SHW);                // 婦人の靴
+wallBays('R', 6.9, 11.6, WAL, 'hang', CM, 2.25);          // テーラーの右の壁(非常口の下)
+wallBays('L', 12.4, 17.2, OAK, 'shelf', CK);              // 鞄・財布の壁(ニットの左)
+wallBays('R', 12.4, 16.0, WAL, 'shoe', SHM);              // 紳士の靴(テーラーの右の壁)
+
+// テーラー:ウォルナットの平台にシャツ、ガラスケースのネクタイ
+rbox(19.7, 0.72, 14.25, 21.5, 0.78, 15.15, 0.03, WAL); for (const [x, z] of [[19.78, 14.3], [21.42, 14.3], [19.78, 15.1], [21.42, 15.1]]) box(x - 0.03, 0, z - 0.03, x + 0.03, 0.72, z + 0.03, WAL);
+for (const [x, z] of [[19.78, 14.3], [21.42, 14.3], [19.78, 15.1], [21.42, 15.1]]) box(x - 0.035, 0, z - 0.035, x + 0.035, 0.06, z + 0.035, BRS);
+{ const b = mbb('denimF'), sx = 0.34 / (b[3] - b[0]), sz = 0.36 / (b[5] - b[2]), sy = 0.075 / (b[4] - b[1]);   // たたんだジーンズの山(DENIM FOLDED、vmmaniac、CC BY 4.0)
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const tm = [[1, 1, 1], [0.75, 0.8, 0.9], [1.15, 1.1, 1.05], [0.55, 0.55, 0.6]][(i + j) % 4];
+    for (let k = 0; k < 1 + ((i + j) % 2); k++) placeModelS('denimF', 19.99 + i * 0.42, 0.78 + k * 0.075, 14.53 + j * 0.42, (rnd() - 0.5) * 0.08, sx, sy, sz, 0, 0, tm); } }
+RENO_SOLID.push([19.65, 14.2, 21.55, 15.2]);
+
+// 通路の上:天井を一段下げた縁(幅0.6)と、内側に間接照明。内側の天井は少し明るい
+{ const ox0 = 9.6, ox1 = 18.4, oz0 = 3.6, oz1 = 20.4, w = 0.6, y0 = H - 0.3, SOF = { c: [0.74, 0.72, 0.68], r: 0.95, mt: 0, id: 22 };
+  box(ox0, y0, oz0, ox1, H, oz0 + w, SOF); box(ox0, y0, oz1 - w, ox1, H, oz1, SOF); box(ox0, y0, oz0 + w, ox0 + w, H, oz1 - w, SOF); box(ox1 - w, y0, oz0 + w, ox1, H, oz1 - w, SOF);
+  const LT = { c: [1.0, 0.86, 0.66], r: 0.5, mt: 0, e: 1.4 };
+  // (細い光の線は外した:遠くでチラつき、紫に見えて邪魔だったため)
+  quad([ox0 + w, H - 0.004, oz1 - w], [ox0 + w, H - 0.004, oz0 + w], [ox1 - w, H - 0.004, oz0 + w], [ox1 - w, H - 0.004, oz1 - w], { c: [0.86, 0.82, 0.76], r: 1.0, mt: 0, id: 40 }); }
+
+// ニットの区画:帽子と手袋の台(ウォルナットの天板に明るい面、真鍮の脚先)と、小さな卓上鏡
+{ const x0 = 4.2, x1 = 6.0, z0 = 19.15, z1 = 19.95, h = 0.78;
+  box(x0, h - 0.05, z0, x1, h, z1, WAL); box(x0 + 0.04, h, z0 + 0.04, x1 - 0.04, h + 0.006, z1 - 0.04, { c: [0.86, 0.82, 0.74], r: 0.6, mt: 0 });
+  for (const [x, z] of [[x0 + 0.06, z0 + 0.06], [x1 - 0.06, z0 + 0.06], [x0 + 0.06, z1 - 0.06], [x1 - 0.06, z1 - 0.06]]) { box(x - 0.03, 0.08, z - 0.03, x + 0.03, h - 0.05, z + 0.03, WAL); box(x - 0.033, 0, z - 0.033, x + 0.033, 0.08, z + 0.033, BRS); }
+  box(x0 + 0.06, 0.2, (z0 + z1) / 2 - 0.012, x1 - 0.06, 0.224, (z0 + z1) / 2 + 0.012, BRS);
+  placeModel('fhat', 4.45, h, 19.38, 0.4, 1.0); placeModel('fhat', 5.65, h, 19.38, -0.6, 1.0);
+  // 奥の列:バケットハット、中折れ帽2種(Sketchfab、CC BY 4.0)
+  placeModel('hatB', 4.5, h + 0.001, 19.74, 0.3, 0.337, [0.75, 0.65, 0.5]); placeModel('hatR', 5.1, h + 0.058, 19.74, 0.1, 0.0755); placeModel('hatF', 5.7, h - 0.147, 19.74, -0.4, 0.113);
+  cylY(5.05, 19.35, h, h + 0.02, 0.07, BRS, 16, true); tube([5.05, h + 0.02, 19.35], [5.05, h + 0.3, 19.35], 0.008, 0.008, BRS, 6, true);
+  ellipsoid([5.05, h + 0.42, 19.35], [0.1, 0.13, 0.012], null, BRS, 16); ellipsoid([5.05, h + 0.42, 19.37], [0.088, 0.118, 0.006], null, { c: [0.55, 0.6, 0.62], r: 0.05, mt: 1 }, 16);
+  RENO_SOLID.push([x0 - 0.05, z0 - 0.05, x1 + 0.05, z1 + 0.05]); }
+
+const SOLID = [...RENO_SOLID, [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19.0], [0, 0, FW, 0.25], [0, 0, 0.25, FD], [FW - 0.25, 0, FW, FD], [0, FD - 0.25, FW, FD], ...PILLARS.map(([x, z]) => [x - 0.5, z - 0.5, x + 0.5, z + 0.5]),
+  [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [6.8, 2.5, 8.8, 3.1], [5.7, 5.9, 7.1, 7.3], [2.0, 7.4, 4.2, 9.2], [0.1, 5.0, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9.0, 0.2, 9.8],
+  [18.4, 0.5, 25.0, 4.2], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15.0, 25.6, 15.8],
+  ...[[24.4, 9.6], [21.0, 16.0], [7.6, 13.2], [3.0, 19.6]].map(([x, z]) => [x - 0.3, z - 0.3, x + 0.3, z + 0.3]), [12.3, 8.9, 15.7, 12.3],
+  [1.0, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4.0, 16.8], [0.75, 9.0, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21.0], [23.0, 19.6, 24.2, 20.4],
+  [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1.0, 19.7]];
+
+/* ================= GL ================= */
+let data = V.arr(), COUNT = V.length / 13;
+const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); data = null;
+const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+[[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 4, 9]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 52, o * 4); });
+let mvData = MV.arr(), MCOUNT = MV.length / 15;
+const mvbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, mvbo); gl.bufferData(gl.ARRAY_BUFFER, mvData, gl.STATIC_DRAW); mvData = null;
+const mvao = gl.createVertexArray(); gl.bindVertexArray(mvao);
+[[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 4, 9], [4, 2, 13]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 60, o * 4); });
+/* ================= 夜警(Quaternius Universal Base Characters + Universal Animation Library) ================= */
+const GD = __D.GD;
+const G = (() => { const d = GD; return { n: d.n, P: new Float32Array(unb(d.P)), N: new Int8Array(unb(d.N)), UV: new Float32Array(unb(d.UV)), J: new Uint8Array(unb(d.J)), W: new Uint8Array(unb(d.W)), I: new Uint16Array(unb(d.I)), PART: new Uint8Array(unb(d.PART)),
+  walk: new Float32Array(unb(d.walk)), idle: new Float32Array(unb(d.idle)), nw: d.nw, ni: d.ni, nj: d.nj, fps: d.fps, jh: d.jh, jl: d.jl, inv: d.invHand, hmin: d.headMin, hmax: d.headMax }; })();
+// 帽子と懐中電灯:帽子は元の姿勢の頭に合わせて作り頭の骨で動かす、懐中電灯は手の骨の向き(+Yが前)で作る
+const GX = { P: [], N: [], C: [], M: [], bone: [] };
+function gtri(a, b, c, n, col, mat, bone) { for (const p of [a, b, c]) { GX.P.push(...p); GX.N.push(...n); GX.C.push(...col); GX.M.push(...mat); GX.bone.push(bone); } }
+function gcyl(axis, c0, r0, c1, r1, col, mat, bone, seg = 20, cap = true) { const [ax, u, v] = axis; for (let i = 0; i < seg; i++) { const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+    const d0 = add(mul(u, Math.cos(a0)), mul(v, Math.sin(a0))), d1 = add(mul(u, Math.cos(a1)), mul(v, Math.sin(a1)));
+    const p0 = add(c0, mul(d0, r0)), p1 = add(c0, mul(d1, r0)), q0 = add(c1, mul(d0, r1)), q1 = add(c1, mul(d1, r1)); gtri(p0, q1, p1, d0, col, mat, bone); gtri(p0, q0, q1, d0, col, mat, bone);
+    if (cap) gtri(c1, q0, q1, ax, col, mat, bone); } }
+{ const hm = G.hmin, hx = G.hmax, cx = (hm[0] + hx[0]) / 2, cz = (hm[2] + hx[2]) / 2 + 0.005, top = hx[1], rr = (hx[0] - hm[0]) / 2 + 0.012, Y = [[0, 1, 0], [1, 0, 0], [0, 0, 1]], navy = [0.03, 0.04, 0.085], blk = [0.02, 0.02, 0.025];
+  gcyl(Y, [cx, top - 0.085, cz], rr, [cx, top + 0.025, cz], rr * 1.06, navy, [0.7, 0, 0, 0], 0, 24);                     // 帽子の胴
+  gcyl(Y, [cx, top - 0.09, cz], rr + 0.004, [cx, top - 0.06, cz], rr + 0.004, [0.5, 0.4, 0.15], [0.35, 1, 0, 0], 0, 24, false);   // 金の帯
+  for (let i = 0; i < 12; i++) { const a0 = -0.95 + i / 12 * 1.9, a1 = -0.95 + (i + 1) / 12 * 1.9, R0 = rr, R1 = rr + 0.07, y = top - 0.088;   // つば(前)
+    const p = (a, R) => [cx + Math.sin(a) * R, y - (R - rr) * 0.35, cz + Math.cos(a) * R]; gtri(p(a0, R0), p(a0, R1), p(a1, R1), [0, 1, 0], blk, [0.25, 0, 0, 0], 0); gtri(p(a0, R0), p(a1, R1), p(a1, R0), [0, 1, 0], blk, [0.25, 0, 0, 0], 0); }
+  const F = [[0, 1, 0], [1, 0, 0], [0, 0, 1]], o = [0.0, 0.07, 0.03];
+  gcyl(F, add(o, [0, -0.06, 0]), 0.018, add(o, [0, 0.12, 0]), 0.018, [0.05, 0.05, 0.055], [0.4, 1, 0, 0], 1, 14);       // 懐中電灯の胴
+  gcyl(F, add(o, [0, 0.12, 0]), 0.022, add(o, [0, 0.17, 0]), 0.03, [0.05, 0.05, 0.055], [0.3, 1, 0, 0], 1, 16, false);
+  gcyl(F, add(o, [0, 0.168, 0]), 0.0, add(o, [0, 0.169, 0]), 0.027, [1, 0.95, 0.85], [0.3, 0, 6, 0], 1, 16, true); }       // 光る面
+const GV = G.I.length, GXN = GX.bone.length, gbuf = new Float32Array((GV + GXN) * 15);
+const gvbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gvbo); gl.bufferData(gl.ARRAY_BUFFER, gbuf.byteLength, gl.DYNAMIC_DRAW);
+const gvao = gl.createVertexArray(); gl.bindVertexArray(gvao);
+[[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 4, 9], [4, 2, 13]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 60, o * 4); });
+const GPC = [[1, 1, 1], [0.045, 0.06, 0.13], [0.9, 0.9, 0.88], [0.015, 0.015, 0.018], [0.035, 0.045, 0.095]], GPM = [[1.0, 0, 0, 300 + PROPS.guardL], [1.0, 0, 0, 150], [1.0, 0, 0, 150], [0.3, 0, 0, 0], [1.0, 0, 0, 150]];
+const GS = new Float32Array(G.n * 6);   // 姿勢を付けた位置と法線
+const NPC = { path: [[10.2, 19.6], [10.2, 4.0], [17.8, 4.0], [17.8, 19.6]], seg: 0, t: 0, x: 10.2, z: 19.6, h: Math.PI, ph: 0, wait: 0, tip: [0, 0, 0], fwd: [0, 0, 1] };
+function m34(A, k, B, l) { const r = new Float32Array(12); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { let v = 0; for (let q = 0; q < 3; q++) v += A[k + i * 4 + q] * B[l + q * 4 + j]; if (j === 3) v += A[k + i * 4 + 3]; r[i * 4 + j] = v; } return r; }
+let GA = null;
+function updateGuard(dt) {
+  const n = NPC, [ax, az] = n.path[n.seg], [bx, bz] = n.path[(n.seg + 1) % n.path.length], L = Math.hypot(bx - ax, bz - az), sp = 1.2;
+  if (n.wait > 0) n.wait -= dt; else { n.t += sp * dt / L; if (n.t >= 1) { n.t = 0; n.seg = (n.seg + 1) % n.path.length; n.wait = 0.8; } }
+  const [cx, cz] = n.path[n.seg], [ex, ez] = n.path[(n.seg + 1) % n.path.length]; n.x = cx + (ex - cx) * n.t; n.z = cz + (ez - cz) * n.t;
+  const th = Math.atan2(ex - cx, ez - cz); let d = th - n.h; d = Math.atan2(Math.sin(d), Math.cos(d)); n.h += d * Math.min(1, dt * 5);
+  const walking = n.wait <= 0; n.ph += dt; const A0 = walking ? G.walk : G.idle, nf = walking ? G.nw : G.ni, fr = n.ph * G.fps, f = Math.floor(fr) % nf, f1 = (f + 1) % nf, al = fr - Math.floor(fr);
+  if (!GA || GA.length !== G.nj * 12) GA = new Float32Array(G.nj * 12); for (let i = 0; i < G.nj * 12; i++) GA[i] = A0[f * G.nj * 12 + i] * (1 - al) + A0[f1 * G.nj * 12 + i] * al; const A = GA, base = 0;
+  const c = Math.cos(n.h), s = Math.sin(n.h), wx = (x, z) => [n.x + x * c + z * s, n.z - x * s + z * c];
+  const P = G.P, N = G.N, J = G.J, W = G.W, out = GS;
+  for (let v = 0; v < G.n; v++) { let m0 = 0, m1 = 0, m2 = 0, m3 = 0, m4 = 0, m5 = 0, m6 = 0, m7 = 0, m8 = 0, m9 = 0, m10 = 0, m11 = 0;
+    for (let k = 0; k < 4; k++) { const w = W[v * 4 + k] / 255; if (w <= 0) continue; const o = base + J[v * 4 + k] * 12;
+      m0 += A[o] * w; m1 += A[o + 1] * w; m2 += A[o + 2] * w; m3 += A[o + 3] * w; m4 += A[o + 4] * w; m5 += A[o + 5] * w; m6 += A[o + 6] * w; m7 += A[o + 7] * w; m8 += A[o + 8] * w; m9 += A[o + 9] * w; m10 += A[o + 10] * w; m11 += A[o + 11] * w; }
+    const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], nx = N[v * 3] / 127, ny = N[v * 3 + 1] / 127, nz = N[v * 3 + 2] / 127;
+    const px = m0 * x + m1 * y + m2 * z + m3, py = m4 * x + m5 * y + m6 * z + m7, pz = m8 * x + m9 * y + m10 * z + m11, qx = m0 * nx + m1 * ny + m2 * nz, qy = m4 * nx + m5 * ny + m6 * nz, qz = m8 * nx + m9 * ny + m10 * nz;
+    out[v * 6] = n.x + px * c + pz * s; out[v * 6 + 1] = py; out[v * 6 + 2] = n.z - px * s + pz * c; out[v * 6 + 3] = qx * c + qz * s; out[v * 6 + 4] = qy; out[v * 6 + 5] = -qx * s + qz * c; }
+  const I = G.I, B = gbuf; let o = 0;
+  for (let i = 0; i < GV; i++) { const v = I[i], pt = G.PART[v], col = GPC[pt], mt = GPM[pt];
+    B[o] = GS[v * 6]; B[o + 1] = GS[v * 6 + 1]; B[o + 2] = GS[v * 6 + 2]; B[o + 3] = GS[v * 6 + 3]; B[o + 4] = GS[v * 6 + 4]; B[o + 5] = GS[v * 6 + 5];
+    B[o + 6] = col[0]; B[o + 7] = col[1]; B[o + 8] = col[2]; B[o + 9] = mt[0]; B[o + 10] = mt[1]; B[o + 11] = mt[2]; B[o + 12] = mt[3]; B[o + 13] = G.UV[v * 2]; B[o + 14] = G.UV[v * 2 + 1]; o += 15; }
+  // 帽子(頭の骨の変形)、懐中電灯(手の骨の向き = 変形 × 逆バインド)
+  const MH = A.subarray(base + G.jh * 12, base + G.jh * 12 + 12), MHand = m34(A, base + G.jl * 12, G.inv, 0);
+  for (let i = 0; i < GXN; i++) { const M = GX.bone[i] === 0 ? MH : MHand, p = GX.P.slice(i * 3, i * 3 + 3), q = GX.N.slice(i * 3, i * 3 + 3);
+    const px = M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], py = M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], pz = M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11];
+    const qx = M[0] * q[0] + M[1] * q[1] + M[2] * q[2], qy = M[4] * q[0] + M[5] * q[1] + M[6] * q[2], qz = M[8] * q[0] + M[9] * q[1] + M[10] * q[2];
+    B[o] = n.x + px * c + pz * s; B[o + 1] = py; B[o + 2] = n.z - px * s + pz * c; B[o + 3] = qx * c + qz * s; B[o + 4] = qy; B[o + 5] = -qx * s + qz * c;
+    B.set(GX.C.slice(i * 3, i * 3 + 3), o + 6); B.set(GX.M.slice(i * 4, i * 4 + 4), o + 9); B[o + 13] = 0; B[o + 14] = 0; o += 15; }
+  // 光の出る位置:懐中電灯の先(手の骨の+Y 0.25)。向きは歩く方向から少し下
+  const tp = [0, 0.07 + 0.25, 0.03], tx = MHand[0] * tp[0] + MHand[1] * tp[1] + MHand[2] * tp[2] + MHand[3], ty = MHand[4] * tp[0] + MHand[5] * tp[1] + MHand[6] * tp[2] + MHand[7], tz = MHand[8] * tp[0] + MHand[9] * tp[1] + MHand[10] * tp[2] + MHand[11];
+  n.tip = [n.x + tx * c + tz * s, ty, n.z - tx * s + tz * c]; n.fwd = norm([Math.sin(n.h), -0.2, Math.cos(n.h)]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, B);
+}
+function prog(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; }
+
+// 看板とポスターの絵(キャンバス)
+const BRICK = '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';
+// 看板とポスターの絵(キャンバス 2048×2048)。看板は左右2列×12段(1段 1024×128)、ポスターは下の帯に4枚(512×512)
+const MINF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif', GOTF = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",sans-serif';
+// 書式:bg 地 fg 文字 f 書体 w 太さ sz 文字の高さ(段に対する割合) tr 字間(em) al 寄せ bd 枠
+const SST = {
+  base: { bg: '#121a32', fg: '#ecd393', f: 'min', w: 700, sz: 0.5, tr: 0, bd: '#b8944a' },
+  guide: { bg: '#1b1c1e', fg: '#e6e2da', f: 'got', w: 500, sz: 0.42, tr: 0.06, floor: true },
+  hana: { bg: '#d3c8b9', fg: '#7a3043', f: 'min', w: 600, sz: 0.4, tr: 0.45 },
+  sora: { bg: '#2d4656', fg: '#dce8ec', f: 'got', w: 300, sz: 0.38, tr: 0.7 },
+  lumie: { bg: '#0b0b0c', fg: '#e9e9e9', f: 'got', w: 200, sz: 0.5, tr: 0.32, al: 'left' },
+  tsubaki: { bg: '#5a0f18', fg: '#efe1c4', f: 'min', w: 700, sz: 0.5, tr: 0.12, mark: 'tsubaki' },
+  info: { bg: '#203338', fg: '#ebe4d3', f: 'got', w: 500, sz: 0.46, tr: 0.08, mark: 'i' },
+  mimosa: { bg: '#141210', fg: '#e8d48a', f: 'min', w: 500, sz: 0.46, tr: 0.55 },
+  mimosaG: { bg: '#050505', fg: '#d9c88e', f: 'min', w: 500, sz: 0.5, tr: 0.5 },
+  plate: { bg: '#2a2622', fg: '#d8cbb0', f: 'min', w: 500, sz: 0.4, tr: 0.25 },
+  gift: { bg: '#1d3a34', fg: '#e5dcc0', f: 'min', w: 600, sz: 0.46, tr: 0.2 },
+  hang: { bg: '#2a2c2f', fg: '#ebe7de', f: 'got', w: 600, sz: 0.5, tr: 0.18 },
+  toy: { bg: '#ece5d4', fg: '#24548a', f: 'got', w: 800, sz: 0.5, tr: 0.12 },
+  toyR: { bg: '#b8352c', fg: '#fff3dc', f: 'got', w: 800, sz: 0.48, tr: 0.1 }, toyY: { bg: '#dcaa22', fg: '#3a2a10', f: 'got', w: 800, sz: 0.48, tr: 0.1 },
+  toyG: { bg: '#2c7050', fg: '#f4efdd', f: 'got', w: 800, sz: 0.48, tr: 0.1 }, toyB: { bg: '#2a5797', fg: '#f4efdd', f: 'got', w: 800, sz: 0.48, tr: 0.1 },
+  sale: { bg: '#a3111d', fg: '#fff5e6', f: 'min', w: 800, sz: 0.56, tr: 0.12 }, saleW: { bg: '#f2ece2', fg: '#ab111d', f: 'got', w: 900, sz: 0.56, tr: 0.04, bd: '#ab111d' },
+  exitG: { bg: '#1d6a3d', fg: '#eef4ec', f: 'got', w: 700, sz: 0.5, tr: 0.2 },
+};
+const CANV = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 2048);
+  SIGNS.forEach((s, k) => { const st = SST[s.st] || SST.base, cl = Math.floor(k / 12), row = k % 12, vw = Math.max(128, Math.round(128 * s.a));
+    x.save(); x.beginPath(); x.rect(cl * 1024, row * 128, 1024, 128); x.clip(); x.setTransform(1024 / vw, 0, 0, 1, cl * 1024, row * 128);
+    x.fillStyle = st.bg; x.fillRect(0, 0, vw, 128); if (st.bd) { x.strokeStyle = st.bd; x.lineWidth = 4; x.strokeRect(8, 8, vw - 16, 112); }
+    let text = s.text, left = st.al === 'left' ? 48 : null;
+    if (st.floor) { const [fl, ...rest] = text.split(' '); x.fillStyle = { '3F': '#4d7357', '2F': '#7a2c3b', '1F': '#2d4a73' }[fl] || '#555'; x.fillRect(0, 0, 150, 128);
+      x.fillStyle = '#f2efe8'; x.font = `700 62px ${GOTF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(fl, 75, 68); text = rest.join(' '); left = 196; }
+    const px = Math.round(128 * st.sz); x.font = `${st.w} ${px}px ${st.f === 'min' ? MINF : GOTF}`; x.letterSpacing = `${st.tr}em`; x.textBaseline = 'middle';
+    const tw = x.measureText(text).width - st.tr * px, mw = st.mark ? 92 : 0;
+    const x0 = left != null ? left + mw : (vw - tw - mw) / 2 + mw;
+    if (st.mark === 'i') { x.strokeStyle = st.fg; x.lineWidth = 5; x.beginPath(); x.arc(x0 - 56, 64, 30, 0, Math.PI * 2); x.stroke(); x.fillStyle = st.fg; x.font = `700 44px ${MINF}`; x.letterSpacing = '0px'; x.textAlign = 'center'; x.fillText('i', x0 - 56, 68); x.font = `${st.w} ${px}px ${GOTF}`; x.letterSpacing = `${st.tr}em`; }
+    if (st.mark === 'tsubaki') { x.fillStyle = '#c2283a'; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; x.beginPath(); x.arc(x0 - 56 + Math.cos(a) * 15, 64 + Math.sin(a) * 15, 17, 0, Math.PI * 2); x.fill(); } x.fillStyle = '#e9c45a'; x.beginPath(); x.arc(x0 - 56, 64, 9, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = st.fg; x.textAlign = 'left'; x.fillText(text, x0, 68); x.restore(); });
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
+
+// 外の絵(キャンバス 2048×2048):上 1536px にビルの正面4種(各 512px = 8m 幅、64px/m)、下 512px に道路
+const OUTT = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d'); let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const GB = 1248;   // 1階の上端(地面から 4.5m)
+  const win = (wx, wy, w, h, lit, warm) => { if (lit) { const g = x.createLinearGradient(wx, wy, wx, wy + h); g.addColorStop(0, warm ? '#e2b06a' : '#c4d2dc'); g.addColorStop(1, warm ? '#a8743c' : '#8ea3b3'); x.fillStyle = g; }
+    else x.fillStyle = R() < 0.5 ? '#0d1014' : '#12161b'; x.fillRect(wx, wy, w, h);
+    if (lit && R() < 0.5) { x.fillStyle = warm ? 'rgba(120,70,30,0.55)' : 'rgba(40,55,70,0.5)'; x.fillRect(wx, wy, w * (0.3 + R() * 0.4), h); } };
+  // 0 事務所:ガラスの帯
+  { const ox = 0; x.fillStyle = '#161a20'; x.fillRect(ox, 0, 512, 1536);
+    for (let yb = GB; yb > 0; yb -= 224) { x.fillStyle = '#20252c'; x.fillRect(ox, yb - 44, 512, 44); const fl = R() < 0.2;
+      for (let i = 0; i < 8; i++) win(ox + i * 64 + 4, yb - 222, 56, 174, fl ? R() < 0.75 : R() < 0.05, false);
+      if (fl) { x.fillStyle = 'rgba(235,245,250,0.55)'; x.fillRect(ox, yb - 222, 512, 5); } }
+    x.fillStyle = '#2a3039'; for (let i = 0; i <= 8; i++) x.fillRect(ox + i * 64 - 3, 0, 6, GB);
+    x.fillStyle = '#1e1d1b'; x.fillRect(ox, GB, 512, 288); x.fillStyle = '#4a3b26'; x.fillRect(ox + 40, GB + 70, 432, 218); x.fillStyle = '#6a5434'; x.fillRect(ox + 40, GB + 70, 432, 30);
+    x.fillStyle = '#121212'; x.fillRect(ox + 200, GB + 150, 110, 138); x.fillStyle = '#2b2b2c'; for (let i = 0; i < 7; i++) x.fillRect(ox + 40 + i * 72, GB + 70, 5, 218); x.fillStyle = '#0d0d0e'; x.fillRect(ox, GB, 512, 22); }
+  // 1 古いタイルの建物と、閉まった喫茶店
+  { const ox = 512; x.fillStyle = '#4b4239'; x.fillRect(ox, 0, 512, 1536); for (let y = 0; y < GB; y += 8) { x.fillStyle = `rgba(0,0,0,${0.05 + R() * 0.06})`; x.fillRect(ox, y, 512, 1); }
+    for (let yb = GB; yb > 120; yb -= 205) for (let i = 0; i < 4; i++) { const wx = ox + 34 + i * 120, wy = yb - 170; x.fillStyle = '#6f665c'; x.fillRect(wx - 6, wy - 6, 92, 132); win(wx, wy, 80, 120, R() < 0.14, true); x.fillStyle = '#5e564d'; x.fillRect(wx - 10, wy + 120, 100, 10); }
+    x.fillStyle = '#2c2925'; x.fillRect(ox, GB, 512, 288); x.fillStyle = '#4e5156'; x.fillRect(ox + 30, GB + 90, 320, 198); x.fillStyle = '#3d4044'; for (let y = GB + 94; y < 1536; y += 7) x.fillRect(ox + 30, y, 320, 2);
+    x.fillStyle = '#5a1c1c'; x.beginPath(); x.moveTo(ox + 20, GB + 90); x.lineTo(ox + 360, GB + 90); x.lineTo(ox + 345, GB + 60); x.lineTo(ox + 35, GB + 60); x.fill();
+    x.fillStyle = '#d6ccb4'; x.fillRect(ox + 80, GB + 12, 220, 44); x.fillStyle = '#3a2a1c'; x.font = `600 30px ${MINF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '0.25em'; x.fillText('喫茶 ともしび', ox + 196, GB + 35);
+    x.fillStyle = '#141414'; x.fillRect(ox + 390, GB + 110, 90, 178); x.fillStyle = '#f0c27a'; x.beginPath(); x.arc(ox + 435, GB + 95, 8, 0, Math.PI * 2); x.fill(); }
+  // 2 コンビニと上のマンション
+  { const ox = 1024; x.fillStyle = '#7d7a76'; x.fillRect(ox, 0, 512, 1536);
+    for (let yb = GB; yb > 60; yb -= 186) { for (let i = 0; i < 2; i++) { const wx = ox + 30 + i * 240; win(wx, yb - 170, 210, 130, R() < 0.2, true); if (R() < 0.6) { x.fillStyle = 'rgba(90,60,35,0.35)'; for (let f = 0; f < 6; f++) x.fillRect(wx + f * 35, yb - 170, 12, 130); } }
+      x.fillStyle = '#5f5d5a'; x.fillRect(ox, yb - 64, 512, 64); x.fillStyle = '#4a4846'; for (let b = 0; b < 512; b += 11) x.fillRect(ox + b, yb - 60, 3, 56); x.fillStyle = '#8e8b86'; x.fillRect(ox, yb - 66, 512, 6); }
+    x.fillStyle = '#9aa8a4'; x.fillRect(ox, GB + 70, 512, 218); x.fillStyle = '#f4f8f6'; for (let i = 0; i < 4; i++) x.fillRect(ox + 20 + i * 125, GB + 76, 90, 8);
+    for (let r = 0; r < 3; r++) { x.fillStyle = '#9aaaa7'; x.fillRect(ox + 30, GB + 140 + r * 45, 452, 6); for (let i = 0; i < 40; i++) { x.fillStyle = ['#c0503c', '#e0b040', '#3c78a8', '#5aa064', '#e8e0d0'][Math.floor(R() * 5)]; x.fillRect(ox + 34 + i * 11.2, GB + 122 + r * 45, 8, 18); } }
+    x.fillStyle = '#2a2f30'; for (let i = 0; i <= 4; i++) x.fillRect(ox + i * 128 - 4, GB + 70, 8, 218); x.fillStyle = '#c8d4d2'; x.fillRect(ox + 200, GB + 160, 112, 128);
+    x.fillStyle = '#16705f'; x.fillRect(ox, GB, 512, 70); x.fillStyle = '#e08a2e'; x.fillRect(ox, GB + 58, 512, 8); x.fillStyle = '#f4f2ea'; x.font = `700 40px ${GOTF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '0.2em'; x.fillText('ヨルマート', ox + 262, GB + 31); }
+  // 3 ホテル:縦のひれと縦の看板
+  { const ox = 1536; x.fillStyle = '#25221f'; x.fillRect(ox, 0, 512, 1536);
+    for (let yb = GB; yb > 40; yb -= 211) for (let i = 0; i < 9; i++) win(ox + 12 + i * 48, yb - 180, 26, 150, R() < 0.16, true);
+    x.fillStyle = '#3a3631'; for (let i = 0; i <= 10; i++) x.fillRect(ox + i * 48 - 7, 0, 14, GB);
+    x.fillStyle = '#120f0c'; x.fillRect(ox + 420, 200, 70, 640); x.fillStyle = '#f0c27a'; x.font = `600 54px ${MINF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '0px'; [...'ホテル星見'].forEach((ch, i) => x.fillText(ch, ox + 455, 270 + i * 118));
+    x.fillStyle = '#1a1714'; x.fillRect(ox, GB, 512, 288); x.fillStyle = '#7a5a34'; x.fillRect(ox + 60, GB + 90, 392, 198); x.fillStyle = '#9a7444'; x.fillRect(ox + 60, GB + 90, 392, 20);
+    x.fillStyle = '#2a1f14'; x.beginPath(); x.arc(ox + 256, GB + 288, 80, Math.PI, 0); x.fill(); x.fillStyle = '#0e0c0a'; x.fillRect(ox + 30, GB + 40, 452, 40); }
+  // 道路:x -10..37m → 0..2048px、z 22..35m → 1536..2048px
+  const ground = img => { sd = 5; const X = v => (v + 10) / 47 * 2048, Z = v => 1536 + (v - 22) / 13 * 512, Y0 = 1536;
+    x.fillStyle = '#1c1d1f'; x.fillRect(0, Y0, 2048, 512); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${0.04 + R() * 0.05})`; x.fillRect(R() * 2048, Y0 + R() * 512, 2, 2); }
+    const walk = (z0, z1) => { if (img) { const pt = x.createPattern(img, 'repeat'); pt.setTransform(new DOMMatrix().scale((X(1.2) - X(0)) / img.width, (Z(1.2) - Z(0)) / img.height)); x.fillStyle = pt; x.fillRect(0, Z(z0), 2048, Z(z1) - Z(z0)); x.fillStyle = 'rgba(20,20,22,0.45)'; x.fillRect(0, Z(z0), 2048, Z(z1) - Z(z0)); return; }
+      x.fillStyle = '#3a3937'; x.fillRect(0, Z(z0), 2048, Z(z1) - Z(z0)); x.fillStyle = '#2b2a28'; for (let v = -10; v < 37; v += 0.6) x.fillRect(X(v), Z(z0), 1.5, Z(z1) - Z(z0)); for (let v = z0; v < z1; v += 0.6) x.fillRect(0, Z(v), 2048, 1.5); };
+    walk(22, 25.5); walk(33.2, 35); x.fillStyle = '#56554f'; x.fillRect(0, Z(25.5), 2048, Z(25.7) - Z(25.5)); x.fillRect(0, Z(33.0), 2048, Z(33.2) - Z(33.0));
+    for (const t of [2.0, 7.0, 19.5, 24.5]) { x.fillStyle = '#151413'; x.fillRect(X(t - 0.6), Z(23.7), X(0.6) - X(-0.6), Z(24.9) - Z(23.7)); x.strokeStyle = '#2a2826'; x.lineWidth = 2; for (let a = 0; a < 8; a++) { x.beginPath(); x.moveTo(X(t), Z(24.3)); x.lineTo(X(t + Math.cos(a) * 0.55), Z(24.3 + Math.sin(a) * 0.55)); x.stroke(); } }
+    x.fillStyle = '#8d8d89'; x.fillRect(0, Z(25.95), 2048, Z(26.1) - Z(25.95)); x.fillRect(0, Z(32.6), 2048, Z(32.75) - Z(32.6));
+    for (let v = -10; v < 37; v += 7.5) if (v + 3 < 10 || v > 17) x.fillRect(X(v), Z(29.3), X(v + 3) - X(v), Z(29.45) - Z(29.3));
+    for (let v = 10.5; v < 16.5; v += 0.9) x.fillRect(X(v), Z(26.4), X(v + 0.45) - X(v), Z(32.3) - Z(26.4));
+    x.globalCompositeOperation = 'lighter'; const pool = (px, pz, r, col) => { const g = x.createRadialGradient(X(px), Z(pz), 0, X(px), Z(pz), X(r) - X(0)); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.save(); x.translate(X(px), Z(pz)); x.scale(1, (Z(1) - Z(0)) / (X(1) - X(0))); x.translate(-X(px), -Z(pz)); x.fillStyle = g; x.fillRect(X(px - r), Z(pz) - (X(r) - X(0)), 2 * (X(r) - X(0)), 2 * (X(r) - X(0))); x.restore(); };
+    const streak = (px, pz, col) => { const g = x.createLinearGradient(0, Z(pz), 0, Z(pz + (pz < 29 ? 4 : -4))); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; for (let k = 0; k < 4; k++) { const ww = X(0.08 + R() * 0.12) - X(0); x.fillRect(X(px + (R() - 0.5) * 0.5), Math.min(Z(pz), Z(pz + (pz < 29 ? 4 : -4))), ww, Math.abs(Z(pz + 4) - Z(pz))); } };
+    for (const v of [-6, 4, 14, 24, 34]) pool(v, 26.2, 4.2, 'rgba(255,165,80,0.3)'); for (const v of [-1, 9, 19, 29, 39]) pool(v, 32.6, 4.2, 'rgba(255,165,80,0.3)');
+    pool(5.0, 34.4, 5, 'rgba(170,215,205,0.22)'); for (const v of [-6, 4, 14, 24, 34]) streak(v, 26.4, 'rgba(255,170,90,0.16)'); for (const v of [-1, 9, 19, 29, 39]) streak(v, 32.4, 'rgba(255,170,90,0.16)'); streak(5.0, 33.0, 'rgba(160,210,200,0.14)'); pool(21.7, 34.6, 3.5, 'rgba(255,190,120,0.3)'); x.globalCompositeOperation = 'source-over'; };
+  ground(null);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  const bi = new Image(); bi.onload = () => { ground(bi); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); }; bi.src = 'data:image/jpeg;base64,' + BRICK;
+  return t; })();
+// ポスター・絵・箱の絵(Geminiで作った画像)。読み込みが終わるまでは暗い灰色
+const ARTR = new Float32Array([0, 0, 0.218262, 0.221893, 0.219238, 0, 0.218262, 0.221893, 0.438477, 0, 0.218262, 0.221893, 0.657715, 0, 0.218262, 0.221893, 0.441406, 0.445266, 0.292969, 0.164201, 0, 0.667899, 0.292969, 0.164201, 0.293945, 0.667899, 0.292969, 0.164201, 0.587891, 0.667899, 0.292969, 0.164201, 0, 0.222633, 0.219727, 0.221893, 0.220703, 0.222633, 0.219727, 0.221893, 0.441406, 0.222633, 0.219727, 0.221893, 0.662109, 0.222633, 0.219727, 0.221893, 0, 0.83284, 0.292969, 0.164201, 0.293945, 0.83284, 0.292969, 0.164201, 0.587891, 0.83284, 0.292969, 0.164201, 0, 0.445266, 0.219727, 0.221893, 0.220703, 0.445266, 0.219727, 0.221893]);
+const ART = (() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([40, 40, 40, 255]));
+  const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
+  im.src = __D.IMG24f307d7; return t; })();
+
+
+const VS = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in vec4 aM; layout(location=4) in vec2 aUV;
+uniform mat4 uVP; uniform mat4 uV; uniform float uMirror; uniform vec4 uMO; uniform mat4 uSeg[15]; uniform float uSk; out vec3 vP; out vec3 vN; out vec3 vC; out vec4 vM; out vec3 vVN; out float vVZ; out vec2 vUV;
+void main(){ vec3 bP = aP, bN = aN; if (uSk > 0.5) { mat4 S = uSeg[int(aUV.x + 0.5)]; bP = (S * vec4(aP, 1.0)).xyz; bN = mat3(S) * aN; } vec3 a = bP, nn = bN; if (uMO.w > 0.5) { float c = cos(uMO.z), s = sin(uMO.z); a = vec3(c * bP.x - s * bP.z + uMO.x, bP.y + uMO.w - 1.0, s * bP.x + c * bP.z + uMO.y); nn = vec3(c * bN.x - s * bN.z, bN.y, s * bN.x + c * bN.z); }
+  vP = a; vN = nn; vC = aC; vM = aM; vUV = aUV; vec3 p = a; if (uMirror > 0.5) p.y = -p.y;
+  vVN = mat3(uV) * nn; vVZ = -(uV * vec4(p, 1.0)).z; gl_Position = uVP * vec4(p, 1.0); }`;
+const SHADOW = prog(`#version 300 es
+layout(location=0) in vec3 aP; layout(location=4) in vec2 aUV; uniform mat4 uL; uniform vec4 uMO; uniform mat4 uSeg[15]; uniform float uSk; void main(){ vec3 bP = aP; if (uSk > 0.5) bP = (uSeg[int(aUV.x + 0.5)] * vec4(aP, 1.0)).xyz; vec3 a = bP; if (uMO.w > 0.5) { float c = cos(uMO.z), s = sin(uMO.z); a = vec3(c * bP.x - s * bP.z + uMO.x, bP.y + uMO.w - 1.0, s * bP.x + c * bP.z + uMO.y); } gl_Position = uL * vec4(a, 1.0); }`, `#version 300 es
+precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`);
+const MAIN = prog(VS, `#version 300 es
+precision highp float;
+in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vM; in vec3 vVN; in float vVZ; in vec2 vUV;
+uniform sampler2D uPano; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform float uFL; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform sampler2D uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW;
+layout(location=0) out vec4 o; layout(location=1) out vec4 oN;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n2(p); p *= 2.03; a *= 0.5; } return s; }
+float D(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.0)+1.0; return a2 / (3.14159 * d * d); }
+float Gs(float nv, float nl, float a){ float k = (a+1.0)*(a+1.0)/8.0; return nv/(nv*(1.0-k)+k) * nl/(nl*(1.0-k)+k); }
+vec3 brdf(vec3 N, vec3 V, vec3 L, vec3 alb, float r, float mt){ vec3 Hh = normalize(V + L); float nl = max(dot(N, L), 0.0), nv = max(dot(N, V), 1e-3), nh = max(dot(N, Hh), 0.0), vh = max(dot(V, Hh), 0.0);
+  float a = max(r*r, 0.02); vec3 F0 = mix(vec3(0.04), alb, mt), F = F0 + (1.0 - F0) * pow(1.0 - vh, 5.0);
+  return ((1.0 - F) * (1.0 - mt) * alb / 3.14159 + D(nh, a) * Gs(nv, nl, a) * F / (4.0 * nv * max(nl, 1e-3) + 1e-4)) * nl; }
+float shadow(vec3 p, vec3 n){ vec4 q = uL * vec4(p + n * 0.035, 1.0); q.xyz /= q.w; q.xyz = q.xyz * 0.5 + 0.5; if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || q.z > 1.0) return 1.0;
+  vec2 t = 1.0 / vec2(textureSize(uSh, 0)); float s = 0.0; for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) s += step(q.z - 0.0022, texture(uSh, q.xy + vec2(x, y) * t * 1.3).r); return s / 25.0; }
+vec3 tbn(vec3 N, vec3 p, vec2 uv, vec3 tn){ vec3 d1 = dFdx(p), d2 = dFdy(p); vec2 u1 = dFdx(uv), u2 = dFdy(uv);
+  vec3 a = cross(d2, N), b = cross(N, d1), T = a * u1.x + b * u2.x, B = a * u1.y + b * u2.y; float m2 = max(dot(T, T), dot(B, B)); if (!(m2 > 1e-20)) return N; float iv = inversesqrt(m2); vec3 r = normalize(mat3(T * iv, B * iv, N) * tn); return (dot(r, N) > 0.2) ? r : N; }
+vec3 bump(vec3 N, vec3 p, float k, float s){ // 模様から細かな凹凸をつくる
+  float e = 0.004 / s; float c = fbm(p.xz * s + p.y * s * 0.7); vec3 g = vec3(fbm((p.xz + vec2(e, 0.0)) * s + p.y * s * 0.7) - c, 0.0, fbm((p.xz + vec2(0.0, e)) * s + p.y * s * 0.7) - c) / e;
+  return normalize(N - (g - N * dot(g, N)) * k); }
+void main(){
+  if (uMirror > 0.5 && vP.y < -0.001) discard;
+  vec3 N = dot(vN, vN) > 1e-8 ? normalize(vN) : vec3(0.0, 1.0, 0.0), alb = vC; float r = vM.x, mt = vM.y, em = vM.z; int id = int(vM.w + 0.5);
+  vec3 V = normalize(uEye - vP); bool BF = dot(N, V) < 0.0; if (dot(N, V) < 0.0 && ((id >= 25 && id <= 29) || id >= 299 && id < 900 || id >= 50 && id < 150 || id >= 160 && id < 200)) N = -N;
+  if (id == 1) { float v = fbm(vP.xz * 1.2); float vein = smoothstep(0.03, 0.0, abs(sin((vP.x * 0.8 + vP.z * 0.5 + v * 3.0) * 2.6)) * 0.09);
+    alb = mix(vec3(0.83, 0.81, 0.77), vec3(0.64, 0.62, 0.59), v * 0.55) - vein * vec3(0.16, 0.15, 0.13); vec2 g = abs(fract(vP.xz / 0.9) - 0.5);
+    if (max(g.x, g.y) > 0.496) { alb *= 0.5; r = 0.6; } else r = 0.06 + v * 0.1; }
+  if (id == 2 || id == 7) { float f = h(floor(vP.xz * 160.0)); alb *= 0.78 + 0.4 * f; vec2 c = fract(vP.xz * 1.6) - 0.5; float d = length(c);
+    alb = mix(alb, id == 2 ? vec3(0.6, 0.45, 0.2) : vec3(0.5, 0.42, 0.22), smoothstep(0.13, 0.1, d) * 0.55); N = normalize(N + vec3(f - 0.5, 0.0, h(floor(vP.zx * 160.0)) - 0.5) * 0.5); }
+  if (id == 3) { float st = abs(fract((vP.x + vP.z) * 6.0) - 0.5); alb *= 0.95 + 0.05 * fbm(vP.xy * 1.5 + vP.z) - step(0.47, st) * 0.04; }   // 織り柄の壁紙
+  if (id == 8) { vec2 g = abs(fract(vP.xz / 0.6) - 0.5); alb *= max(g.x, g.y) > 0.49 ? 0.55 : 0.9 + 0.1 * h(floor(vP.xz * 40.0)); }
+  if (id == 5) { float w = sin(vP.y * 900.0) * sin((vP.x + vP.z) * 900.0); alb *= 0.86 + 0.14 * w + 0.12 * (n2(vP.xy * 30.0 + vP.z * 30.0) - 0.5); }
+  if (id == 11) { float k = abs(fract(vP.y * 70.0) - 0.5); alb *= 0.75 + 0.5 * k; N = normalize(N + vec3(0.0, (k - 0.25) * 0.8, 0.0)); }
+  if (id == 6) { float g = fbm(vec2((vP.x + vP.z) * 1.5, vP.y * 40.0)); alb *= 0.72 + 0.45 * g; r = 0.35 + 0.2 * g; }
+  if (id == 10) { alb = vec3(0.02); r = 0.03; }
+  if (id >= 20 && id < 50) { // 材質の画像を位置から三方向に貼る
+    int L = id >= 40 ? 10 : (id == 31 ? 11 : (id >= 32 && id <= 34 ? id - 20 : id - 20)); vec4 lp = uLP[L]; vec3 w = pow(abs(N), vec3(8.0)); w /= (w.x + w.y + w.z); vec3 pp = vP * lp.x, cc = vec3(0.0), pn = vec3(0.0); float rr = 0.0;
+    if (w.y > 0.02) { vec4 c = texture(uMC, vec3(pp.xz, float(L))), t = texture(uMN, vec3(pp.xz, float(L))); cc += c.rgb * w.y; pn += vec3(t.r * 2.0 - 1.0, 0.0, 1.0 - t.g * 2.0) * w.y; rr += t.b * w.y; }
+    if (w.x > 0.02) { vec4 c = texture(uMC, vec3(pp.zy, float(L))), t = texture(uMN, vec3(pp.zy, float(L))); cc += c.rgb * w.x; pn += vec3(0.0, 1.0 - t.g * 2.0, t.r * 2.0 - 1.0) * w.x; rr += t.b * w.x; }
+    if (w.z > 0.02) { vec4 c = texture(uMC, vec3(pp.xy, float(L))), t = texture(uMN, vec3(pp.xy, float(L))); cc += c.rgb * w.z; pn += vec3(t.r * 2.0 - 1.0, 1.0 - t.g * 2.0, 0.0) * w.z; rr += t.b * w.z; }
+    alb = vC * pow(cc, vec3(2.2)) * lp.w; N = normalize(N + (pn - N * dot(pn, N)) * lp.y * clamp(1.3 - length(fwidth(pp)) * 140.0, 0.12, 1.0)); r = clamp(rr * vM.x, 0.04, 1.0);
+     }
+  if ((id >= 50 && id < 150) || (id >= 300 && id < 900)) { // 家具・植物・夜警の肌:モデルのUVで貼る
+    int L = id >= 600 ? id - 600 : (id >= 300 ? id - 300 : (id >= 100 ? id - 100 : id - 50)); vec4 c = texture(uPC, vec3(vUV, float(L))), t = texture(uPN, vec3(vUV, float(L)));
+    if (((id >= 100 && id < 150) || id >= 600) && max(c.r, max(c.g, c.b)) < 0.02) discard;
+    alb = vC * pow(c.rgb, vec3(2.2)); vec2 nn = vec2(t.r, t.g) * 2.0 - 1.0; N = tbn(N, vP, vUV, normalize(vec3(nn.x, -nn.y, sqrt(max(0.0, 1.0 - dot(nn, nn)))))); r = clamp(t.b * vM.x, 0.05, 1.0); }
+  if (id >= 160 && id < 200) { // 服・カーテン:布の材質をUV(メートル)で貼る。遠くでは凹凸を弱める
+    int L = id - 160; vec4 lp = uLP[L]; vec2 q = vUV * lp.x; vec4 c = texture(uMC, vec3(q, float(L))), t = texture(uMN, vec3(q, float(L)));
+    alb = vC * pow(c.rgb, vec3(2.2)) * lp.w; float fd = clamp(1.4 - length(fwidth(q)) * 160.0, 0.15, 1.0); vec2 nn = (vec2(t.r, t.g) * 2.0 - 1.0) * lp.y * fd;
+    N = tbn(N, vP, q, normalize(vec3(nn.x, -nn.y, 1.0))); r = clamp(t.b * vM.x, 0.55, 1.0); }
+  if (id >= 150 && id < 160) { // 夜警の制服・手袋:布の材質をUVで細かく貼る
+    vec2 q = vUV * 9.0; vec4 c = texture(uMC, vec3(q, 5.0)), t = texture(uMN, vec3(q, 5.0)); alb = vC * pow(c.rgb, vec3(2.2)) * 4.59;
+    vec2 nn = vec2(t.r, t.g) * 2.0 - 1.0; N = tbn(N, vP, q, normalize(vec3(nn.x * 0.5, -nn.y * 0.5, 1.0))); r = clamp(t.b * vM.x, 0.3, 1.0); }
+  r = max(r, min(0.5, length(fwidth(N)) * 1.6));   // 細かな凹凸のきらつきを抑える
+  vec3 col = vec3(0.0);
+  vec3 Ls = uSL - vP; float ds = length(Ls); Ls /= ds; float ca = dot(-Ls, uSD);
+  float cone = smoothstep(0.905, 0.955, ca) * (1.0 + 0.25 * smoothstep(0.975, 0.996, ca)) * smoothstep(10.0, 5.5, ds);
+  if (cone > 0.0) col += brdf(N, V, Ls, alb, r, mt) * vec3(1.0, 0.93, 0.8) * 15.0 * uFL * cone / (ds * ds + 1.6) * (BF ? 1.0 : shadow(vP, N));
+  vec3 Le = uLE - vP; float de = length(Le); col += brdf(N, V, Le / de, alb, r, mt) * vec3(0.15, 0.9, 0.45) * 0.9 * uAK / (de * de + 0.3);
+  for (int i = 0; i < 3; i++) { vec3 Lw = uLW[i] - vP; float dw = length(Lw); vec3 l = Lw / dw; float sp = smoothstep(0.6, 0.85, dot(-l, normalize(vec3(0.0, -1.0, -0.35))));
+    col += brdf(N, V, l, alb, r, mt) * vec3(1.0, 0.78, 0.5) * 3.0 * uAK * sp / (dw * dw + 0.2); }
+  vec3 La = uLA - vP; float da = length(La); col += brdf(N, V, La / da, alb, r, mt) * vec3(1.0, 0.6, 0.25) * 0.12 * uAK / (da * da + 0.3);
+  col += alb * vec3(0.008, 0.01, 0.018) * (0.6 + 0.4 * N.y) * uAK * (uAK > 1.5 && uAK < 2.2 ? 3.5 : 1.0);
+  col += alb * em * mix(1.0, uAK, 0.55);
+  if (id == 4) { float k = vC.x; vec2 q = vUV;
+    float cl = floor(k / 12.0 + 0.01); vec3 a2 = pow(texture(uCanv, vec2((cl + q.x) * 0.5, (k - cl * 12.0 + q.y) / 16.0)).rgb, vec3(2.2));
+    if (vM.z > 0.5) col = a2 * 0.5 * mix(1.0, uAK, 0.6);
+    else { col = a2 * 0.035 * uAK; if (cone > 0.0) col += brdf(N, V, Ls, a2, 0.5, 0.0) * vec3(1.0, 0.93, 0.8) * 9.0 * uFL * cone / (ds * ds + 0.8) * (BF ? 1.0 : shadow(vP, N));
+      col += brdf(N, V, Le / de, a2, 0.4, 0.0) * vec3(0.15, 0.9, 0.45) * 0.9 * uAK / (de * de + 0.3); } }
+  if (id == 9) { float k = vC.x; vec4 ar = uArtR[int(k + 0.5)]; vec2 q = ar.xy + vUV * ar.zw;
+    vec3 a2 = pow(texture(uArt, q).rgb, vec3(2.2)); col = a2 * 0.02; if (cone > 0.0) col += brdf(N, V, Ls, a2, 0.45, 0.0) * vec3(1.0, 0.93, 0.8) * 9.0 * uFL * cone / (ds * ds + 0.8) * (BF ? 1.0 : shadow(vP, N));
+    col += brdf(N, V, Le / de, a2, 0.3, 0.0) * vec3(0.15, 0.9, 0.45) * 0.9 * uAK / (de * de + 0.3); }
+  if (id == 10) col += vec3(0.6, 0.7, 0.8) * pow(1.0 - max(dot(N, V), 0.0), 4.0) * 0.08;
+  if (mt > 0.5 && uMirror < 0.5) { vec3 R = reflect(-V, N); vec2 e = vec2(atan(R.x, R.z) / 6.2832 + 0.5, acos(clamp(R.y, -1.0, 1.0)) / 3.1416); col += mix(vec3(0.02, 0.018, 0.016), vec3(0.16, 0.14, 0.11), smoothstep(-0.3, 0.6, R.y)) * alb * 0.35 * (1.0 - r); }
+  if (id == 90) { vec3 d = normalize(vP - uEye); vec2 e = vec2(atan(d.x, d.z) / 6.2832 + 0.2, acos(clamp(d.y, -1.0, 1.0)) / 3.1416); col = pow(texture(uPano, e).rgb, vec3(2.2)) * 0.2 * mix(1.0, uAK, 0.5); }
+  if (id == 12) { col = pow(texture(uOut, vUV).rgb, vec3(2.2)) * vC.x; float fd = 1.0 - exp(-max(0.0, length(vP - uEye) - 4.0) * 0.06); col = mix(col, vec3(0.006, 0.008, 0.014), fd * 0.75) * mix(1.0, uAK, 0.5); }
+  if (id == 13) { float k = vC.x; vec4 ar = uArtR[int(k + 0.5)]; col = pow(texture(uArt, ar.xy + vUV * ar.zw).rgb, vec3(2.2)) * 0.9; }
+  if ((id == 20 || id == 32) && uMirror < 0.5 && uHQ > 0.5) { vec2 sc = gl_FragCoord.xy / uRes; vec2 w = vec2(fbm(vP.xz * 5.0) - 0.5) * 0.008; vec3 rf = vec3(0.0);
+    for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) rf += texture(uRefl, sc + w + vec2(i, j) * 0.0014 * (1.0 + r * 12.0)).rgb; rf /= 25.0;
+    float fr = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0); col += rf * mix(0.3, 0.8, fr) * (1.0 - r * 1.5); }
+  if (uMirror < 0.5) { float hz = 0.0, L = length(vP - uEye), j = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))); int NS = uHQ > 0.5 ? 20 : 8;
+    for (int i = 0; i < 20; i++) { if (i >= NS) break; vec3 p = mix(uEye, vP, (float(i) + j) / float(NS)); vec3 d = p - uSL; float rr = length(d); hz += smoothstep(0.915, 0.955, dot(d / rr, uSD)) * smoothstep(10.0, 5.5, rr) * shadow(p, vec3(0.0)) / (rr * rr + 0.8); }
+    col += vec3(1.0, 0.92, 0.78) * hz * L / float(NS) * 0.045; }
+  o = vec4(col, 1.0); oN = vec4(normalize(vVN) * 0.5 + 0.5, vVZ); }`);
+const QV = `#version 300 es
+const vec2 P[3] = vec2[3](vec2(-1,-1), vec2(3,-1), vec2(-1,3)); out vec2 vU; void main(){ vU = P[gl_VertexID] * 0.5 + 0.5; gl_Position = vec4(P[gl_VertexID], 0, 1); }`;
+// 物が接する所の陰り(画面の奥行きと向きから)
+const SSAO = prog(QV, `#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D uN; uniform vec2 uProj; out vec4 o;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 pos(vec2 uv){ float z = texture(uN, uv).w; return vec3((uv * 2.0 - 1.0) * uProj * z, -z); }
+void main(){ vec4 t = texture(uN, vU); if (t.w <= 0.0) { o = vec4(1.0); return; } vec3 n = normalize(t.xyz * 2.0 - 1.0), p = pos(vU); float ao = 0.0, a0 = h(vU * 731.0) * 6.283;
+  for (int i = 0; i < 12; i++) { float a = a0 + float(i) * 2.39996, rr = (float(i) + 0.5) / 12.0; vec3 d = vec3(cos(a) * rr, sin(a) * rr, sqrt(1.0 - rr * rr)) ;
+    vec3 tng = normalize(abs(n.y) < 0.9 ? cross(n, vec3(0, 1, 0)) : cross(n, vec3(1, 0, 0))), bt = cross(n, tng); vec3 s = p + (tng * d.x + bt * d.y + n * d.z) * 0.2 * rr;
+    vec2 uv = (s.xy / (-s.z) / uProj) * 0.5 + 0.5; float sz = texture(uN, uv).w; float occ = step(sz, -s.z - 0.02) * smoothstep(0.0, 1.0, 0.2 / abs(-s.z - sz + 1e-4)); ao += occ; }
+  o = vec4(vec3(1.0 - ao / 12.0), 1.0); }`);
+const BLUR = prog(QV, `#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; out vec4 o; void main(){ vec3 s = texture(uT, vU).rgb * 0.227; float w[5] = float[5](0.227, 0.194, 0.121, 0.054, 0.016); for (int i = 1; i < 5; i++) s += (texture(uT, vU + uD * float(i)).rgb + texture(uT, vU - uD * float(i)).rgb) * w[i]; o = vec4(s, 1.0); }`);
+const BRIGHT = prog(QV, `#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D uT; out vec4 o; void main(){ o = vec4(max(texture(uT, vU).rgb - 1.15, 0.0), 1.0); }`);
+const TONE = prog(QV, `#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D uT; uniform sampler2D uB; uniform sampler2D uAO; uniform float uT0; uniform float uAOon; out vec4 o;
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+void main(){ vec2 d = (vU - 0.5) * 0.0018; vec3 c = vec3(texture(uT, vU + d).r, texture(uT, vU).g, texture(uT, vU - d).b);
+  float ao = uAOon > 0.5 ? texture(uAO, vU).r : 1.0; c *= mix(1.0, ao, 0.5); c += texture(uB, vU).rgb * 0.8; c = aces(c * 1.4); c = pow(c, vec3(1.0/2.2));
+  c *= mix(0.5, 1.0, smoothstep(1.2, 0.35, length(vU - 0.5))); 
+  o = vec4(c, dot(c, vec3(0.299, 0.587, 0.114))); }`);
+// 輪郭のなめらか化(FXAA)
+const FXAA = prog(QV, `#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uPx; out vec4 o;
+void main(){ float nw = texture(uT, vU + vec2(-1, -1) * uPx).a, ne = texture(uT, vU + vec2(1, -1) * uPx).a, sw = texture(uT, vU + vec2(-1, 1) * uPx).a, se = texture(uT, vU + vec2(1, 1) * uPx).a, m = texture(uT, vU).a;
+  vec2 dir = vec2(-((nw + ne) - (sw + se)), ((nw + sw) - (ne + se))); float red = max((nw + ne + sw + se) * 0.03125, 0.0078125); float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
+  dir = clamp(dir * rcp, -8.0, 8.0) * uPx; vec3 a = 0.5 * (texture(uT, vU + dir * (1.0/3.0 - 0.5)).rgb + texture(uT, vU + dir * (2.0/3.0 - 0.5)).rgb);
+  vec3 b = a * 0.5 + 0.25 * (texture(uT, vU - dir * 0.5).rgb + texture(uT, vU + dir * 0.5).rgb); float lb = dot(b, vec3(0.299, 0.587, 0.114));
+  float mn = min(m, min(min(nw, ne), min(sw, se))), mx = max(m, max(max(nw, ne), max(sw, se))); o = vec4((lb < mn || lb > mx) ? a : b, 1.0); }`);
+
+function tex(w, h, f, n = 1) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  if (f) gl.texImage2D(gl.TEXTURE_2D, 0, f === 'u8' ? gl.RGBA8 : gl.RGBA16F, w, h, 0, gl.RGBA, f === 'u8' ? gl.UNSIGNED_BYTE : gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f ? gl.LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f ? gl.LINEAR : gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+function target(w, h, { depth = true, mrt = false, fmt = 'f' } = {}) { const fb = gl.createFramebuffer(), c = tex(w, h, fmt); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0);
+  let n = null; if (mrt) { n = tex(w, h, 'f'); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, n, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); }
+  if (depth) { const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); }
+  return { fb, c, n, w, h }; }
+let HQ = true, SM, RT;
+const TEXDATA = __D.TEXDATA;
+const PTEX = __D.PTEX;
+const PANO = __D.PANO;
+const LP = new Float32Array([0.83, 0.6, 0, 1, 2, 0.8, 0, 4.59, 0.5, 0.18, 0, 4.59, 0.8, 0.6, 0, 1, 0.55, 0.6, 0, 1, 3, 0.4, 0, 4.59, 3, 0.6, 0, 4.59, 2, 0.5, 0, 1, 3.5, 0.5, 0, 1, 2, 0.4, 0, 4.59, 0.55, 0.35, 0, 4.59, 1.4, 0.35, 0, 1, 0.6, 0.45, 0, 1, 0.9, 0.6, 0, 1, 3, 0.6, 0, 4.59, 0.75, 0.7, 0, 1, 0.8, 0.4, 0, 1, 1, 0.35, 0, 1, 0.5, 0.5, 0, 1, 2.5, 0.6, 0, 1, 0.5, 0.5, 0, 1, 1, 0.5, 0, 1, 0.8, 0.5, 0, 1, 3.8, 0.5, 0, 4.59, 3.7, 0.8, 0, 4.59, 2.6, 0.5, 0, 1.9, 3.7, 0.6, 0, 4.59, 3.3, 0.3, 0, 1, 3.7, 0.25, 0, 4.59, 3.6, 0.6, 0, 4.59, 3, 0.9, 0, 4.59, 3.3, 0.9, 0, 4.59, 3.3, 0.5, 0, 4.59, 3, 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 1]);
+let MATC = null, MATN = null, PROPC = null, PROPN = null, PANOT = null;
+function loadMats() { const AF = gl.getExtension('EXT_texture_filter_anisotropic');
+  const one = src => new Promise((ok, ng) => { const im = new Image(); im.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    const T = im.width % 512 === 0 ? 512 : 384, cols = im.width / T, nL = cols * (im.height / T); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, T, T, nL, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);   // 家具の層は384四方(幅が512で割り切れない)
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, im.width); for (let i = 0; i < nL; i++) { gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, (i % cols) * T); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, Math.floor(i / cols) * T); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, T, T, 1, gl.RGBA, gl.UNSIGNED_BYTE, im); }
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    if (AF) gl.texParameterf(gl.TEXTURE_2D_ARRAY, AF.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(AF.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); ok(t); }; im.onerror = ng; im.src = 'data:image/jpeg;base64,' + src; });
+  const pano = new Promise(ok => { const im = new Image(); im.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); PANOT = t; ok(); }; im.src = 'data:image/jpeg;base64,' + PANO; });
+  return Promise.all([one(TEXDATA.C), one(TEXDATA.N), one(PTEX.C), one(PTEX.N), pano]).then(([c, n, pc, pn]) => { MATC = c; MATN = n; PROPC = pc; PROPN = pn; document.getElementById('ld').textContent = ''; window.__LOADT = performance.now(); setTimeout(() => { const w = Math.max(0, (window.__ARRIVE || 0) - performance.now()); setTimeout(() => { document.getElementById('fade').style.opacity = 0; FREEZE = Math.max(FREEZE, 2.0); }, w); }, 150); }); }
+function makeShadow() { const s = HQ ? 2048 : 1024, fb = gl.createFramebuffer(), d = tex(s, s, false); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, d, 0); SM = { fb, d, s }; }
+function resize() { const dpr = Math.min(HQ ? 2 : 1.25, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); cv.width = w; cv.height = h;
+  RT = { scene: target(w, h, { mrt: true }), refl: target(w >> 1, h >> 1), ao: target(w >> 1, h >> 1, { depth: false }), ao2: target(w >> 1, h >> 1, { depth: false }),
+    b1: target(w >> 2, h >> 2, { depth: false }), b2: target(w >> 2, h >> 2, { depth: false }), ldr: target(w, h, { depth: false, fmt: 'u8' }) }; }
+makeShadow(); resize(); addEventListener('resize', resize);
+document.getElementById('q').onclick = e => { HQ = !HQ; e.target.textContent = HQ ? '画質 高' : '画質 低'; makeShadow(); resize(); };
+
+const persp = (f, a, n, fr) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0]; };
+const pmvbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pmvbo); gl.bufferData(gl.ARRAY_BUFFER, PMV, gl.STATIC_DRAW); const PMC = PMV.length / 13;
+const pmvao = gl.createVertexArray(); gl.bindVertexArray(pmvao);
+[[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 4, 9]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 52, o * 4); });
+const pmskvao = (() => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, PMS, gl.STATIC_DRAW); const v = gl.createVertexArray(); gl.bindVertexArray(v);
+  [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 4, 9], [4, 2, 13]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 60, o * 4); }); return v; })(), PMSN = PMS.length / 15;
+const look = (e, c, u) => { const z = norm(sub(e, c)), x = norm(cross(u, z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]; };
+const mm = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
+
+/* ================= 階の移動 ================= */
+const FLOOR = 2;
+// 通り道:k=名前、(x, z)=立つ場所、out=着いたときに出る向き(部屋の内側)、go=[行き先の階, 着く通り道]
+const PASS = [
+  { k: 'A', x: 0.85, z: 20.6, out: [1, 0], label: '階段' }, { k: 'B', x: FW - 0.85, z: 2.6, out: [-1, 0], label: '階段' },
+  ...({ 1: [{ k: 'E', x: 8.5, z: 1.7, out: [-1, 0], label: 'エスカレーター', go: [[2, 'E1']] }],
+        2: [{ k: 'E1', x: 17.5, z: 2.2, out: [0, 1], label: 'エスカレーター', go: [[1, 'E']] }, { k: 'E2', x: 8.5, z: 3.5, out: [-1, 0], label: 'エスカレーター', go: [[3, 'E']] }],
+        3: [{ k: 'E', x: 17.6, z: 3.5, out: [1, 0], label: 'エスカレーター', go: [[2, 'E2']] }] })[FLOOR]];
+for (const p of PASS) if (!p.go) p.go = [FLOOR + 1, FLOOR - 1].filter(f => f >= 1 && f <= 3).map(f => [f, p.k]);   // 階段は上下とも
+const FLOORFILE = f => (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f];
+let FREEZE = 0, MOVING = false, CD = 0;
+const TRAVEL = { '階段': 6000, 'エスカレーター': 4000 }, COOLDOWN = 25;
+function litByGuard() {   // マネキンが夜警のライトの中にいるか(距離8m・ライトの円すいの中)
+  if (MODE !== 'mq' || typeof NPC === 'undefined') return false; const dx = PMQ.x - NPC.x, dz = PMQ.z - NPC.z, d = Math.hypot(dx, dz); if (d > 8 || d < 0.01) return false;
+  const f = NPC.fwd || [0, 0, 1], fl = Math.hypot(f[0], f[2]) || 1; return (dx * f[0] + dz * f[2]) / (d * fl) > Math.cos(0.42); }
+const fade = document.createElement('div'); fade.id = 'fade'; document.body.appendChild(fade);
+const gobar = document.createElement('div'); gobar.id = 'gobar'; document.body.appendChild(gobar);
+const st = document.createElement('style'); st.textContent = `
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .45s ease;z-index:8;display:flex;align-items:center;justify-content:center;color:#efe6d2;font-size:15px;letter-spacing:.2em}
+#gobar{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:none;gap:12px;z-index:7}
+#gobar button{font:inherit;font-size:15px;color:#efe6d2;background:rgba(24,32,60,.92);border:1px solid #b8944a;padding:12px 22px;letter-spacing:.12em}
+#gobar small{display:block;font-size:11px;color:#98a1b6;letter-spacing:.06em;margin-top:2px}`;
+document.head.appendChild(st);
+fade.textContent = FLOOR + '階';
+function here() { return MODE === 'mq' ? PMQ : P; }
+let NEAR = null;
+let LOCKTXT = '';
+function updPass(dt) {
+  if (MOVING) return; const cdl = (CD - performance.now()) / 1000; const h = here(); let best = null, bd = 1.1;
+  for (const p of PASS) { const d = Math.hypot(h.x - p.x, h.z - p.z); if (d < bd) { bd = d; best = p; } }
+  const lock = cdl > 0 ? `あと${Math.ceil(cdl)}秒は使えません` : litByGuard() ? 'ライトに照らされています' : '';
+  if (best === NEAR && lock === LOCKTXT) return; NEAR = best; LOCKTXT = lock;
+  if (!best) { gobar.style.display = 'none'; gobar.innerHTML = ''; return; }
+  gobar.innerHTML = ''; gobar.style.display = 'flex';
+  for (const [f, k] of best.go.sort((a, b) => b[0] - a[0])) { const b = document.createElement('button'); b.innerHTML = `${f > FLOOR ? '▲' : '▼'} ${f}階へ<small>${lock || best.label}</small>`;
+    b.disabled = !!lock; b.style.opacity = lock ? 0.45 : 1; b.onclick = () => { if (!LOCKTXT) goFloor(f, k, best.label); }; gobar.appendChild(b); }
+}
+function goFloor(f, k, label) {
+  MOVING = true; gobar.style.display = 'none'; fade.textContent = `${label === '階段' ? '階段' : 'エスカレーター'}で${f}階へ`; fade.style.opacity = 1;
+  try { sessionStorage.setItem('mqgo', JSON.stringify({ f, k, mode: MODE, hq: HQ, t: Date.now(), need: TRAVEL[label] || 5000 })); } catch (e) {}
+  setTimeout(() => { location.href = FLOORFILE(f); }, 480); }
+// 着いたとき:通り道の脇(部屋の内側)に、通り道から離れる向きで出る。最初の2秒は動けない
+setTimeout(() => { let g = null; try { g = JSON.parse(sessionStorage.getItem('mqgo') || 'null'); sessionStorage.removeItem('mqgo'); } catch (e) {}
+  if (!g || g.f !== FLOOR || Date.now() - g.t > 60000) return; const p = PASS.find(q => q.k === g.k); if (!p) return;
+  if (g.mode === 'mq' && MODE !== 'mq') document.getElementById('v').click();
+  let x = p.x + p.out[0] * 0.6, z = p.z + p.out[1] * 0.6;
+  for (let r = 0; r < 3 && !free(x, z); r += 0.15) for (let a = 0; a < 6.28; a += 0.5) { const tx = p.x + p.out[0] * 0.6 + Math.cos(a) * r, tz = p.z + p.out[1] * 0.6 + Math.sin(a) * r; if (free(tx, tz)) { x = tx; z = tz; r = 9; break; } }
+  const yaw = Math.atan2(p.out[0], -p.out[1]);
+  if (g.mode === 'mq') { PMQ.x = x; PMQ.z = z; PMQ.face = Math.atan2(-p.out[0], p.out[1]); CAM.a = yaw + Math.PI; } else { P.x = x; P.z = z; P.yaw = yaw; }
+  FREEZE = 2.0; CD = performance.now() + COOLDOWN * 1000; NEAR = undefined; window.__ARRIVE = performance.now() + Math.max(0, (g.need || 0) - (Date.now() - g.t)); }, 0);   // P・MODE・free はこの後で定義されるので、読み込みの最後に
+
+/* ================= 操作:左で移動、右で見回す ================= */
+const P = { x: 14.0, z: 20.6, yaw: 0.0, pitch: -0.08, bob: 0 };
+let MODE = 'guard'; const CAM = { a: 0.6, p: 0.25 };   // マネキンの目線:通路のマネキン(12.0, 17.2)の後ろから
+document.getElementById('v').onclick = e => { MODE = MODE === 'guard' ? 'mq' : 'guard'; e.target.textContent = MODE === 'guard' ? 'マネキンの目線へ' : '夜警の目線へ'; document.getElementById('md').textContent = MODE === 'guard' ? '3D試作・夜警の目線' : '3D試作・マネキンの目線(夜警が巡回中)'; document.querySelector('#pm span').textContent = MODE === 'guard' ? '移動' : '見回す'; document.querySelector('#pl span').textContent = MODE === 'guard' ? '見回す' : '移動'; };
+const pads = { move: { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0, el: document.getElementById('pm') }, look: { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0, el: document.getElementById('pl') } };
+cv.addEventListener('pointerdown', e => { const pd = e.clientX < innerWidth / 2 ? pads.move : pads.look; if (pd.on) return; Object.assign(pd, { on: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { for (const pd of Object.values(pads)) if (pd.on && pd.id === e.pointerId) { let dx = (e.clientX - pd.ox) / 58, dy = (e.clientY - pd.oy) / 58; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } pd.x = dx; pd.y = dy; } });
+const up = e => { for (const pd of Object.values(pads)) if (pd.id === e.pointerId) { pd.on = false; pd.x = pd.y = 0; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+const keys = {}; addEventListener('keydown', e => keys[e.key] = true); addEventListener('keyup', e => keys[e.key] = false);
+const free = (x, z) => !SOLID.some(([a, b, c, d]) => x > a - 0.28 && x < c + 0.28 && z > b - 0.28 && z < d + 0.28);
+
+// マネキンの操作:右のパッドで移動(カメラの向きが前)、左のパッドで見回す。見回してもマネキンは動かない
+const FACE0 = 0;
+function updMq(dt, mvPad, vwPad) {
+  CAM.a -= ((vwPad.x || 0) * 2.0 + (keys.ArrowRight ? 1.6 : 0) - (keys.ArrowLeft ? 1.6 : 0)) * dt;
+  CAM.p = Math.max(-0.1, Math.min(0.8, CAM.p - ((vwPad.y || 0) + (keys.ArrowUp ? -1 : 0) + (keys.ArrowDown ? 1 : 0)) * 1.0 * dt));
+  const ix = (mvPad.x || 0) + (keys.d ? 1 : 0) - (keys.a ? 1 : 0), iy = -(mvPad.y || 0) + (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
+  const fx = -Math.sin(CAM.a), fz = -Math.cos(CAM.a); let tx = fx * iy - fz * ix, tz = fz * iy + fx * ix; const m = Math.hypot(tx, tz); if (m > 1) { tx /= m; tz /= m; }
+  const SPD = 2.3, k = Math.min(1, dt * (m > 0.05 ? 22 : 14)); PMQ.vx += (tx * SPD - PMQ.vx) * k; PMQ.vz += (tz * SPD - PMQ.vz) * k;
+  const ok = (x, z) => free(x, z) && Math.hypot(x - NPC.x, z - NPC.z) > 0.55;
+  const nx = PMQ.x + PMQ.vx * dt; if (ok(nx, PMQ.z)) PMQ.x = nx; else PMQ.vx = 0;
+  const nz = PMQ.z + PMQ.vz * dt; if (ok(PMQ.x, nz)) PMQ.z = nz; else PMQ.vz = 0;
+  const sp = Math.hypot(PMQ.vx, PMQ.vz);
+  if (m > 0.05) { const th = Math.atan2(-tx, tz) + FACE0; let d = th - PMQ.face; d = Math.atan2(Math.sin(d), Math.cos(d)); PMQ.face += d * Math.min(1, dt * 14); }
+  PMQ.ph += dt * sp / 1.3;
+  if (m > 0.05) { PMQ.tgt = null; PMQ.pose = mqLerp(PMQ.pose, mqWalk(PMQ.ph * Math.PI * 2), Math.min(1, dt * 14)); }
+  else { if (!PMQ.tgt) { const clear = Math.min(...SOLID.map(([a, b, c, d]) => Math.hypot(Math.max(a - PMQ.x, 0, PMQ.x - c), Math.max(b - PMQ.z, 0, PMQ.z - d))));
+      const cand = MQPOSES.filter(p => clear > 0.6 || !p.wide); PMQ.tgt = mqNorm(cand[Math.floor(Math.random() * cand.length)]); PMQ.from = PMQ.pose; PMQ.bt = 0; }
+    PMQ.bt = Math.min(1, PMQ.bt + dt / 0.4); const e = PMQ.bt * PMQ.bt * (3 - 2 * PMQ.bt); PMQ.pose = mqLerp(PMQ.from, PMQ.tgt, e); }
+  PMQ.mats = mqPoseMats(PMQ.pose); PMQ.lift = Math.abs(Math.sin(PMQ.ph * Math.PI * 2)) * 0.018 * Math.min(1, sp / SPD);
+}
+let last = performance.now(), fN = 0, fA = 0;
+function frame(t) {
+  const rdt = (t - last) / 1000, dt = Math.min(0.05, rdt); last = t; fN++; fA += rdt; if (fA > 0.5) { document.getElementById('fps').textContent = `${Math.round(fN / fA)} fps`; fN = 0; fA = 0; }
+  if (FREEZE > 0 && getComputedStyle(fade).opacity === '0') FREEZE -= dt; updPass(dt);
+  const NOIN = { x: 0, y: 0 }, mv = FREEZE > 0 || MOVING ? NOIN : pads.move, lk = MOVING || (FREEZE > 0 && MODE === 'mq') ? NOIN : pads.look;
+  const fwd = -(mv.y || 0) + (keys.ArrowUp || keys.w ? 1 : 0) - (keys.ArrowDown || keys.s ? 1 : 0), side = (mv.x || 0) + (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+  if (MODE === 'mq') { updateGuard(dt); updMq(dt, lk, mv); }
+  else P.yaw += ((lk.x || 0) * 2.2 + (keys.ArrowRight ? 1.6 : 0) - (keys.ArrowLeft ? 1.6 : 0)) * dt; P.pitch = Math.max(-0.5, Math.min(0.35, P.pitch - (lk.y || 0) * 1.2 * dt));
+  const sp = 2.4 * dt, fx = Math.sin(P.yaw), fz = -Math.cos(P.yaw), nx = P.x + (fx * fwd - fz * side) * sp, nz = P.z + (fz * fwd + fx * side) * sp;
+  if (MODE === 'guard' && free(nx, P.z)) P.x = nx; if (MODE === 'guard' && free(P.x, nz)) P.z = nz; if (Math.abs(fwd) + Math.abs(side) > 0.1) P.bob += dt * 9;
+  const R = padRest(); place(pads.move, R.l); place(pads.look, R.r);
+  draw(t / 1000);
+  requestAnimationFrame(frame);
+}
+const padRest = () => ({ l: { x: Math.max(96, innerWidth * 0.13), y: innerHeight - 96 }, r: { x: innerWidth - Math.max(96, innerWidth * 0.13), y: innerHeight - 96 } });
+function place(pd, rest) { pd.el.style.left = (pd.on ? pd.ox : rest.x) + 'px'; pd.el.style.top = (pd.on ? pd.oy : rest.y) + 'px'; pd.el.style.opacity = pd.on ? 1 : 0.55; pd.el.firstElementChild.style.transform = pd.on ? `translate(${pd.x * 58}px,${pd.y * 58}px)` : ''; }
+
+function draw(time) {
+  const W = cv.width, Hh = cv.height, by = Math.sin(P.bob) * 0.025;
+  let eye, dir, sl, sd;
+  if (MODE === 'guard') { eye = [P.x, 1.62 + by, P.z]; dir = [Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)];
+    sl = add(eye, add(mul([Math.cos(P.yaw), 0, Math.sin(P.yaw)], 0.28), [0, -0.25 + by * 0.5, 0])); sd = norm(add(dir, [Math.sin(time * 0.45) * 0.003, -0.06 + Math.sin(time * 0.6) * 0.002, 0])); }
+  else { const tgt = [PMQ.x, 1.25 + PMQ.lift, PMQ.z]; eye = add(tgt, [Math.sin(CAM.a) * Math.cos(CAM.p) * 2.3, 0.35 + Math.sin(CAM.p) * 2.3, Math.cos(CAM.a) * Math.cos(CAM.p) * 2.3]); dir = norm(sub(tgt, eye));
+    sl = NPC.tip; sd = norm(add(NPC.fwd, [Math.sin(time * 0.5) * 0.006, Math.sin(time * 0.7) * 0.004, 0])); }
+  const fov = 1.0, Pm = persp(fov, W / Hh, 0.05, 90), Vw = look(eye, add(eye, dir), [0, 1, 0]), VP = mm(Pm, Vw);
+  const L = mm(persp(1.2, 1, 0.1, 30), look(sl, add(sl, sd), Math.abs(sd[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
+  gl.bindVertexArray(vao); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, SM.fb); gl.viewport(0, 0, SM.s, SM.s); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.useProgram(SHADOW.p); gl.uniformMatrix4fv(SHADOW.u.uL, false, L); gl.drawArrays(gl.TRIANGLES, 0, COUNT); gl.bindVertexArray(mvao); gl.drawArrays(gl.TRIANGLES, 0, MCOUNT); gl.uniform4f(SHADOW.u.uMO, PMQ.x, PMQ.z, PMQ.face, 1 + PMQ.lift); gl.uniformMatrix4fv(SHADOW.u.uSeg, false, PMQ.mats); gl.uniform1f(SHADOW.u.uSk, 1); gl.bindVertexArray(pmskvao); gl.drawArrays(gl.TRIANGLES, 0, PMSN); gl.uniform1f(SHADOW.u.uSk, 0); gl.uniform4f(SHADOW.u.uMO, 0, 0, 0, 0);
+  const drawAll = () => { gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, COUNT); gl.bindVertexArray(mvao); gl.drawArrays(gl.TRIANGLES, 0, MCOUNT); gl.uniform4f(MAIN.u.uMO, PMQ.x, PMQ.z, PMQ.face, 1 + PMQ.lift); gl.uniformMatrix4fv(MAIN.u.uSeg, false, PMQ.mats); gl.uniform1f(MAIN.u.uSk, 1); gl.bindVertexArray(pmskvao); gl.drawArrays(gl.TRIANGLES, 0, PMSN); gl.uniform1f(MAIN.u.uSk, 0); gl.uniform4f(MAIN.u.uMO, 0, 0, 0, 0); if (MODE === 'mq') { gl.bindVertexArray(gvao); gl.drawArrays(gl.TRIANGLES, 0, GV + GXN); } gl.bindVertexArray(vao); };
+  const setMain = (mirror, rt) => { const u = MAIN.u; gl.useProgram(MAIN.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uV, false, Vw); gl.uniformMatrix4fv(u.uL, false, L); gl.uniform3fv(u.uEye, eye);
+    gl.uniform3fv(u.uSL, sl); gl.uniform3fv(u.uSD, sd); gl.uniform1f(u.uMirror, mirror ? 1 : 0); gl.uniform2f(u.uRes, rt.w, rt.h); gl.uniform1f(u.uHQ, HQ ? 1 : 0); gl.uniform1f(u.uAK, MODE === 'guard' ? 0.15 : 2.0); gl.uniform1f(u.uFL, MODE === 'guard' ? 1.0 : 2.6); gl.uniform1f(u.uFW, FW); gl.uniform3fv(u.uLE, [FW - 0.3, 2.45, 5.5]); gl.uniform3fv(u.uLW, [19.6, H - 0.45, 3.9, 21.0, H - 0.45, 3.9, 24.6, H - 0.45, 3.9]); gl.uniform3fv(u.uLA, [14.2, 2.55, 0.5]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SM.d); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mirror ? null : RT.refl.c); gl.uniform1i(u.uRefl, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, CANV); gl.uniform1i(u.uCanv, 2);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D_ARRAY, MATC); gl.uniform1i(u.uMC, 3); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, MATN); gl.uniform1i(u.uMN, 4); gl.uniform4fv(u.uLP, LP);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D_ARRAY, PROPC); gl.uniform1i(u.uPC, 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D_ARRAY, PROPN); gl.uniform1i(u.uPN, 6); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, PANOT); gl.uniform1i(u.uPano, 7); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, OUTT); gl.uniform1i(u.uOut, 8); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, ART); gl.uniform1i(u.uArt, 9); gl.uniform4fv(u.uArtR, ARTR); };
+  if (HQ) { gl.bindFramebuffer(gl.FRAMEBUFFER, RT.refl.fb); gl.viewport(0, 0, RT.refl.w, RT.refl.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    setMain(true, RT.refl); drawAll(); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, RT.scene.fb); gl.viewport(0, 0, W, Hh); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 1]); gl.clearBufferfv(gl.COLOR, 1, [0.5, 0.5, 1, 0]); gl.clear(gl.DEPTH_BUFFER_BIT);
+  setMain(false, RT.scene); drawAll();
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(null);
+  const pass = (prg, rt, bind) => { gl.bindFramebuffer(gl.FRAMEBUFFER, rt ? rt.fb : null); gl.viewport(0, 0, rt ? rt.w : W, rt ? rt.h : Hh); gl.useProgram(prg.p); bind(prg.u); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const tx = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); };
+  if (HQ) { const ty = Math.tan(fov / 2); pass(SSAO, RT.ao, u => { tx(0, RT.scene.n, u.uN); gl.uniform2f(u.uProj, ty * W / Hh, ty); });
+    pass(BLUR, RT.ao2, u => { tx(0, RT.ao.c, u.uT); gl.uniform2f(u.uD, 1 / RT.ao.w, 0); }); pass(BLUR, RT.ao, u => { tx(0, RT.ao2.c, u.uT); gl.uniform2f(u.uD, 0, 1 / RT.ao.h); }); }
+  pass(BRIGHT, RT.b1, u => tx(0, RT.scene.c, u.uT));
+  for (let k = 0; k < 3; k++) { pass(BLUR, RT.b2, u => { tx(0, RT.b1.c, u.uT); gl.uniform2f(u.uD, (1 + k) / RT.b1.w, 0); }); pass(BLUR, RT.b1, u => { tx(0, RT.b2.c, u.uT); gl.uniform2f(u.uD, 0, (1 + k) / RT.b1.h); }); }
+  pass(TONE, RT.ldr, u => { tx(0, RT.scene.c, u.uT); tx(1, RT.b1.c, u.uB); tx(2, RT.ao.c, u.uAO); gl.uniform1f(u.uT0, time % 10); gl.uniform1f(u.uAOon, HQ ? 1 : 0); });
+  pass(FXAA, null, u => { tx(0, RT.ldr.c, u.uT); gl.uniform2f(u.uPx, 1 / W, 1 / Hh); });
+}
+loadMats().then(() => requestAnimationFrame(frame));
+window.__dbg = { P, NPC, CAM, PMQ, keys, updMq, setMode: m => { if (m !== MODE) document.getElementById('v').click(); }, tris: (COUNT + MCOUNT) / 3 + G.I.length / 3, setHQ: v => { HQ = v; makeShadow(); resize(); } };
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
