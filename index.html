@@ -4,33 +4,53 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>マネキンは動かない 試作</title>
+<title>マネキンは動かない</title>
 <style>
-html,body{margin:0;height:100%;background:#05070c;color:#efe6d2;font-family:'BIZ UDGothic','Hiragino Sans',sans-serif;letter-spacing:.06em}
-main{max-width:30em;margin:0 auto;padding:12vh 28px 40px;line-height:1.9}
-h1{font-size:22px;font-weight:700;letter-spacing:.14em;margin:0 0 6px}
-p{font-size:13px;color:#98a1b6;margin:0 0 36px}
-a{display:block;color:#efe6d2;text-decoration:none;border:1px solid #39436b;padding:14px 18px;margin:0 0 12px;font-size:15px}
-a:active{border-color:#b8944a}
-small{display:block;font-size:11px;color:#98a1b6}
+/* はじめの画面:百貨店の「館内案内」の板。題字は縦書きの明朝、役は下げ札(マネキン)と巡回表(夜警)で選ぶ */
+:root{--kn:#efe6d2;--sm:#1d1a16;--sh:#b33a2b;--br:#b8944a;--mu:#8f8371;--mc:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
+html,body{margin:0;min-height:100%;background:#07090f;color:var(--kn);font-family:var(--mc);font-feature-settings:"palt"}
+main{min-height:100vh;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;gap:0 clamp(24px,5vw,56px);align-items:center;
+  padding:max(18px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));max-width:960px;margin:0 auto}
+h1{writing-mode:vertical-rl;font-size:clamp(20px,calc((100vh - 70px) / 12.6),44px);font-weight:600;letter-spacing:.3em;margin:0;padding-left:clamp(16px,3vw,28px);border-left:1px solid var(--br);line-height:1.2}
+h1 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--mu);font-weight:400;margin-top:1em}
+.lead{font-size:12.5px;line-height:1.8;letter-spacing:.06em;color:#c9bfab;margin:0 0 18px;max-width:34em}
+.roles{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.roles a{text-decoration:none;color:var(--sm);background:var(--kn);display:block;min-width:200px;flex:1;max-width:280px;position:relative;-webkit-tap-highlight-color:transparent}
+.roles a:active{background:#e7c886}
+.roles .sage{padding:12px 18px 13px 36px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
+.roles .sage::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#07090f}
+.roles .junkai{padding:16px 18px 12px;margin-top:5px}
+.roles .junkai::before{content:"";position:absolute;left:50%;top:-5px;width:60px;height:10px;margin-left:-30px;background:var(--br)}
+.roles b{display:block;font-size:19px;letter-spacing:.2em;font-weight:600}
+.roles span{display:block;font-size:12px;letter-spacing:.04em;color:#5b5247;margin-top:3px;line-height:1.6}
+.dir{border-top:1px solid #3a3122;max-width:34em}
+.dir div{font-size:11px;letter-spacing:.3em;color:var(--mu);padding:8px 0 2px}
+.dir a{display:flex;align-items:baseline;gap:16px;color:var(--kn);text-decoration:none;border-bottom:1px solid #2a241a;padding:7px 2px;font-size:14px;letter-spacing:.1em}
+.dir a b{font-weight:600;color:var(--br);width:2.4em}
+.dir a span{font-size:12px;color:var(--mu)}
+.note{font-size:11px;line-height:1.7;color:var(--mu);letter-spacing:.04em;margin:14px 0 0;max-width:40em}
+@media (max-width:560px){main{grid-template-columns:1fr;align-content:start}h1{writing-mode:horizontal-tb;border-left:0;border-bottom:1px solid var(--br);padding:0 0 10px;margin-bottom:16px;font-size:26px}}
 </style>
 </head>
 <body>
 <main>
-<h1>マネキンは動かない</h1>
-<p>3D試作・ひとりでCPU相手に遊ぶ(5人:夜警2、マネキン3)。夜は4分。マネキンは2階か3階にある自分の持ち物を取り戻してから、1階のショーウィンドウへ戻る(最初の60秒は窓が開かない)。半数が戻ればマネキンの勝ち。夜警は光の中で動いたマネキンを追いかけるか、照準を合わせて確認して捕まえる(確認は体力を使う)。初めて開く階は読み込みに時間がかかります。</p>
-<a href="#" data-role="m">マネキンで遊ぶ<small>2階か3階から、1階のショーウィンドウを目指す</small></a>
-<a href="#" data-role="g">夜警で遊ぶ<small>1階から。巡回指示を守りつつ、動くマネキンを捕まえる</small></a>
-<p style="margin-top:28px">館を歩いて見るだけ</p>
-<a href="f1.html">1階<small>化粧品・服飾雑貨</small></a>
-<a href="f2.html">2階<small>婦人服・紳士服</small></a>
-<a href="f3.html">3階<small>おもちゃ・催事場</small></a>
-<p style="font-size:12px;color:#98a1b6;margin-top:24px">iPhoneは、Safariの共有ボタンから「ホーム画面に追加」して、そこから開くと上の帯が出ずに画面いっぱいで遊べます。</p>
-<p style="font-size:11px;color:#98a1b6;margin-top:24px">夜警のモデル:「Security guard」Professor E12^2(CC BY 4.0、sketchfab.com/profanity2009)/動き:Universal Animation Library(Quaternius)</p>
+<h1>マネキンは動かない<small>閉店後の百貨店</small></h1>
+<section>
+<p class="lead">夜警2人とマネキン3体、ひとりでCPU相手に遊ぶ試作です。マネキンは、2階か3階にある自分の持ち物を取り戻してから、1階のショーウィンドウへ戻ります。半数が戻ればマネキンの勝ち。夜警は、光の中で動いたマネキンを追いかけるか、照準を合わせて確認して捕まえます。一夜は4分です。</p>
+<div class="roles">
+<a href="#" data-role="m" class="sage"><b>マネキン</b><span>持ち物を取り戻し、窓へ戻る</span></a>
+<a href="#" data-role="g" class="junkai"><b>夜警</b><span>巡回を守りながら、動く像を捕まえる</span></a>
+</div>
+<div class="dir"><div>館を歩いて見るだけ</div>
+<a href="f3.html"><b>3階</b>おもちゃ<span>催事場</span></a>
+<a href="f2.html"><b>2階</b>婦人服<span>紳士服</span></a>
+<a href="f1.html"><b>1階</b>化粧品<span>服飾雑貨</span></a>
+</div>
+<p class="note">iPhoneでは、Safariの共有ボタンから「ホーム画面に追加」し、ホーム画面から開くと、上の帯が出ずに画面いっぱいで遊べます。初めて開く階は読み込みに時間がかかります。<br>夜警のモデル:「Security guard」Professor E12^2(CC BY 4.0)/動き:Universal Animation Library(Quaternius)</p>
+</section>
 </main>
-<script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
-document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); } catch (x) {} }));
+<script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
+document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); } catch (x) {} }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
-
 </body>
 </html>
