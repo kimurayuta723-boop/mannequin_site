@@ -38,6 +38,8 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
 }
 .lead[lang]{font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Noto Serif JP',serif;letter-spacing:.06em;font-weight:400}
 .lead[lang]{font-size:16px;color:#c9bfab}
+/* 待っている間に読む遊び方。参加を切らさないよう、ページは移らずに重ねて出す */
+#hw{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:var(--nv)}#hw.on{display:flex}#hw iframe{flex:1;width:100%;border:0}#hw button{flex:none;width:auto;margin:0;border:0;border-top:1px solid var(--ln);padding:16px 0 max(16px,env(safe-area-inset-bottom));background:var(--kn);color:var(--sm);font-size:16px}
 #st{word-break:keep-all;overflow-wrap:anywhere}
 </style></head><body>
 <main>
@@ -58,9 +60,11 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
   <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押すと始まります。5人に満たないときは、CPUが加わることがあります</p>
   <div class="pre"><span id="pret">データを読み込んでいます</span><div class="bar"><i id="preb"></i></div></div>
   <p class="turn">始まったら、スマホを横向きにしてください。音はテレビから出ます。</p>
-  <button class="sub" id="leave">参加をやめる</button>
+  <button class="sub" id="how">遊び方を見る</button>
+  <button class="sub" id="leave" style="margin-top:12px">参加をやめる</button>
  </section>
 </main>
+<div id="hw"><iframe title="遊び方"></iframe><button id="hwx">閉じて、待つ画面に戻る</button></div>
 <script>
 /* ================= 通信(テレビとスマホをつなぐ) =================
    Firebase Realtime Database(プロジェクト bakudan-bakuro)の mannequin/rooms/<部屋番号> を使う。
@@ -235,6 +239,7 @@ $('join').onclick = async () => {
     joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; $('bk').style.display = 'none'; watch(); preload();
   } catch (e) { console.error(e); $('err').textContent = 'つながりませんでした。電波の届く場所で、もう一度押してください'; $('join').disabled = false; } };
 $('go').onclick = () => { if (!conn) return; conn.push('act', { u: conn.uid, a: 'start' }); $('go').disabled = true; $('go').textContent = '始めています'; setTimeout(() => { $('go').disabled = false; $('go').textContent = 'この人数で始める'; }, 4000); };
+$('how').onclick = () => { const f = $('hw').firstChild; if (!f.src) f.src = 'howto.html?in'; $('hw').classList.add('on'); }; $('hwx').onclick = () => $('hw').classList.remove('on');
 $('leave').onclick = async () => { if (conn) await conn.remove('players/' + conn.uid).catch(() => {}); location.reload(); };
 function watch() {
   conn.on('players', v => { const ps = Object.entries(v || {}).filter(([, p]) => p && p.name && !p.off).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
