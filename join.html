@@ -6,8 +6,9 @@
 <style>
 :root{--kn:#efe6d2;--sm:#14110d;--sh:#d2412f;--br:#d9b36a;--nv:#0a0d18;--mu:#8a8370;--ln:#2a3150;--gt:"Hiragino Sans","Noto Sans JP",sans-serif;--mc:"Hiragino Mincho ProN","Noto Serif JP",serif}
 html,body{margin:0;min-height:100%;background:var(--nv);color:var(--kn);font-family:var(--gt);font-feature-settings:"palt";-webkit-text-size-adjust:100%}
-main{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 28px 48px}
+main{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 28px 48px}
 h1{font-family:var(--mc);font-size:28px;letter-spacing:.2em;font-weight:600;margin:0 0 6px;line-height:1.4}
+.bk{display:inline-block;color:var(--kn);text-decoration:none;font-size:15px;font-weight:700;border:1.5px solid rgba(239,230,210,.35);padding:10px 18px;margin:0 0 28px}
 .lead{font-size:13px;color:var(--mu);font-weight:700;letter-spacing:.1em;margin:0 0 36px}
 label{display:block;font-size:13px;font-weight:800;letter-spacing:.14em;color:#c9bfab;margin:0 0 8px}
 input{width:100%;box-sizing:border-box;font:800 22px var(--gt);padding:12px 14px;background:var(--kn);color:var(--sm);border:0;border-radius:0;margin:0 0 6px;-webkit-appearance:none}
@@ -26,14 +27,26 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
 .pre{margin-top:28px;font-size:13px;font-weight:700;color:#c9bfab}
 .bar{height:4px;background:#1a2036;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--kn)}
 .turn{margin-top:28px;font-size:13px;line-height:1.7;color:#c9bfab;border-left:3px solid var(--br);padding-left:12px}
+/* 横向き:入力と参加ボタンを、送らずに1画面へ収める */
+@media (orientation:landscape) and (max-height:500px){
+ main{max-width:640px;padding:calc(env(safe-area-inset-top) + 14px) 28px 20px;position:relative}
+ .bk{position:absolute;right:28px;top:calc(env(safe-area-inset-top) + 14px);margin:0}
+ h1{font-size:24px}.lead{margin:0 0 22px}
+ #form{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#form button,#form .err{grid-column:1/-1}.hint{margin-bottom:18px}
+ #wait{column-count:2;column-gap:28px}#wait ol{margin-top:12px}#wait li{height:30px;font-size:16px}#wait #go{break-before:column;margin-top:0!important}
+ .pre{margin-top:12px}.turn{margin-top:14px}button.sub{margin-top:14px}
+}
+.lead[lang]{font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Noto Serif JP',serif;letter-spacing:.06em;font-weight:400}
+.lead[lang]{font-size:16px;color:#c9bfab}
 </style></head><body>
 <main>
- <h1>マネキンは動かない</h1><p class="lead">閉店後の百貨店</p>
+ <a class="bk" id="bk" href="index.html">戻る</a>
+ <h1>マネキンは動かない</h1><p class="lead" lang="en">Mannequins Don’t Move</p>
  <section id="form">
-  <label for="room">部屋番号</label><input id="room" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4けたの数字">
-  <p class="hint">テレビに出ている番号です</p>
-  <label for="name">名前</label><input id="name" maxlength="8" autocomplete="nickname" placeholder="8文字まで">
-  <p class="hint">テレビとほかの人の画面に出ます</p>
+  <div class="f"><label for="room">部屋番号</label><input id="room" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4けたの数字">
+  <p class="hint">テレビに出ている番号です</p></div>
+  <div class="f"><label for="name">名前</label><input id="name" maxlength="8" autocomplete="nickname" placeholder="8文字まで">
+  <p class="hint">テレビとほかの人の画面に出ます</p></div>
   <button id="join">参加する</button>
   <p class="err" id="err"></p>
  </section>
@@ -41,8 +54,8 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
   <p class="st" id="st">参加しました<small>そろったら「この人数で始める」を押してください</small></p>
   <ol id="plist"></ol>
   <button id="go" style="margin-top:22px">この人数で始める</button>
-  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押せば始まります。テレビでCPUを足す設定にしていれば、5人に満たない分はCPUが入ります</p>
-  <div class="pre"><span id="pret">館の準備をしています</span><div class="bar"><i id="preb"></i></div></div>
+  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押すと始まります。5人に満たないときは、CPUが加わることがあります</p>
+  <div class="pre"><span id="pret">データを読み込んでいます</span><div class="bar"><i id="preb"></i></div></div>
   <p class="turn">始まったら、スマホを横向きにしてください。音はテレビから出ます。</p>
   <button class="sub" id="leave">参加をやめる</button>
  </section>
@@ -217,7 +230,7 @@ $('join').onclick = async () => {
     const now = await conn.get('players') || {}; if (!now[conn.uid] && Object.values(now).filter(p => p && p.name && !p.off).length >= 8) { $('err').textContent = '8人そろっているので参加できません'; $('join').disabled = false; return; }
     ROOM = room; try { localStorage.setItem('mq_name', name); } catch (e) {}
     await conn.set('players/' + conn.uid, { name, t: Date.now() });
-    joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload();
+    joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; $('bk').style.display = 'none'; watch(); preload();
   } catch (e) { console.error(e); $('err').textContent = 'つながりませんでした。電波の届く場所で、もう一度押してください'; $('join').disabled = false; } };
 $('go').onclick = () => { if (!conn) return; conn.push('act', { u: conn.uid, a: 'start' }); $('go').disabled = true; $('go').textContent = '始めています'; setTimeout(() => { $('go').disabled = false; $('go').textContent = 'この人数で始める'; }, 4000); };
 $('leave').onclick = async () => { if (conn) await conn.remove('players/' + conn.uid).catch(() => {}); location.reload(); };
@@ -235,14 +248,14 @@ async function preload() {
   try {
     const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-ha76faf5c');
     let done = 0; const total = parts.length;
-    for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `館の準備をしています(${done}/${total})` : '館の準備ができました'; }
+    for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `データを読み込んでいます(${done}/${total})` : '準備ができました'; }
     conn.update('players/' + conn.uid, { ready: 1 }).catch(() => {});
-  } catch (e) { $('pret').textContent = '館の準備は、始まってから行います'; } }
+  } catch (e) { $('pret').textContent = 'データは、始まってから読み込みます'; } }
 // 夜のあとで受付に戻ったとき:同じ部屋なら、名前を入れ直さずに待つ
 (async () => { let ni = null; try { ni = JSON.parse(sessionStorage.getItem('mqnet') || 'null'); } catch (e) {}
   if (!ni || ni.room !== Q.get('r')) return;
   try { conn = await MQNET.open(ni.room, LOCAL); const me = await conn.get('players/' + conn.uid); if (!me) return;
-    ROOM = ni.room; joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload(); } catch (e) {} })();
+    ROOM = ni.room; joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; $('bk').style.display = 'none'; watch(); preload(); } catch (e) {} })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
