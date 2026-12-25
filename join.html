@@ -38,6 +38,7 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
 }
 .lead[lang]{font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Noto Serif JP',serif;letter-spacing:.06em;font-weight:400}
 .lead[lang]{font-size:16px;color:#c9bfab}
+#st{word-break:keep-all;overflow-wrap:anywhere}
 </style></head><body>
 <main>
  <a class="bk" id="bk" href="index.html">戻る</a>
@@ -147,7 +148,7 @@ MQNET.remap = (S, me) => {
   for (const id in S.e || {}) { const e = S.e[id]; if (e.by) e.by = m(e.by); }
   if (S.guards) S.guards = S.guards.map(m); if (S.mans) S.mans = S.mans.map(m); if (S.guard) S.guard = m(S.guard);
   if (S.names && S.names[me] != null) S.names.you = S.names[me];
-  for (const l of S.log || []) { l.w = m(l.w || ''); if (l.c) l.c = m(l.c); if (l.b) l.b = m(l.b); }
+  for (const l of S.log || []) { l.w = m(l.w || ''); if (l.c) l.c = m(l.c); if (l.b) l.b = m(l.b); if (l.ev && l.ev.m) { l.ev.m = m(l.ev.m); l.ev.h = m(l.ev.h); } }
   for (const l of S.pm || []) l.w = m(l.w);
   return S; };
 // 送る状態を小さくする:数は小数2桁、CPUの内部情報は送らない
@@ -177,6 +178,7 @@ const NETC = window.NETC = {
       this.conn = c; c.presence();
       c.on('meta', v => { meta = v; if (!v) return;
         if (v.night > NI.night && v.assign && v.assign[NI.pid]) { NI.night = v.night; sessionStorage.setItem('mqnet', JSON.stringify(NI)); sessionStorage.removeItem('mqintro'); go(v.assign[NI.pid]); }
+        else if (v.night > NI.night && v.phase === 'night') { location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1'; return; }   // 切れていて次の夜に入れなかった人は、受付で待つ
         if (v.phase === 'lobby') location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1';
         tryStart(); });
       c.on('pub/st', v => { if (v && v.night === NI.night) { this.st = v; tryStart(); } });
@@ -207,9 +209,9 @@ const NETC = window.NETC = {
       e.x += (e._tx - e.x) * k; e.z += (e._tz - e.z) * k; const d = Math.atan2(Math.sin(e._tf - e.face), Math.cos(e._tf - e.face)); e.face += d * k; } },
   started() {   // 自分の位置を毎秒10回テレビへ送る
     const c = this.conn, pid = this.NI.pid; let seq = 0;
-    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back) return;
-      if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
-      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, n: ++seq }); }, 100); },
+    setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back || S.end) return;
+      if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { g: this.NI.night, f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
+      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
   intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
@@ -219,7 +221,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 $('room').value = Q.get('r') || ''; try { $('name').value = localStorage.getItem('mq_name') || ''; } catch (e) {}
 let conn = null, ROOM = '', joined = false;
 $('join').onclick = async () => {
-  const room = $('room').value.trim(), name = $('name').value.trim();
+  const room = $('room').value.trim(), name = $('name').value.replace(/[<>&"'`]/g, '').trim();
   if (!/^\d{4}$/.test(room)) { $('err').textContent = '部屋番号は4けたの数字で入れてください'; return; }
   if (!name) { $('err').textContent = '名前を入れてください'; return; }
   if (name.length > 8) { $('err').textContent = '名前は8文字までです'; return; }
@@ -241,12 +243,12 @@ function watch() {
   conn.on('meta', m => { if (!m) { $('st').innerHTML = '部屋が閉じられました<small>テレビの番号を確かめてください</small>'; return; }
     if (m.phase === 'night' && m.assign) {
       if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqintro'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
-      else $('st').innerHTML = 'いまの夜が終わるまで待ってください<small>次の夜から参加できます</small>'; }
+      else $('st').innerHTML = 'いまの夜が終わるまで<wbr>待ってください<small>次の夜から参加できます</small>'; }
     else $('st').innerHTML = '参加しました<small>そろったら「この人数で始める」を押してください</small>'; $('go').style.display = m.phase === 'night' ? 'none' : 'block'; $('gohint').style.display = $('go').style.display; }); }
 // 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
 async function preload() {
   try {
-    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-ha76faf5c');
+    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-h046fe4cf');
     let done = 0; const total = parts.length;
     for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `データを読み込んでいます(${done}/${total})` : '準備ができました'; }
     conn.update('players/' + conn.uid, { ready: 1 }).catch(() => {});
