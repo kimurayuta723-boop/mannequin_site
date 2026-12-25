@@ -42,7 +42,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <style>@keyframes ldblink{0%,100%{opacity:1}50%{opacity:.15}}#ldlamp.wait{animation:ldblink 1.1s ease-in-out infinite}</style>
 <script>
 (() => { const FL = +((location.pathname.match(/f(\d)\.html/) || [0, 1])[1]), NAME = { 1: '化粧品・服飾雑貨', 2: '婦人服・紳士服', 3: 'おもちゃ・催事場' };
-  const TIPS = ['光の中で動くと、夜警に見つかる', '止まっていれば、ただの人形', '夜警は、怪しい像をタップして確かめられる。1回ごとに体力を使う', '持ち物は2階か3階のどこか。◆の印は自分にだけ見える',
+  const TIPS = ['光の中で動くと、夜警に見つかる', '止まっていれば、ただの人形', '夜警は、怪しい像をタップして確かめられる。人形だと体力を2つ失う', '持ち物は2階か3階のどこか。◆の印は自分にだけ見える',
     '最初の90秒は、窓が開かない', '巡回の指示に遅れると始末書。次の巡回は20秒長く、2枚目で解雇', '2階の試着室には隠れられる', '相棒の夜警の位置は、画面の印でわかる', '夜警が近いと、画面の縁が暗く脈打つ', '光の外で動くと、8m以内の夜警には物音で気づかれる', '画面の端が明るくなったら、そちらからライトが近づいている', '夜警が窓の前に20秒いると、別の階への巡回指示が出る'];
   const ANG = f => (f - 2) * 60, $ = id => document.getElementById(id); let done = false;
   // 針と文字を、ある階に合わせる
@@ -271,7 +271,8 @@ function foldedStack(x, z, y, n, col, w = 0.34, d = 0.3) { if (!arguments[7] && 
 }
 // 看板とポスター:UV付きの面(id 4 / 9)。中心c、右向きr、幅w、高さh
 const SIGNS = [];
-function texQuad(c, r, w, h, id, k, em = 0) { const up = [0, 1, 0], n = norm(cross(r, up)), hw = mul(r, w / 2), hh = [0, h / 2, 0];
+function signTilt(c, r, up, w, h, text, st) { let k = SIGNS.length; SIGNS.push({ key: text + '|' + st, text, st, a: w / h }); texQuad(c, r, w, h, 4, k, 0, up); }
+function texQuad(c, r, w, h, id, k, em = 0, up = [0, 1, 0]) { const n = norm(cross(r, up)), hw = mul(r, w / 2), hh = mul(up, h / 2);
   const a = sub(sub(c, hw), hh), b = sub(add(c, hw), hh), cc = add(add(c, hw), hh), d = add(sub(c, hw), hh), col = [k, 0, 0], m = [0.4, 0, em, id];
   mtri(a, b, cc, n, n, n, [0, 1], [1, 1], [1, 0], col, m); mtri(a, cc, d, n, n, n, [0, 1], [1, 0], [0, 0], col, m); }
 function sign(c, r, w, h, text, st = 'base') { const key = text + '|' + st; let k = SIGNS.findIndex(q => q.key === key); if (k < 0) { k = SIGNS.length; SIGNS.push({ key, text, st, a: w / h }); } texQuad(c, r, w, h, 4, k, st === 'exitG' ? 1 : 0); }
@@ -581,7 +582,9 @@ mannequin(15.4, 5.8, -0.5, { sh: [[1.35, -0.1], [1.3, 0.15]], el: [0.2, 0.3], hp
   const N = 8, R = 2.35;   // 囲いのポールとロープ(Grand entrance, a pole with a sign、Rylae Shylna、CC BY 4.0)
   if (hasModel('poleR')) { for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2, x0 = cx + Math.cos(a0) * R, z0 = cz + Math.sin(a0) * R, x1 = cx + Math.cos(a1) * R, z1 = cz + Math.sin(a1) * R, L = Math.hypot(x1 - x0, z1 - z0);
       placeModelS('poleR', (x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0), L / 1.706, 1.0, 1.0, 0, 0, [0.95, 0.72, 0.42]); }
-    placeModel('poleS', cx, 0, cz + R + 0.35, 0, 1, [0.95, 0.72, 0.42]); } }
+    placeModel('poleS', cx, 0, cz + R + 0.35, 0, 1, [0.95, 0.72, 0.42]);
+    // 立て札:素材に入っていた仮の文字(Your Image Here)の上に、案内を貼る
+    signTilt([cx, 1.1725, cz + R + 0.35 - 0.0435], [1, 0, 0], [0, 0.9397, -0.342], 0.318, 0.236, '点灯時間/10時から20時', 'stand'); } }
 // 吹き抜けの柱にリース、2階の床の縁にガーランド
 const GRN = { c: [0.015, 0.05, 0.025], r: 0.85, mt: 0 }, BOW = { c: [0.45, 0.03, 0.05], r: 0.6, mt: 0 }, GLD = { c: [0.85, 0.65, 0.3], r: 0.25, mt: 1 }, DOT = { c: [1, 0.72, 0.32], r: 0.5, mt: 0, e: 1.3 };
 for (const [px, pz] of PILLARS.slice(0, 4)) { const sx = px < AC[0] ? 1 : -1, x = px + sx * 0.47, y = 2.65;
@@ -916,6 +919,7 @@ const SST = {
   toyR: { bg: '#b8352c', fg: '#fff3dc', f: 'got', w: 800, sz: 0.48, tr: 0.1 }, toyY: { bg: '#dcaa22', fg: '#3a2a10', f: 'got', w: 800, sz: 0.48, tr: 0.1 },
   toyG: { bg: '#2c7050', fg: '#f4efdd', f: 'got', w: 800, sz: 0.48, tr: 0.1 }, toyB: { bg: '#2a5797', fg: '#f4efdd', f: 'got', w: 800, sz: 0.48, tr: 0.1 },
   sale: { bg: '#a3111d', fg: '#fff5e6', f: 'min', w: 800, sz: 0.56, tr: 0.12 }, saleW: { bg: '#f2ece2', fg: '#ab111d', f: 'got', w: 900, sz: 0.56, tr: 0.04, bd: '#ab111d' },
+  stand: { bg: '#efe6d2', fg: '#3a2417', f: 'min', w: 700, sz: 0.2, tr: 0.04 },
   exitG: { bg: '#1d6a3d', fg: '#eef4ec', f: 'got', w: 700, sz: 0.5, tr: 0.2 },
 };
 const CANV = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d');
@@ -927,13 +931,14 @@ const CANV = (() => { const c = document.createElement('canvas'); c.width = 2048
     if (st.floor) { const [fl, ...rest] = text.split(' '); x.fillStyle = { '3F': '#4d7357', '2F': '#7a2c3b', '1F': '#2d4a73' }[fl] || '#555'; x.fillRect(0, 0, 150, 128);
       x.fillStyle = '#f2efe8'; x.font = `700 62px ${GOTF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(fl, 75, 68); text = rest.join(' '); left = 196; }
     const px = Math.round(128 * st.sz); x.font = `${st.w} ${px}px ${st.f === 'min' ? MINF : GOTF}`; x.letterSpacing = `${st.tr}em`; x.textBaseline = 'middle';
+    if (s.st === 'stand') { const ls = text.split('/'); x.fillStyle = st.fg; x.textAlign = 'center'; ls.forEach((t, i) => { x.font = `${st.w} ${i ? 19 : 25}px ${MINF}`; x.fillText(t, vw / 2 + 1, 64 + (i - (ls.length - 1) / 2) * 38); }); x.restore(); return; }
     const tw = x.measureText(text).width - st.tr * px, mw = st.mark ? 92 : 0;
     const x0 = left != null ? left + mw : (vw - tw - mw) / 2 + mw;
     if (st.mark === 'i') { x.strokeStyle = st.fg; x.lineWidth = 5; x.beginPath(); x.arc(x0 - 56, 64, 30, 0, Math.PI * 2); x.stroke(); x.fillStyle = st.fg; x.font = `700 44px ${MINF}`; x.letterSpacing = '0px'; x.textAlign = 'center'; x.fillText('i', x0 - 56, 68); x.font = `${st.w} ${px}px ${GOTF}`; x.letterSpacing = `${st.tr}em`; }
     if (st.mark === 'tsubaki') { x.fillStyle = '#c2283a'; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; x.beginPath(); x.arc(x0 - 56 + Math.cos(a) * 15, 64 + Math.sin(a) * 15, 17, 0, Math.PI * 2); x.fill(); } x.fillStyle = '#e9c45a'; x.beginPath(); x.arc(x0 - 56, 64, 9, 0, Math.PI * 2); x.fill(); }
     x.fillStyle = st.fg; x.textAlign = 'left'; x.fillText(text, x0, 68); x.restore(); });
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const af = gl.getExtension('EXT_texture_filter_anisotropic'); if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); return t; })();
 
 // 外の絵(キャンバス 2048×2048):上 1536px にビルの正面4種(各 512px = 8m 幅、64px/m)、下 512px に道路
 const OUTT = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d'); let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -1584,7 +1589,8 @@ const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
-const STAM = { max: 100, check: 25, regen: 2, patrol: 15 };
+const STAM = { max: 100, start: 50, check: 25, miss: 25, regen: 2, patrol: 15 };
+const DECOYS = [9, 11];   // 1つの階に置く飾りのマネキンの数(1階の窓の飾りは別)
 const CHECK_R = 5.0, BOOTH_R = 2.5, CATCH_R = 1.2;
 const ORDER = { first: 20, every: 60, limit: 50, extra: 20, radius: 2.2 };
 const OPEN_AT = 90;   // 最初の90秒はショーウィンドウに戻れない
@@ -1641,20 +1647,24 @@ const los = (f, a, b) => !W[f].solid.some(r => r[2] - r[0] < 26 && r[3] - r[1] <
 
 /* ---- 飾りのマネキン:夜ごとに場所・人数・ポーズ・向きを置き直す ---- */
 const platAt = (f, x, z) => { let h = 0; for (const p of (W[f].plat || [])) { const inn = p.r ? (x > p.r[0] && x < p.r[2] && z > p.r[1] && z < p.r[3]) : Math.hypot(x - p.c[0], z - p.c[1]) < p.c[2]; if (inn && p.h > h) h = p.h; } return h; };
+// 飾りのマネキンを置いた状態で、階段・エスカレーターから歩いて行けるます目の数
+function reach(f, dec) { const g = GRID[f].slice(); for (const d of dec) for (let j = Math.floor(d.z / CS) - 1; j <= d.z / CS + 1; j++) for (let i = Math.floor(d.x / CS) - 1; i <= d.x / CS + 1; i++) if (i >= 0 && j >= 0 && i < GX && j < GZ && Math.hypot((i + 0.5) * CS - d.x, (j + 0.5) * CS - d.z) < 0.45) g[j * GX + i] = 1;
+  const p = PS[f][0], [si, sj] = nearFree(f, p.x + p.o[0], p.z + p.o[1]), q = [sj * GX + si]; g[q[0]] = 1; for (let h = 0; h < q.length; h++) { const c = q[h], x = c % GX; for (const n of [x > 0 ? c - 1 : -1, x < GX - 1 ? c + 1 : -1, c - GX, c + GX]) if (n >= 0 && n < GX * GZ && !g[n]) { g[n] = 1; q.push(n); } } return q.length; }
 function placeDecoys(S) {
   const NP = MQPOSES.length, used = new Set(Object.values(S.e).filter(e => e.home).map(e => e.home.i));
   S.dec = {};
   for (const f of [1, 2, 3]) {
     const base = W[f].decoys.filter(d => !(f === 1 && d[1] > 20));   // 1階の窓の中は別に選ぶ
-    const keep = shuf(base).slice(0, Math.max(2, Math.round(base.length * rnd(0.55, 0.95))));
-    const starts = Object.values(S.e).filter(e => e.f === f), clear = (x, z) => !starts.some(e => Math.hypot(e.x - x, e.z - z) < 2);
+    const keep = shuf(base).slice(0, Math.max(2, Math.round(base.length * rnd(0.6, 0.95))));
+    const starts = Object.values(S.e).filter(e => e.f === f).concat(Object.values(S.e).filter(e => e.item && e.item.f === f).map(e => e.item)), clear = (x, z) => !starts.some(e => Math.hypot(e.x - x, e.z - z) < 2);
     const out = keep.filter(([x, z]) => clear(x, z)).map(([x, z, face, y]) => ({ x, z, face: face + rnd(-0.6, 0.6), y, p: Math.floor(Math.random() * NP) }));
     // 什器の横(棚から0.45〜0.8m、通路の真ん中は避ける)に何体か足す
-    const extra = Math.floor(rnd(1, 4));
-    for (let n = 0, k = 0; n < extra && k < 400; k++) { const x = rnd(1, FW - 1), z = rnd(1, FD - 1);
+    const goal = Math.floor(rnd(DECOYS[0], DECOYS[1] + 1)); let walk = reach(f, out);
+    for (let k = 0; out.length < goal && k < 3000; k++) { const x = rnd(1, FW - 1), z = rnd(1, FD - 1);
       if (blockedAt(f, x, z, 0.45) || !blockedAt(f, x, z, 0.8) || boothAt(f, x, z) >= 0 || PS[f].some(p => Math.hypot(p.x - x, p.z - z) < 3) || (f === 1 && z > 17.5) || out.some(d => Math.hypot(d.x - x, d.z - z) < 2.5) || !clear(x, z)) continue;
       let best = null, bd = 9; for (const [a, b, c, d] of W[f].solid) { const dx = Math.max(a - x, 0, x - c), dz = Math.max(b - z, 0, z - d), dd = Math.hypot(dx, dz); if (dd < bd) { bd = dd; best = [(a + c) / 2, (b + d) / 2]; } }
-      out.push({ x, z, face: Math.atan2(x - best[0], z - best[1]) + rnd(-0.5, 0.5), y: platAt(f, x, z), p: Math.floor(Math.random() * NP) }); n++; }
+      out.push({ x, z, face: Math.atan2(x - best[0], z - best[1]) + rnd(-0.5, 0.5), y: platAt(f, x, z), p: Math.floor(Math.random() * NP) });
+      const w2 = reach(f, out); if (w2 < walk - 8) out.pop(); else walk = w2; }   // 通路をふさぐ場所なら置かない
     if (f === 1) for (const sl of shuf(SLOTS.filter(s => !used.has(s.i))).slice(0, Math.floor(rnd(3, 6)))) out.push({ x: sl.sx, z: sl.sz, face: rnd(-0.4, 0.4), y: WIN_Y, p: Math.floor(Math.random() * NP), slot: sl.i });
     S.dec[f] = out; } }
 function itemPt(f, avoid) {
@@ -1678,7 +1688,7 @@ function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu
   // 持ち物は、始める階とは必ず別の階
   mans.forEach((p, i) => { const e = S.e[p], f = e.f === 2 ? 3 : e.f === 3 ? 2 : (Math.random() < 0.5 ? 2 : 3), q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
   const gstart = [[1, 13.5, 17.5], [2, 13.5, 11]].map(([f, x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(f, px, pz, 0.45)) return [f, px, pz]; } return [f, x, z]; });   // 什器に重ならない場所
-  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
+  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.start, instrNext: ORDER.first + i * 30,
     cpu: isCpu(id) ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
   placeDecoys(S);
   // 出来事:7つから2つ。1つ目は45〜100秒、2つ目は1つ目の45秒以上あと・最後の40秒より前
@@ -1802,7 +1812,7 @@ function figuresNear(g, r) {
 function useStam(g) { if (g.stam < STAM.check) { note(g.id, '息が上がって確認できない', true); return false; } g.stam -= STAM.check; return true; }
 function check(g, fig) {
   if (!useStam(g)) return;
-  if (fig.decoy) { if (!g.cpu) note(g.id, 'ただの人形'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形`); }
+  if (fig.decoy) { g.stam = Math.max(0, g.stam - STAM.miss); if (!g.cpu) note(g.id, 'ただの人形', false, '外すと体力を2つ使う'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形`); }
   else capture(g, fig.m, '確認'); }
 function checkBooth(g, i) {
   if (!useStam(g)) return; const m = ST.mans.map(p => E()[p]).find(q => q.hide === i);
@@ -2325,7 +2335,7 @@ function showBrief(y) {   // 館の読み込みが済み、読み込み画面が
   const L0 = document.getElementById('ldv'); if (!window.__LOADT || (L0 && getComputedStyle(L0).opacity !== '0')) { GAME.hold = !NETI; setTimeout(() => showBrief(y), 300); return; }
   const L = y.r === 'm'
     ? [['bag', `${y.item.name}を取り戻す`, `${y.item.f}階の${y.item.area}。近づくと拾える`], ['win', '1階の自分の窓へ戻る', `${y.home.side}。${OPEN_AT}秒たつと開く`], ['stop', '光が当たったら止まる', '止まれば人形と同じ。光の中で動くと追われる']]
-    : [['chase', '光の中で動く像を追う', '1.2mまで近づけば確保。追うあいだは速く歩ける'], ['tap', '怪しい像をタップ', '5m以内。1回ごとに体力を使う'], ['clock', '指示の場所へ急ぐ', `${ORDER.limit}秒以内。2回遅れると解雇`]];
+    : [['chase', '光の中で動く像を追う', '1.2mまで近づけば確保。追うあいだは速く歩ける'], ['tap', '怪しい像をタップ', '5m以内。人形だと体力を2つ失う'], ['clock', '指示の場所へ急ぐ', `${ORDER.limit}秒以内。2回遅れると解雇`]];
   brief.innerHTML = `<div class="bx"><h2>あなたは${y.r === 'm' ? `マネキン ${y.no}番` : '夜警'}</h2><p class="lead">${y.r === 'm' ? '半数以上が窓に戻れば、マネキンの勝ち' : 'マネキンを半数以上戻らせなければ、夜警の勝ち'}</p><ol>${L.map(([ic, b, sp]) => `<li>${ICON[ic]}<b>${b}</b><span>${sp.split('。').filter(Boolean).join('<br>')}</span></li>`).join('')}</ol><p class="ctl">左の親指で移動、右の親指で見回す</p><p class="tap">画面をタップして始める</p></div>`;
   brief.classList.add('on'); GAME.hold = !NETI; const close = () => { brief.classList.remove('on'); GAME.hold = false; };
   if (NETI) {   // 通信対戦:読んだら画面をタップ。全員がタップしたらテレビが数えて始める。始まるまで案内は出したまま
