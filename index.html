@@ -51,7 +51,7 @@ h2{font-family:var(--mc);font-weight:600;font-size:22px;letter-spacing:.1em;marg
 <main class="more">
 <h2>遊び方</h2>
 <p class="how">閉店後の百貨店で、夜警とマネキンに分かれて競います。一夜は4分。みんなで遊ぶときは、パソコンの画面をテレビに映し、各自のスマホで参加します。</p>
-<div class="side"><div><h3>マネキン</h3><p>2階と3階にある自分の忘れ物を2つ取り戻し、1階のショーウィンドウ(窓)へ戻ります。半数以上が戻れば勝ちです。光が当たったら、止まって人形のふりをします。捕まった仲間は、そばに3秒いると助けられます。</p></div>
+<div class="side"><div><h3>マネキン</h3><p>2階か3階にある自分の忘れ物を取り戻し、1階のショーウィンドウ(窓)へ戻ります。半数以上が戻れば勝ちです。光が当たったら、止まって人形のふりをします。捕まった仲間は、そばに3秒いると助けられます。</p></div>
 <div><h3>夜警</h3><p>光の中で動いたマネキンを追いかけるか、怪しいマネキンをタップして確かめます。戻るマネキンが半数に届かなければ勝ちです。捕まえた相手は、仲間に助けられることがあります。巡回の指示にも遅れないようにします。</p></div></div>
 <a class="tv" href="howto.html" style="max-width:440px;margin:28px 0 0">画面の見方と、役ごとの動き方</a>
 <div class="dir"><h2>売り場を歩いて見る</h2>
@@ -78,7 +78,7 @@ keyVisual(document.getElementById('kv'));
 document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); } catch (x) {} }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // 3階分の館のデータを先にこのスマホへ保存しておく(遊んでいる途中の階の移動が速くなる。メモリには1階分ずつしか読まない)
-(async () => { const el = document.getElementById('pre'); try { const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-h046fe4cf'); let n = 0;
+(async () => { const el = document.getElementById('pre'); try { const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-hedcfaadf'); let n = 0;
   for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } n++; el.innerHTML = n < parts.length ? `データを読み込んでいます <b>${n} / ${parts.length}</b>` : '準備ができました'; }
 } catch (e) { el.textContent = ''; } })();</script>
 </body>

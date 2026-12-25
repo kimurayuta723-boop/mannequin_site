@@ -253,7 +253,7 @@ function watch() {
 // 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
 async function preload() {
   try {
-    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-h046fe4cf');
+    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-hedcfaadf');
     let done = 0; const total = parts.length;
     for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `データを読み込んでいます(${done}/${total})` : '準備ができました'; }
     conn.update('players/' + conn.uid, { ready: 1 }).catch(() => {});

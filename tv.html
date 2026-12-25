@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #lobby .ppl li.empty{color:#3a4262;font-size:14px;font-weight:700}
 #lobby .ctl{position:absolute;left:72px;right:72px;bottom:56px;display:flex;align-items:center;gap:28px}
 #lobby .ctl label{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer}
-#lobby .ctl input{margin:0;width:20px;height:20px;accent-color:#d9b36a}
+#lobby .ctl .opt{display:grid;gap:12px;flex:none}#lobby .ctl input{margin:0;width:20px;height:20px;accent-color:#d9b36a}
 #lobby .ctl .note{font-size:16px;color:var(--mu);flex:1}
 .go{font-size:22px;font-weight:800;letter-spacing:.12em;padding:16px 40px;background:var(--br);color:var(--sm);border:0}
 .go:disabled{opacity:.35;cursor:default}
@@ -130,7 +130,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
   <div class="card"><div class="k">部屋番号</div><div class="code" id="code">----</div><div class="qr" id="qr"></div><div class="url" id="url"></div></div>
   <div class="ppl"><h3>参加者<b id="pn">0人</b></h3><ol id="plist"></ol></div>
   <div class="err" id="err"></div>
-  <div class="ctl"><label><input type="checkbox" id="fill" checked>5人に満たないときはCPUを足す</label><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
+  <div class="ctl"><div class="opt"><label><input type="checkbox" id="fill" checked>5人に満たないときはCPUを足す</label><label><input type="checkbox" id="two">忘れ物を1人2つにする(夜が長くなる)</label></div><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
  </section>
  <section id="game" class="scr">
   <div class="top">
@@ -468,14 +468,14 @@ const FW = 27, FD = 22, FLOOR = 0;
 let ST = null, FX = null;
 const flash = () => {}, captureFx = () => {};
 /*@@CORE_START@@*/
-const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 9.5, 15.9, 11.5], [12.5, 8.1, 14.5, 12.9], [11.8, 8.8, 15.2, 12.2], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[0.25, 2.15, 0.95, 3.05], [0.25, 1.5, 0.75, 2], [26.25, 1.9, 26.75, 3.3], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9.1, 0.6, 17.1, 4.45], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 6.05, 11.1, 6.55], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [17.1, 0.25, 25, 2.25], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.45, 23.55, 4.1], [24, 3.35, 25, 3.85], [25.6, 20.6, 26.8, 21.8], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 7.05, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.9, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.75, 10.6, 7.35]]}]}};
+const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [12.3, 19.55, 12.7, 19.95], [0.12, 17.9, 0.8, 19.3], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 9.5, 15.9, 11.5], [12.5, 8.1, 14.5, 12.9], [11.8, 8.8, 15.2, 12.2], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [23.2, 15.7, 24.25, 16.7], [25.75, 17.1, 26.75, 18.1], [25.8, 19.3, 26.75, 21.75], [2.7, 3.25, 3.5, 3.75], [2.7, 5.25, 3.5, 5.75], [2.7, 11.25, 3.5, 11.75], [2.7, 13.25, 3.5, 13.75], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.85, 7.05, 4.95, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.16, 6, 9.84, 9.6], [1.7, 9.61, 3.5, 10.29], [6.3, 9.61, 9.7, 10.29], [9.16, 11.8, 9.84, 13.6], [9.16, 18.2, 9.84, 21.4], [18.16, 5.2, 18.84, 11.1], [18.16, 13.5, 18.84, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [20, 14.2, 21.9, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.25, 1.5, 0.95, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2.65, 6.95, 4.85, 8.75], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.45, 23.7, 13.05], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.9, 26.75, 17.9], [25.4, 20.3, 26.75, 21.75], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[0.25, 2.15, 0.95, 3.05], [0.25, 1.5, 0.75, 2], [26.25, 1.9, 26.75, 3.3], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9.1, 0.6, 17.1, 4.45], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8.5, 13.8, 12.5, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 6.05, 11.1, 6.55], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6, 7.85, 6.85, 8.75], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [17.1, 0.25, 25, 2.25], [21.1, 3.4, 22.5, 4.4], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.8, 23.55, 4.45], [24, 3.7, 25, 4.2], [25.6, 20.6, 26.8, 21.8], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 7.05, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.9, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.75, 10.6, 7.35]]}]}};
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
 const STAM = { max: 100, start: 50, check: 25, miss: 25, regen: 25 / 15, patrol: 15 };
 const DECOYS = [9, 11];   // 1つの階に置く飾りのマネキンの数(1階の窓の飾りは別)
 const CHECK_R = 5.0, BOOTH_R = 2.5, CATCH_R = 1.2;
-const ORDER = { first: 20, every: 60, limit: 50, extra: 20, radius: 2.2 };
+const ORDER = { card: 3, first: 20, every: 60, limit: 50, extra: 20, radius: 2.2 };
 const OPEN_AT = 90;   // 最初の90秒はショーウィンドウに戻れない
 const ITEMS = ['帽子', 'ハンドバッグ', 'スカーフ', '手袋', '革靴', '日傘', 'ベルト', '腕時計', 'ネックレス', 'サングラス', '財布', 'ネクタイ'];   // 1人2つ×最大6体
 const RESCUE = { r: 1.0, sec: 3, free: 3 };   // 捕まった仲間を助ける:1m以内に3秒(夜警の階の移動は実機で4〜6秒かかり、2秒ではマネキンが勝ちすぎた)。助かった直後の3秒は捕まらず、走れる
@@ -508,6 +508,8 @@ const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { cons
 const ang = (a, b) => { let d = a - b; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
 
 /* ---- 歩ける場所(0.5mのます目)と経路 ---- */
+// 飾りのマネキンの当たり判定は、置いた人形そのものから作る(什器の一覧に四角で残っていると、人形を置かなかった夜に見えない壁になる)
+for (const f of [1, 2, 3]) W[f].solid = W[f].solid.filter(([a, b, c, d]) => !W[f].decoys.some(q => c - a < 0.7 && d - b < 0.7 && Math.abs((a + c) / 2 - q[0]) < 0.12 && Math.abs((b + d) / 2 - q[1]) < 0.12));
 const CS = 0.5, GX = Math.ceil(FW / CS), GZ = Math.ceil(FD / CS), GRID = {};
 const blockedAt = (f, x, z, r) => x < 0.3 || z < 0.3 || x > FW - 0.3 || z > FD - 0.3 || W[f].solid.some(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r);
 for (const f of [1, 2, 3]) { const g = new Uint8Array(GX * GZ); for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) g[j * GX + i] = blockedAt(f, (i + 0.5) * CS, (j + 0.5) * CS, 0.22) ? 1 : 0; GRID[f] = g; }
@@ -544,12 +546,14 @@ function placeDecoys(S) {
     const keep = shuf(base).slice(0, Math.max(2, Math.round(base.length * rnd(0.6, 0.95))));
     const starts = Object.values(S.e).filter(e => e.f === f).concat(Object.values(S.e).filter(e => e.item).flatMap(e => [e.item, e.nx]).filter(q => q && q.f === f)), clear = (x, z) => !starts.some(e => Math.hypot(e.x - x, e.z - z) < 2);
     const out = keep.filter(([x, z]) => clear(x, z)).map(([x, z, face, y]) => ({ x, z, face: face + rnd(-0.6, 0.6), y, p: Math.floor(Math.random() * NP) }));
-    // 什器の横(棚から0.45〜0.8m、通路の真ん中は避ける)に何体か足す
+    const SLIM = MQPOSES.map((p, i) => p.wide ? -1 : i).filter(i => i >= 0);   // 通路では、腕や足を広げた格好にしない
+    // 什器のすぐ横(0.36〜0.55m)に何体か足す。人形の前を人がすれ違える幅(中心から1.4m)がある所だけに置く
     const goal = Math.floor(rnd(DECOYS[0], DECOYS[1] + 1)); let walk = reach(f, out);
     for (let k = 0; out.length < goal && k < 3000; k++) { const x = rnd(1, FW - 1), z = rnd(1, FD - 1);
-      if (blockedAt(f, x, z, 0.45) || !blockedAt(f, x, z, 0.8) || boothAt(f, x, z) >= 0 || PS[f].some(p => Math.hypot(p.x - x, p.z - z) < 3) || (f === 1 && z > 17.5) || out.some(d => Math.hypot(d.x - x, d.z - z) < 2.5) || !clear(x, z)) continue;
-      let best = null, bd = 9; for (const [a, b, c, d] of W[f].solid) { const dx = Math.max(a - x, 0, x - c), dz = Math.max(b - z, 0, z - d), dd = Math.hypot(dx, dz); if (dd < bd) { bd = dd; best = [(a + c) / 2, (b + d) / 2]; } }
-      out.push({ x, z, face: Math.atan2(x - best[0], z - best[1]) + rnd(-0.5, 0.5), y: platAt(f, x, z), p: Math.floor(Math.random() * NP) });
+      if (blockedAt(f, x, z, 0.36) || !blockedAt(f, x, z, 0.55) || boothAt(f, x, z) >= 0 || PS[f].some(p => Math.hypot(p.x - x, p.z - z) < 3) || (f === 1 && z > 17.5) || out.some(d => Math.hypot(d.x - x, d.z - z) < 2.5) || !clear(x, z)) continue;
+      let best = null, bd = 9; for (const [a, b, c, d] of W[f].solid) { const dx = Math.max(a - x, 0, x - c), dz = Math.max(b - z, 0, z - d), dd = Math.hypot(dx, dz); if (dd < bd) { bd = dd; best = [(a + c) / 2, (b + d) / 2, Math.max(a, Math.min(c, x)), Math.max(b, Math.min(d, z))]; } }
+      const nx = (x - best[2]) / (bd || 1), nz = (z - best[3]) / (bd || 1); if ([0.7, 1.0, 1.4].some(t => blockedAt(f, x + nx * t, z + nz * t, 0.28) || out.some(d => Math.hypot(d.x - x - nx * t, d.z - z - nz * t) < 0.75))) continue;
+      out.push({ x, z, face: Math.atan2(x - best[0], z - best[1]) + rnd(-0.5, 0.5), y: platAt(f, x, z), p: pick(SLIM) });
       const w2 = reach(f, out); if (w2 < walk - 8) out.pop(); else walk = w2; }   // 通路をふさぐ場所なら置かない
     if (f === 1) for (const sl of shuf(SLOTS.filter(s => !used.has(s.i))).slice(0, Math.floor(rnd(3, 6)))) out.push({ x: sl.sx, z: sl.sz, face: rnd(-0.4, 0.4), y: WIN_Y, p: Math.floor(Math.random() * NP), slot: sl.i });
     S.dec[f] = out; } }
@@ -566,7 +570,7 @@ function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu
   const NG = ids.length >= 5 ? 2 : 1, cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
   const isCpu = id => spec ? spec.cpu.includes(id) : id !== 'you';
   const guard = guards[0], mans = ids.filter(p => !guards.includes(p)), homes = shuf(okSlots());
-  const S = { t: 0, saved: 0, names, guard, guards, mans, need: Math.ceil(mans.length * WIN_RATIO), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [] };
+  const S = { t: 0, saved: 0, names, guard, guards, mans, need: Math.ceil(mans.length * WIN_RATIO), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [], ni: spec && spec.ni === 2 ? 2 : 1 };   // ni:1人が取り戻す忘れ物の数(受付で1つか2つを選ぶ)
   const G2 = { x: 13.5, z: 11 }, spawn = f => { let q = freePt(f); for (let k = 0; k < 60 && f === 2 && Math.hypot(q.x - G2.x, q.z - G2.z) < 9; k++) q = freePt(f); return q; };   // 2階の夜警から9m以上離す
   mans.forEach((p, i) => { const f = p === 'you' && !spec ? FLOOR : (i % 2 ? 2 : 3), pt = spawn(f); S.e[p] = { id: p, no: i + 1, r: 'm', f, x: pt.x, z: pt.z, face: rnd(-3, 3), mv: false, home: homes[i], out: false, back: false, tr: null, cd: 0,
     lit: 0, litNow: false, trk: -1, hide: -1, cpu: isCpu(p) ? { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) } : null }; });
@@ -575,7 +579,7 @@ function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu
   mans.forEach((p, i) => { const e = S.e[p], f = e.f === 2 ? 3 : e.f === 3 ? 2 : (Math.random() < 0.5 ? 2 : 3), q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
   for (const p of mans) if (isCpu(p)) S.e[p].bot = 1;
   // 2つ目の忘れ物は、1つ目とも別の階
-  mans.forEach((p, i) => { const e = S.e[p], f = e.item.f === 2 ? 3 : 2, q = itemPt(f, used); used.push({ f, ...q }); e.k = 1; e.nx = { f, x: q.x, z: q.z, name: names2[mans.length + i], area: areaName(f, q.x, q.z), got: false }; });
+  if (S.ni === 1) mans.forEach(p => { S.e[p].k = 2; S.e[p].nx = null; }); else mans.forEach((p, i) => { const e = S.e[p], f = e.item.f === 2 ? 3 : 2, q = itemPt(f, used); used.push({ f, ...q }); e.k = 1; e.nx = { f, x: q.x, z: q.z, name: names2[mans.length + i], area: areaName(f, q.x, q.z), got: false }; });
   const gstart = [[1, 13.5, 17.5], [2, 13.5, 11]].map(([f, x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(f, px, pz, 0.45)) return [f, px, pz]; } return [f, x, z]; });   // 什器に重ならない場所
   guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.start, instrNext: ORDER.first + i * 30,
     cpu: isCpu(id) ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
@@ -764,10 +768,20 @@ function release(m, h) { const t = ST.t; m.out = false; m.rs = 0; m.trk = 0; m.l
   if (g) { g.hotF = m.f; g.hotT = t + 6; if (g.cpu) g.alarm = { f: m.f, x: m.x, z: m.z, u: t + 25 }; }
   SFX.tag(); evCap({ k: 'free', nm: ST.names[m.id], m: m.id, h: h.id }); note(m.id, '助けられた', 'beat', '3秒だけ走れる'); note(h.id, `${ST.names[m.id]}を助けた`, 'beat', '防犯タグが鳴った。離れよう'); }
 const S_NET = () => ST && ST.net;   // テレビでは巡回指示の音を鳴らさない(夜警の動きが分かってしまうため)
-function issueInstr(g, camp) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
-  a = pick(AREAS[f]), pt = freePt(f, a);
-  const lim = Math.min(ORDER.limit + (g.miss >= 1 ? ORDER.extra : 0), Math.floor(NIGHT - ST.t - 5)); if (lim < 25) return;   // 始末書のあとは、ライトが消えていた分も含めて20秒延ばす
-  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + lim, limit: lim, ext: lim > ORDER.limit }; if (!S_NET()) SFX.chime(); if (!g.cpu) note(g.id, camp ? '窓の前に長くいたため、巡回指示' : lim > ORDER.limit ? `巡回指示 ${lim}秒` : '巡回指示', false, `${f}F ${a[0]}　${lim > ORDER.limit ? `始末書で${lim - ORDER.limit}秒延長` : `${lim}秒以内`}`); else cap(`巡回指示:${f}階 ${a[0]}(${lim}秒以内)`, false, g.id); }
+const TIP = 0.7;   // マネキンの進み具合が時計よりこれだけ先なら「優勢」
+/* 夜の形勢:1=夜警が優勢(あと1体捕まると、マネキンは勝てない) / -1=マネキンが優勢(早いペースで進んでいる) / 0=互角 */
+function standing() { const S = ST, M = S.mans.map(p => S.e[p]), N = M.length, out = M.filter(m => m.out).length, bk = M.filter(m => m.back).length, slack = N - out - S.need;
+  const prog = M.reduce((a, m) => a + (m.back ? 1 : m.out ? 0 : m.item.got ? 0.7 : 0), 0) / S.need; if (slack <= 0 && !bk) return 1;
+  return (bk > 0 && bk >= S.need - 1) || (slack >= N - S.need && prog > S.t / NIGHT + TIP) ? -1 : 0; }
+/* 指令:形勢で中身が変わる。互角=となりの階を巡回。夜警が優勢=マネキンの少ない階へ巡回。マネキンが優勢=マネキンのいる辺りを知らせる「通報」 */
+function issueInstr(g, camp) { const cand = g.f === 2 ? [1, 3] : [2], adv = standing(); let f = pick(cand), a = pick(AREAS[f]), pt = freePt(f, a), tip = 0;   // となりの階(2階からは上下どちらか)
+  const alive = ST.mans.map(p => ST.e[p]).filter(free_);
+  if (adv > 0) { const c = f_ => alive.filter(m => m.f === f_).length; f = shuf(cand).sort((u, v) => c(u) - c(v))[0]; a = pick(AREAS[f]); pt = freePt(f, a); }
+  else if (adv < 0 && !camp) { const T = shuf(alive.filter(m => Math.abs(m.f - g.f) <= 1 && (m.f !== g.f || Math.hypot(m.x - g.x, m.z - g.z) > 6)))[0];
+    if (T) { tip = 1; f = T.f; const far = q => Math.hypot(Math.max(q[1] - T.x, 0, T.x - q[3]), Math.max(q[2] - T.z, 0, T.z - q[4])); a = AREAS[f].slice().sort((u, v) => far(u) - far(v))[0]; pt = freePt(f, [0, Math.max(1, T.x - 3.5), Math.max(1, T.z - 3.5), Math.min(FW - 1, T.x + 3.5), Math.min(FD - 1, T.z + 3.5)]); } }
+  const hold = g.cpu ? 0 : ORDER.card, lim = Math.min(ORDER.limit + (g.miss >= 1 ? ORDER.extra : 0), Math.floor(NIGHT - ST.t - 5 - hold)); if (lim < 25) return;   // 始末書のあとは、ライトが消えていた分も含めて20秒延ばす
+  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + hold + lim, limit: lim, ext: lim > ORDER.limit, tip, camp: !!camp };   // 札(3秒)が消えてから数え始める
+  if (!S_NET()) SFX.chime(); if (g.cpu) cap(`${tip ? '通報' : '巡回指示'}:${f}階 ${a[0]}(${lim}秒以内)`, false, g.id); }
 // 出来事
 /* 出来事の札:[見出し, 自分にとっての意味, 調子(bad=赤 / good=金 / '')]。スマホとテレビで同じ文を使う
    who: 'g' 夜警 / 'm' マネキン / 'tv' テレビ。x.fs は動きがあった階(例 '2F・3F')、me は自分の状態(マネキンだけ) */
@@ -821,7 +835,9 @@ function step(dt) {
   for (const q of S.evq) { if (q.done) continue; if (q.k === 'lights' && !q.warn && t >= q.t - 3) { q.warn = true; evCap({ k: 'warn' }); SFX.warn(); }
     if (t >= q.t) { q.done = true; startEvent(q.k); } }
   const gs = S.guards.map(id => S.e[id]);
-  for (const g of gs) if (t >= g.instrNext) { issueInstr(g); g.instrNext = t + ORDER.every; }
+  // 指令は、本人が札を見られるときに出す(階の移動中・追いかけている間・だれかが捕まった直後・出来事の札が出ている間は待つ)
+  const evBusy = S.evq.some(q => q.done ? t - q.t < 4.3 : q.t - t < (q.k === 'lights' ? 6.5 : 3.3));
+  for (const g of gs) if (t >= g.instrNext && (g.cpu || !(evBusy || g.tr || S.mans.some(p => { const m = S.e[p]; return (m.trk >= t - 1.8 && m.f === g.f && free_(m)) || (m.out && t - m.caughtAt < 3); })))) { issueInstr(g); g.instrNext = t + ORDER.every; }
   // 窓の前の見張りすぎ:窓が開く20秒前から数える。離れると同じ速さで減る(少し離れて戻るだけでは消えない)
   for (const g of gs) { const c0 = g.camp || 0, at = g.f === 1 && !g.tr && g.z > CAMP.z && t >= (S.openAt || OPEN_AT) - CAMP.max;
     if (g.instr) { g.camp = 0; continue; } g.camp = Math.max(0, c0 + (at ? dt : -dt));
@@ -907,11 +923,12 @@ async function beginNight() {
   const ids = [...H, ...cpu], NG = ids.length >= 5 ? 2 : 1, names = {};
   H.forEach(u => names[u] = players[u].name); cpu.forEach((c, i) => names[c] = CPUN[i]);
   const st = (night * NG) % ids.length, guards = []; for (let i = 0; guards.length < NG; i++) guards.push(ids[(st + i) % ids.length]);   // 夜警は夜ごとに順番に交代
+  if (NG === 2 && (H.length === 2 || H.length === 3)) { guards[0] = H[night % H.length]; guards[1] = cpu[night % cpu.length]; }   // 2〜3人のときは、人どうしが必ず敵味方に分かれる(夜警は人1人とCPU1体)
   night++; try { sessionStorage.setItem('mqnight', night); } catch (e) {}
-  ST = newGame(null, { ids, names, guards, cpu }); ST.night = night; ST.pause = 1e9; INP = {}; ACTQ = []; seen = {}; seenOut = {}; capQ = []; capT = 0; PHOTOS = []; evN = 0; $('evb').className = '';
+  ST = newGame(null, { ids, names, guards, cpu, ni: $('two').checked ? 2 : 1 }); ST.night = night; ST.pause = 1e9; INP = {}; ACTQ = []; seen = {}; seenOut = {}; capQ = []; capT = 0; PHOTOS = []; evN = 0; $('evb').className = '';
   await Promise.all(H.map(u => conn.set('in/' + u, null).catch(() => {})));
   const assign = {}; for (const u of H) assign[u] = ST.e[u].f;
-  await conn.set('pub/st', MQNET.pack(ST, ['night', 'names', 'guards', 'guard', 'mans', 'need', 'dec']));
+  await conn.set('pub/st', MQNET.pack(ST, ['night', 'names', 'guards', 'guard', 'mans', 'need', 'dec', 'ni']));
   sendDy(); await conn.update('meta', { phase: 'night', night, assign, t: Date.now() });
   kvStop(); $('snd').classList.remove('on'); show('game'); $('result').classList.remove('on'); drawSection(true);
   $('nightl').textContent = `第${night}夜　夜警${guards.length}人・マネキン${ST.mans.length}体`;
@@ -972,7 +989,7 @@ function render(dt) {
   $('mrows').innerHTML = S.mans.map(p => { const e = S.e[p], st = e.back ? '<span class="k">戻った</span>' : e.out ? `<span class="c">助け待ち</span>` : '<span>行動中</span>';
     return `<div class="row"><i class="n">No.${e.no}</i><b>${esc(S.names[p])}</b>${st}</div>`; }).join('');
   $('grows').innerHTML = S.guards.map((p, i) => { const g = S.e[p], dots = `<span class="dots"><i class="${g.miss >= 1 ? 'on' : ''}"></i><i class="${g.miss >= 2 ? 'on' : ''}"></i></span>`;
-    const st = t < g.lightOff ? `<span class="w">始末書 消灯中${dots}</span>` : g.instr ? `<span class="g">巡回中 あと${Math.max(0, Math.ceil(g.instr.deadline - t))}秒</span>` : g.miss ? `<span>始末書${dots}</span>` : '<span>見回り</span>';
+    const st = t < g.lightOff ? `<span class="w">始末書 消灯中${dots}</span>` : g.instr ? `<span class="g">巡回中 あと${Math.max(0, Math.min(g.instr.limit, Math.ceil(g.instr.deadline - t)))}秒</span>` : g.miss ? `<span>始末書${dots}</span>` : '<span>見回り</span>';
     return `<div class="row"><i class="n">${'AB'[i]}</i><b>${esc(S.names[p])}</b>${st}</div>`; }).join('');
   const pub = S.log.filter(l => !l.w && !/^あなた/.test(l.s)).slice(-3).reverse(), key = pub.map(l => l.n).join(',');
   if (key !== tiKey) { tiKey = key; $('ti').innerHTML = '<i class="lb">館内放送</i>' + pub.map(l => `<span class="${l.d ? 'd' : ''}"><b>${mmss(l.t)}</b>${esc(l.s)}</span>`).join(''); const T = $('ti'); while (T.children.length > 2 && T.scrollWidth > T.clientWidth) T.lastElementChild.remove(); }   // 入りきらない古い放送は出さない
@@ -1083,6 +1100,7 @@ $('next').onclick = () => { if ($('result').classList.contains('on')) startNight
 $('lobbyb').onclick = async () => { $('result').classList.remove('on'); ST = null; show('lobby'); await conn.update('meta', { phase: 'lobby' }); lobbyView(); };
 $('start').onclick = () => { if (!$('lobby').classList.contains('on') || starting) return; $('start').disabled = true; startNight(); };
 $('fill').onchange = lobbyView;
+try { $('two').checked = localStorage.getItem('mq_two') === '1'; } catch (e) {} $('two').onchange = () => { try { localStorage.setItem('mq_two', $('two').checked ? '1' : '0'); } catch (e) {} };
 // 見せ場の絵。指(マウス)でライトを動かせる。触らなければ自分で見回す。ときどき光が切れ、そのあいだに像が動く
 function keyVisual(box) {
   const dk = box.querySelector('.dk'), lt = box.querySelector('.lt'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
