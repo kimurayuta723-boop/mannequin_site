@@ -211,7 +211,7 @@ const NETC = window.NETC = {
     const c = this.conn, pid = this.NI.pid; let seq = 0;
     setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back || S.end) return;
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { g: this.NI.night, f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
-      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
+      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, z0: typeof FREEZE !== 'undefined' && FREEZE > 0 ? 1 : 0, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
   intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
