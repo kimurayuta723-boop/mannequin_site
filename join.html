@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
-<title>参加する ・ マネキンは動かない</title>
+<title>参加する - マネキンは動かない</title>
 <style>
 :root{--kn:#efe6d2;--sm:#14110d;--sh:#d2412f;--br:#d9b36a;--nv:#0a0d18;--mu:#8a8370;--ln:#2a3150;--gt:"Hiragino Sans","Noto Sans JP",sans-serif;--mc:"Hiragino Mincho ProN","Noto Serif JP",serif}
 html,body{margin:0;min-height:100%;background:var(--nv);color:var(--kn);font-family:var(--gt);font-feature-settings:"palt";-webkit-text-size-adjust:100%}
@@ -28,7 +28,7 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
 .turn{margin-top:28px;font-size:13px;line-height:1.7;color:#c9bfab;border-left:3px solid var(--br);padding-left:12px}
 </style></head><body>
 <main>
- <h1>マネキンは動かない</h1><p class="lead">閉店後の百貨店 ・ 参加する</p>
+ <h1>マネキンは動かない</h1><p class="lead">閉店後の百貨店</p>
  <section id="form">
   <label for="room">部屋番号</label><input id="room" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4けたの数字">
   <p class="hint">テレビに出ている番号です</p>
@@ -41,7 +41,7 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
   <p class="st" id="st">参加しました<small>そろったら「この人数で始める」を押してください</small></p>
   <ol id="plist"></ol>
   <button id="go" style="margin-top:22px">この人数で始める</button>
-  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押せば始まります。5人に満たない分はCPUが入ります</p>
+  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押せば始まります。テレビでCPUを足す設定にしていれば、5人に満たない分はCPUが入ります</p>
   <div class="pre"><span id="pret">館の準備をしています</span><div class="bar"><i id="preb"></i></div></div>
   <p class="turn">始まったら、スマホを横向きにしてください。音はテレビから出ます。</p>
   <button class="sub" id="leave">参加をやめる</button>
@@ -58,6 +58,10 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
      pub/dy        毎秒8回の状態(位置・時刻・出来事・お知らせ)
      in/<uid>      スマホからの自分の位置(毎秒10回)
      act/<id>      スマホからの操作(確認・階の移動)。テレビが読んだら消す */
+
+// 遊んでいるあいだ、スマホの画面が自動で消えないようにする(じっと止まるゲームなので、触らない時間が長い)
+window.keepAwake = () => { let L = null, on = false; const go = async () => { if (L || !navigator.wakeLock || document.visibilityState !== 'visible') return; try { L = await navigator.wakeLock.request('screen'); L.addEventListener('release', () => { L = null; }); } catch (e) {} };
+  if (window.__awake) return; window.__awake = 1; go(); document.addEventListener('visibilitychange', go); addEventListener('touchend', go, { passive: true }); addEventListener('click', go); };
 (() => {
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyCUzrL7fYIkwI9ZViLuYzEGQnTmeActHL4',
@@ -87,7 +91,10 @@ async function fbOpen(room) {
     get: p => D.get(r(p)).then(s => s.val()),
     on: (p, cb) => D.onValue(r(p), s => cb(s.val())),
     onAdd: (p, cb) => D.onChildAdded(r(p), s => cb(s.key, s.val())),
-    onDrop: (p, v) => D.onDisconnect(r(p)).set(v) };
+    // つながっているかの印:切れたら players/<uid>/off に時刻が入り、つながり直すと消える。印のある人は次の夜の人数に入れない
+    presence: () => { const o = r('players/' + uid + '/off'), me = r('players/' + uid + '/name'); let live = false;
+      D.onValue(o, s => { if (live && s.exists()) D.remove(o).catch(() => {}); });   // 前のページの切断が遅れて届いても、いまつながっていれば消す
+      D.onValue(D.ref(db, '.info/connected'), async s => { live = !!s.val(); if (!live) return; try { if (!(await D.get(me)).exists()) return; await D.onDisconnect(o).set(D.serverTimestamp()); await D.remove(o); } catch (e) {} }); } };
 }
 
 // ---- 同じパソコンのタブどうしでつなぐ(試験用) ----
@@ -114,7 +121,7 @@ function localOpen(room) {
     get: p => Promise.resolve(getPath(p)),
     on: (p, cb) => { cb(getPath(p)); subs.push(m => { if (under(m.p, p)) cb(getPath(p)); }); },
     onAdd: (p, cb) => { const now = getPath(p) || {}; for (const k in now) cb(k, now[k]); subs.push(m => { if (m.kind === 'add' && m.p.startsWith(p + '/') && m.v != null) cb(m.p.slice(p.length + 1), m.v); }); },
-    onDrop: () => {} });
+    presence: () => { const u = 'players/' + uid + '/off'; if (getPath('players/' + uid + '/name')) write(u, null, 'set'); addEventListener('pagehide', () => { if (getPath('players/' + uid + '/name')) write(u, Date.now(), 'set'); }); } });
 }
 
 const MQNET = window.MQNET = { open: (room, local) => local ? localOpen(room) : fbOpen(room) };
@@ -154,7 +161,7 @@ const NETC = window.NETC = {
       if (!y.tr && y.f !== FLOOR) { say(`${y.f}階へ移ります`); setTimeout(() => go(y.f), 600); started = true; return; }
       started = true; wait.remove(); if (window.LDV) LDV.set(FLOOR, ''); cb(S); };
     MQNET.open(NI.room, NI.local).then(c => {
-      this.conn = c;
+      this.conn = c; c.presence();
       c.on('meta', v => { meta = v; if (!v) return;
         if (v.night > NI.night && v.assign && v.assign[NI.pid]) { NI.night = v.night; sessionStorage.setItem('mqnet', JSON.stringify(NI)); sessionStorage.removeItem('mqintro'); go(v.assign[NI.pid]); }
         if (v.phase === 'lobby') location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1';
@@ -173,7 +180,7 @@ const NETC = window.NETC = {
     const now = performance.now();
     if (this.used !== this.n) {
       const S = this.compose(), y = ST.e.you, arriving = S.e.you.tr && S.e.you.tr.to === this.FLOOR, keep = arriving || (!S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr);
-      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide, dash: y.dash } : null;
+      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide } : null;
       for (const k in S) if (k !== 'e') ST[k] = S[k];
       for (const id in S.e) { const nw = S.e[id], cur = ST.e[id];
         if (!cur) { ST.e[id] = nw; continue; }
@@ -189,9 +196,9 @@ const NETC = window.NETC = {
     const c = this.conn, pid = this.NI.pid; let seq = 0;
     setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back) return;
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
-      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
+      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, n: ++seq }); }, 100); },
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
-  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) return; sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
+  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
 
 const Q = new URLSearchParams(location.search), LOCAL = Q.get('local') === '1', $ = id => document.getElementById(id);
@@ -207,25 +214,26 @@ $('join').onclick = async () => {
   try {
     conn = await MQNET.open(room, LOCAL); const meta = await conn.get('meta');
     if (!meta) { $('err').textContent = 'この番号の部屋はありません。テレビの番号を確かめてください'; $('join').disabled = false; return; }
+    const now = await conn.get('players') || {}; if (!now[conn.uid] && Object.values(now).filter(p => p && p.name && !p.off).length >= 8) { $('err').textContent = '8人そろっているので参加できません'; $('join').disabled = false; return; }
     ROOM = room; try { localStorage.setItem('mq_name', name); } catch (e) {}
     await conn.set('players/' + conn.uid, { name, t: Date.now() });
-    joined = true; $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload();
+    joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload();
   } catch (e) { console.error(e); $('err').textContent = 'つながりませんでした。電波の届く場所で、もう一度押してください'; $('join').disabled = false; } };
 $('go').onclick = () => { if (!conn) return; conn.push('act', { u: conn.uid, a: 'start' }); $('go').disabled = true; $('go').textContent = '始めています'; setTimeout(() => { $('go').disabled = false; $('go').textContent = 'この人数で始める'; }, 4000); };
 $('leave').onclick = async () => { if (conn) await conn.remove('players/' + conn.uid).catch(() => {}); location.reload(); };
 function watch() {
-  conn.on('players', v => { const ps = Object.entries(v || {}).filter(([, p]) => p && p.name).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+  conn.on('players', v => { const ps = Object.entries(v || {}).filter(([, p]) => p && p.name && !p.off).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
     $('plist').innerHTML = ps.map(([u, p], i) => `<li class="${u === conn.uid ? 'me' : ''}"><i>${i + 1}</i>${esc(p.name)}</li>`).join('');
-    if (joined && !ps.some(([u]) => u === conn.uid)) $('st').innerHTML = '参加が取り消されました<small>もう一度参加するには、読み込み直してください</small>'; });
+    if (joined && !(v && v[conn.uid] && v[conn.uid].name)) $('st').innerHTML = '参加が取り消されました<small>もう一度参加するには、読み込み直してください</small>'; });
   conn.on('meta', m => { if (!m) { $('st').innerHTML = '部屋が閉じられました<small>テレビの番号を確かめてください</small>'; return; }
     if (m.phase === 'night' && m.assign) {
-      if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
+      if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqintro'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
       else $('st').innerHTML = 'いまの夜が終わるまで待ってください<small>次の夜から参加できます</small>'; }
     else $('st').innerHTML = '参加しました<small>そろったら「この人数で始める」を押してください</small>'; $('go').style.display = m.phase === 'night' ? 'none' : 'block'; $('gohint').style.display = $('go').style.display; }); }
 // 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
 async function preload() {
   try {
-    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-v2');
+    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-ha76faf5c');
     let done = 0; const total = parts.length;
     for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `館の準備をしています(${done}/${total})` : '館の準備ができました'; }
     conn.update('players/' + conn.uid, { ready: 1 }).catch(() => {});
@@ -234,7 +242,7 @@ async function preload() {
 (async () => { let ni = null; try { ni = JSON.parse(sessionStorage.getItem('mqnet') || 'null'); } catch (e) {}
   if (!ni || ni.room !== Q.get('r')) return;
   try { conn = await MQNET.open(ni.room, LOCAL); const me = await conn.get('players/' + conn.uid); if (!me) return;
-    ROOM = ni.room; joined = true; $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload(); } catch (e) {} })();
+    ROOM = ni.room; joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; watch(); preload(); } catch (e) {} })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
