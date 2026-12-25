@@ -62,6 +62,14 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 .ti{position:absolute;left:48px;right:48px;bottom:20px;display:flex;align-items:center;font-size:18px;font-weight:700;color:#c9bfab;white-space:nowrap;overflow:hidden;height:34px}
 .ti .lb{font-size:15px;font-weight:800;letter-spacing:.1em;color:var(--sm);background:var(--br);padding:6px 10px;margin-right:18px;font-style:normal}
 .ti span{margin-right:30px}.ti span b{color:var(--mu);font-variant-numeric:tabular-nums;margin-right:8px;font-weight:700}.ti span.d{color:#ff9a88}.ti span:nth-of-type(1){color:var(--kn)}
+/* 見せ場の絵:暗い館に、懐中電灯の丸い光。光が消えるたびに、像が近づいている */
+.kv{position:absolute;inset:0;overflow:hidden;background:#05070c;touch-action:pan-y}
+.kv i{position:absolute;inset:0;background-size:cover;background-position:50% 42%}
+.kv .dk{filter:brightness(.17) saturate(.55)}
+.kv .lt{-webkit-mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,45%),#000 86%,transparent);mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,45%),#000 86%,transparent)}
+.kv.off .lt{opacity:0}
+.snt{position:absolute;left:72px;top:56px;text-shadow:0 0 24px #05070c,0 2px 4px #05070c}.snt h2{font-family:var(--mc);font-size:64px;letter-spacing:.14em;margin:0;font-weight:600}.snt p{font-size:24px;font-weight:700;margin:12px 0 0;color:#e2d9c4}
+.snb{position:absolute;left:0;right:0;bottom:0;background:#0a0d18;padding:22px 72px 24px;display:flex;align-items:baseline;gap:28px}.snb b{font-size:28px;font-weight:800;color:var(--br)}.snb span{font-size:17px;color:#c9bfab}
 /* 夜の始まり・確保・結果 */
 .cover{position:absolute;inset:0;display:none;background:rgba(5,7,12,.72);z-index:5}.cover.on{display:block}
 #intro .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
@@ -113,7 +121,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
   </div>
   <div class="ti" id="ti"></div>
  </section>
- <div class="cover on" id="snd" style="cursor:pointer;z-index:9;background:#0a0d18"><div class="box" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center"><h2 style="font-family:var(--mc);font-size:40px;letter-spacing:.2em;margin:0 0 18px;font-weight:600">マネキンは動かない</h2><p style="font-size:20px;font-weight:700;margin:0;color:#c9bfab">画面をクリックして始める</p><p style="font-size:14px;margin:10px 0 0;color:var(--mu)">テレビから音を出すために、最初に1回だけクリックします。あとの進行はスマホで行えます</p></div></div>
+ <div class="cover on" id="snd" style="cursor:pointer;z-index:9;background:#05070c"><div class="kv" id="kv"><i class="dk"></i><i class="lt"></i></div><div class="snt"><h2>マネキンは動かない</h2><p>見ていないあいだは、動く。</p></div><div class="snb"><b>画面をクリックして始める</b><span>音を出すために、最初に1回だけクリックします。あとはスマホで進められます</span></div></div>
  <div class="cover" id="intro"><div class="box"><h2 id="introh"></h2><p id="introg"></p><p id="introm"></p><p class="w" id="introw"></p></div></div>
  <div class="cover" id="cut"><i class="bar t"></i><i class="bar b"></i><div class="stamp">確保</div><div class="who" id="cutwho"></div></div>
  <div class="cover" id="result"><div class="box"><div class="k" id="rk"></div><h2 id="rh"></h2><p class="why" id="rwhy"></p><div class="two"><div><table id="rt"></table></div><div><p class="rl"><span>種明かし:全員の動き(早回し)</span><b id="rclk"></b></p><svg id="rep" viewBox="0 0 720 270"></svg></div></div><p class="gs" id="rgs"></p>
@@ -435,7 +443,8 @@ const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
-const STAM = { max: 100, check: 25, regen: 2, patrol: 15 };
+const STAM = { max: 100, start: 50, check: 25, miss: 25, regen: 2, patrol: 15 };
+const DECOYS = [9, 11];   // 1つの階に置く飾りのマネキンの数(1階の窓の飾りは別)
 const CHECK_R = 5.0, BOOTH_R = 2.5, CATCH_R = 1.2;
 const ORDER = { first: 20, every: 60, limit: 50, extra: 20, radius: 2.2 };
 const OPEN_AT = 90;   // 最初の90秒はショーウィンドウに戻れない
@@ -492,20 +501,24 @@ const los = (f, a, b) => !W[f].solid.some(r => r[2] - r[0] < 26 && r[3] - r[1] <
 
 /* ---- 飾りのマネキン:夜ごとに場所・人数・ポーズ・向きを置き直す ---- */
 const platAt = (f, x, z) => { let h = 0; for (const p of (W[f].plat || [])) { const inn = p.r ? (x > p.r[0] && x < p.r[2] && z > p.r[1] && z < p.r[3]) : Math.hypot(x - p.c[0], z - p.c[1]) < p.c[2]; if (inn && p.h > h) h = p.h; } return h; };
+// 飾りのマネキンを置いた状態で、階段・エスカレーターから歩いて行けるます目の数
+function reach(f, dec) { const g = GRID[f].slice(); for (const d of dec) for (let j = Math.floor(d.z / CS) - 1; j <= d.z / CS + 1; j++) for (let i = Math.floor(d.x / CS) - 1; i <= d.x / CS + 1; i++) if (i >= 0 && j >= 0 && i < GX && j < GZ && Math.hypot((i + 0.5) * CS - d.x, (j + 0.5) * CS - d.z) < 0.45) g[j * GX + i] = 1;
+  const p = PS[f][0], [si, sj] = nearFree(f, p.x + p.o[0], p.z + p.o[1]), q = [sj * GX + si]; g[q[0]] = 1; for (let h = 0; h < q.length; h++) { const c = q[h], x = c % GX; for (const n of [x > 0 ? c - 1 : -1, x < GX - 1 ? c + 1 : -1, c - GX, c + GX]) if (n >= 0 && n < GX * GZ && !g[n]) { g[n] = 1; q.push(n); } } return q.length; }
 function placeDecoys(S) {
   const NP = MQPOSES.length, used = new Set(Object.values(S.e).filter(e => e.home).map(e => e.home.i));
   S.dec = {};
   for (const f of [1, 2, 3]) {
     const base = W[f].decoys.filter(d => !(f === 1 && d[1] > 20));   // 1階の窓の中は別に選ぶ
-    const keep = shuf(base).slice(0, Math.max(2, Math.round(base.length * rnd(0.55, 0.95))));
-    const starts = Object.values(S.e).filter(e => e.f === f), clear = (x, z) => !starts.some(e => Math.hypot(e.x - x, e.z - z) < 2);
+    const keep = shuf(base).slice(0, Math.max(2, Math.round(base.length * rnd(0.6, 0.95))));
+    const starts = Object.values(S.e).filter(e => e.f === f).concat(Object.values(S.e).filter(e => e.item && e.item.f === f).map(e => e.item)), clear = (x, z) => !starts.some(e => Math.hypot(e.x - x, e.z - z) < 2);
     const out = keep.filter(([x, z]) => clear(x, z)).map(([x, z, face, y]) => ({ x, z, face: face + rnd(-0.6, 0.6), y, p: Math.floor(Math.random() * NP) }));
     // 什器の横(棚から0.45〜0.8m、通路の真ん中は避ける)に何体か足す
-    const extra = Math.floor(rnd(1, 4));
-    for (let n = 0, k = 0; n < extra && k < 400; k++) { const x = rnd(1, FW - 1), z = rnd(1, FD - 1);
+    const goal = Math.floor(rnd(DECOYS[0], DECOYS[1] + 1)); let walk = reach(f, out);
+    for (let k = 0; out.length < goal && k < 3000; k++) { const x = rnd(1, FW - 1), z = rnd(1, FD - 1);
       if (blockedAt(f, x, z, 0.45) || !blockedAt(f, x, z, 0.8) || boothAt(f, x, z) >= 0 || PS[f].some(p => Math.hypot(p.x - x, p.z - z) < 3) || (f === 1 && z > 17.5) || out.some(d => Math.hypot(d.x - x, d.z - z) < 2.5) || !clear(x, z)) continue;
       let best = null, bd = 9; for (const [a, b, c, d] of W[f].solid) { const dx = Math.max(a - x, 0, x - c), dz = Math.max(b - z, 0, z - d), dd = Math.hypot(dx, dz); if (dd < bd) { bd = dd; best = [(a + c) / 2, (b + d) / 2]; } }
-      out.push({ x, z, face: Math.atan2(x - best[0], z - best[1]) + rnd(-0.5, 0.5), y: platAt(f, x, z), p: Math.floor(Math.random() * NP) }); n++; }
+      out.push({ x, z, face: Math.atan2(x - best[0], z - best[1]) + rnd(-0.5, 0.5), y: platAt(f, x, z), p: Math.floor(Math.random() * NP) });
+      const w2 = reach(f, out); if (w2 < walk - 8) out.pop(); else walk = w2; }   // 通路をふさぐ場所なら置かない
     if (f === 1) for (const sl of shuf(SLOTS.filter(s => !used.has(s.i))).slice(0, Math.floor(rnd(3, 6)))) out.push({ x: sl.sx, z: sl.sz, face: rnd(-0.4, 0.4), y: WIN_Y, p: Math.floor(Math.random() * NP), slot: sl.i });
     S.dec[f] = out; } }
 function itemPt(f, avoid) {
@@ -529,7 +542,7 @@ function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu
   // 持ち物は、始める階とは必ず別の階
   mans.forEach((p, i) => { const e = S.e[p], f = e.f === 2 ? 3 : e.f === 3 ? 2 : (Math.random() < 0.5 ? 2 : 3), q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
   const gstart = [[1, 13.5, 17.5], [2, 13.5, 11]].map(([f, x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(f, px, pz, 0.45)) return [f, px, pz]; } return [f, x, z]; });   // 什器に重ならない場所
-  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
+  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.start, instrNext: ORDER.first + i * 30,
     cpu: isCpu(id) ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
   placeDecoys(S);
   // 出来事:7つから2つ。1つ目は45〜100秒、2つ目は1つ目の45秒以上あと・最後の40秒より前
@@ -653,7 +666,7 @@ function figuresNear(g, r) {
 function useStam(g) { if (g.stam < STAM.check) { note(g.id, '息が上がって確認できない', true); return false; } g.stam -= STAM.check; return true; }
 function check(g, fig) {
   if (!useStam(g)) return;
-  if (fig.decoy) { if (!g.cpu) note(g.id, 'ただの人形'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形`); }
+  if (fig.decoy) { g.stam = Math.max(0, g.stam - STAM.miss); if (!g.cpu) note(g.id, 'ただの人形', false, '外すと体力を2つ使う'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形`); }
   else capture(g, fig.m, '確認'); }
 function checkBooth(g, i) {
   if (!useStam(g)) return; const m = ST.mans.map(p => E()[p]).find(q => q.hide === i);
@@ -768,7 +781,7 @@ async function startNight() {
   const assign = {}; for (const u of H) assign[u] = ST.e[u].f;
   await conn.set('pub/st', MQNET.pack(ST, ['night', 'names', 'guards', 'guard', 'mans', 'need', 'dec']));
   sendDy(); await conn.update('meta', { phase: 'night', night, assign, t: Date.now() });
-  $('snd').classList.remove('on'); show('game'); $('result').classList.remove('on'); drawSection(true);
+  kvStop(); $('snd').classList.remove('on'); show('game'); $('result').classList.remove('on'); drawSection(true);
   $('nightl').textContent = `第${night}夜　夜警${guards.length}人・マネキン${ST.mans.length}体`;
   $('introh').textContent = `第${night}夜`; $('introg').innerHTML = `夜警 ${guards.map(g => `<b>${esc(names[g])}</b>`).join('')}`; $('introm').innerHTML = `マネキン ${ST.mans.map(m => `<b>${esc(names[m])}</b>`).join('')}`;
   $('intro').classList.add('on'); ST.pause = 1e9; WAIT = { t0: performance.now(), H }; READ = new Set(); GONE = {}; REC = []; repOff(); endShown = false; }
@@ -922,7 +935,20 @@ $('next').onclick = () => startNight();
 $('lobbyb').onclick = async () => { $('result').classList.remove('on'); ST = null; show('lobby'); await conn.update('meta', { phase: 'lobby' }); lobbyView(); };
 $('start').onclick = () => { $('start').disabled = true; startNight(); };
 $('fill').onchange = lobbyView;
-$('snd').onclick = () => { $('snd').classList.remove('on'); try { SFX.ding(); } catch (e) {} };
+// 見せ場の絵。指(マウス)でライトを動かせる。触らなければ自分で見回す。ときどき光が切れ、そのあいだに像が動く
+function keyVisual(box) {
+  const dk = box.querySelector('.dk'), lt = box.querySelector('.lt'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const src = k => `img/kv-${box.clientWidth > box.clientHeight ? 'l' : 'p'}${k}.jpg`; let n = 0, x = .5, y = .42, tx = .5, ty = .42, hand = 0, alive = true;
+  const show = () => { for (const e of [dk, lt]) e.style.backgroundImage = `url(${src(n)})`; }; show(); addEventListener('resize', show); setTimeout(() => { for (const k of [1, 2, 3]) new Image().src = src(k); }, 600);
+  const aim = e => { const b = box.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width; ty = (e.clientY - b.top) / b.height; hand = performance.now(); };
+  box.parentNode.addEventListener('pointermove', aim, { passive: true }); box.parentNode.addEventListener('pointerdown', aim, { passive: true });
+  const put = () => { const w = box.clientWidth, h = box.clientHeight; lt.style.setProperty('--x', x * w + 'px'); lt.style.setProperty('--y', y * h + 'px'); lt.style.setProperty('--r', Math.min(w * .42, h * .34) + 'px'); };
+  const fr = t => { if (!alive) return; if (t - hand > 2500 && !calm) { tx = .5 + Math.sin(t / 2100) * .27; ty = .58 + Math.sin(t / 3300) * .08; } x += (tx - x) * .09; y += (ty - y) * .09; put(); requestAnimationFrame(fr); }; requestAnimationFrame(fr);
+  const blink = () => { if (!alive) return; const S = calm ? [[0, 1], [700, 0]] : [[0, 1], [70, 0], [190, 1], [760, 0]];   // 切れる→一瞬つく→消える→つく
+    for (const [ms, off] of S) setTimeout(() => box.classList.toggle('off', !!off), ms); setTimeout(() => { n = (n + 1) % 4; show(); }, calm ? 350 : 450); setTimeout(blink, 5200); };
+  setTimeout(blink, 3600); return () => { alive = false; }; }
+const kvStop = keyVisual($('kv'));
+$('snd').onclick = () => { kvStop(); $('snd').classList.remove('on'); try { SFX.ding(); } catch (e) {} };
 
 (async () => {
   try { [ROOM, conn] = await makeRoom(); }
