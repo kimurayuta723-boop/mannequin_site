@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <body>
 <!-- 階を移るときの画面:百貨店のエレベーターの「針の階数表示」。読み込みのあいだ、行き先の階のランプが点滅し、針が行き先を指す -->
 <div id="ldv" style="position:fixed;inset:0;z-index:20;background:#07090f;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#efe6d2;font-family:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif;transition:opacity .5s ease">
-<svg viewBox="0 0 260 150" style="width:min(46vw,300px);height:auto;overflow:visible" aria-hidden="true">
+<svg viewBox="0 0 260 150" style="width:min(46vw,300px,48vh);height:auto;overflow:visible;margin-top:-6vh" aria-hidden="true">
  <path d="M30 130 A100 100 0 0 1 230 130" fill="none" stroke="#b8944a" stroke-width="2"/>
  <path d="M44 130 A86 86 0 0 1 216 130" fill="none" stroke="#5b4a2b" stroke-width="1"/>
  <g stroke="#b8944a" stroke-width="2"><line x1="43.4" y1="80" x2="51.2" y2="84.5"/><line x1="130" y1="30" x2="130" y2="39"/><line x1="216.6" y1="80" x2="208.8" y2="84.5"/></g>
@@ -33,9 +33,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  <circle id="ldlamp" cx="130" cy="-4" r="4" fill="#e7c886"/>
  <g id="ldneedle" style="transform-origin:130px 130px;transition:transform 1.1s cubic-bezier(.45,0,.2,1)"><line x1="130" y1="130" x2="130" y2="44" stroke="#efe6d2" stroke-width="2"/><circle cx="130" cy="130" r="7" fill="#b8944a"/></g>
 </svg>
-<div id="ldf" style="font-size:30px;letter-spacing:.3em;margin:14px 0 0 .3em;font-weight:600"></div>
+<div id="ldf" style="font-size:min(30px,7vh);letter-spacing:.3em;margin:10px 0 0 .3em;font-weight:600"></div>
 <div id="ldsub" style="font-size:13px;letter-spacing:.24em;color:#a99f8c;margin-top:6px"></div>
-<div style="width:min(46vw,300px);height:2px;background:#2a2418;margin-top:18px;position:relative;overflow:hidden"><i id="ldbar" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#b8944a"></i></div>
+<div style="width:min(46vw,300px);height:2px;background:#2a2418;margin-top:14px;position:relative;overflow:hidden"><i id="ldbar" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#b8944a"></i></div>
 <div id="ldst" style="font-size:11px;letter-spacing:.2em;color:#6f6656;margin-top:8px;font-family:'Hiragino Sans','Noto Sans JP',sans-serif"></div>
 <div id="ldtip" style="position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#8f8371;border-top:1px solid #3a3122;padding-top:8px;transition:opacity .4s"></div>
 </div>
@@ -43,7 +43,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script>
 (() => { const FL = +((location.pathname.match(/f(\d)\.html/) || [0, 1])[1]), NAME = { 1: '化粧品・服飾雑貨', 2: '婦人服・紳士服', 3: 'おもちゃ・催事場' };
   const TIPS = ['光の中で動くと、夜警に見つかる', '止まっていれば、ただの人形', '夜警は、怪しい像をタップして確かめられる。1回ごとに体力を使う', '持ち物は2階か3階のどこか。◆の印は自分にだけ見える',
-    '最初の90秒は、ショーウィンドウが開かない', '巡回の指示に遅れると始末書。次の巡回は20秒長く、2枚目で解雇', '2階の試着室には隠れられる', '相棒の夜警の位置は、画面の印でわかる', '夜警が近いと、画面の縁が暗く脈打つ', '光の外で動くと、5m以内の夜警には物音で気づかれる'];
+    '最初の90秒は、窓が開かない', '巡回の指示に遅れると始末書。次の巡回は20秒長く、2枚目で解雇', '2階の試着室には隠れられる', '相棒の夜警の位置は、画面の印でわかる', '夜警が近いと、画面の縁が暗く脈打つ', '光の外で動くと、8m以内の夜警には物音で気づかれる', '画面の端が明るくなったら、そちらからライトが近づいている', '夜警が窓の前に20秒いると、別の階への巡回指示が出る'];
   const ANG = f => (f - 2) * 60, $ = id => document.getElementById(id); let done = false;
   // 針と文字を、ある階に合わせる
   window.LDV = { set(f, sub) { if (done) $('ldneedle').style.transition = ''; $('ldneedle').style.transform = `rotate(${ANG(f)}deg)`; for (const k of [1, 2, 3]) $('ldn' + k).setAttribute('fill', k === f ? '#efe6d2' : '#8f8371');
@@ -51,7 +51,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       $('ldf').textContent = f + '階'; $('ldsub').textContent = sub || NAME[f]; },
     tip() { $('ldtip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)]; } };
   let go = null; try { go = JSON.parse(sessionStorage.getItem('mqgo') || 'null'); } catch (e) {}
-  const nd = $('ldneedle'); nd.style.transition = 'none'; LDV.set(go && go.from ? go.from : FL); LDV.tip(); $('ldlamp').classList.add('wait');
+  const nd = $('ldneedle'); nd.style.transition = 'none'; LDV.set(go && go.from ? go.from : FL); $('ldf').textContent = FL + '階'; $('ldsub').textContent = NAME[FL]; LDV.tip();   // 針は出発した階から動き、文字は行き先の階 $('ldlamp').classList.add('wait');
   // 針は読み込みの進み具合に合わせて、出発した階から行き先の階へ動く(エレベーターが上り下りしているように)。少し震わせる
   const from = go && go.from ? go.from : 1, t0 = performance.now(); let P = 0; nd.style.transition = 'none';
   for (const k of [1, 2, 3]) $('ldn' + k).setAttribute('fill', k === FL ? '#efe6d2' : '#8f8371');
@@ -77,8 +77,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="bar"><b>1F</b><span id="md">3D試作・夜警の目線</span><span id="ld">材質を読み込み中</span><span id="fps"></span><button id="v">マネキンの目線へ</button><button id="q" style="margin-left:8px">画質 高</button></div>
 <div class="pad" id="pm"><i></i><span>移動</span></div>
 <div class="pad" id="pl"><i></i><span>見回す</span></div>
-<div id="rot">スマホを横向きにしてください</div>
-<script src="c.v2.p0.js"></script><script src="d1.v2.p0.js"></script><script src="d1.v2.p1.js"></script><script>(0, eval)(__P.c); (0, eval)(__P.d1); __P = null;</script>
+<div id="rot" style="flex-direction:column;gap:12px;text-align:center;line-height:1.8;color:#efe6d2;font-weight:700">スマホを横向きにしてください<small style="font-size:13px;font-weight:500;color:#b9b09c">画面が回らないときは、<br>画面の向きのロックを外してください</small></div>
+<script src="c.ha76faf5c.p0.js"></script><script src="d1.ha76faf5c.p0.js"></script><script src="d1.ha76faf5c.p1.js"></script><script>(0, eval)(__P.c); (0, eval)(__P.d1); __P = null;</script>
 <script>
 /* 3D試作(品質B・第3版):夜警の人物と動きにQuaternius(CC0)、家具・照明・植物にPoly Haven(CC0)を加えた。
    床・壁・木・布にPoly Havenの材質(CC0)、マネキンにPrototyping Mannequin(CC0、burning_barb)を使う。
@@ -323,7 +323,11 @@ function brandWall(side, a0, a1, y0, y1, kind) {
     for (let i = 0; i < 5; i++) { const t = i / 5 * Math.PI * 2 - Math.PI / 2; ellipsoid(wpt(side, mid + Math.cos(t) * 0.08, 0.06, (y0 + y1) / 2 - Math.sin(t) * 0.08), [0.06, 0.06, 0.03], null, { c: [0.55, 0.03, 0.06], r: 0.4, mt: 0 }, 10); } ellipsoid(wpt(side, mid, 0.09, (y0 + y1) / 2), [0.035, 0.035, 0.02], null, M.brass, 8); }
   if (kind === 'mimosa') { const m = { c: [0.55, 0.42, 0.12], r: 0.3, mt: 0.3 }; wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.06, 0.05, 0.03], r: 0.3, mt: 0 }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.09) wbox(side, a, a + 0.045, 0.04, 0.06, y0 + 0.02, y1 - 0.02, m);
     trim(); cove([1, 0.85, 0.55]); for (let i = 0; i < 26; i++) { const t = i / 26, p = wpt(side, mid - 0.5 + t * 1.0, 0.08 + rnd() * 0.02, (y0 + y1) / 2 + Math.sin(t * 3.2) * 0.08 + (rnd() - 0.5) * 0.08); ellipsoid(p, [0.025, 0.025, 0.025], null, { c: [0.95, 0.75, 0.15], r: 0.5, mt: 0 }, 6); } }
-  if (kind === 'leather') { wbox(side, a0, a1, 0, 0.04, y0, y1, { ...M.leather, c: [0.22, 0.12, 0.06] }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.05) for (const yy of [y0 + 0.04, y1 - 0.05]) wbox(side, a, a + 0.025, 0.04, 0.045, yy, yy + 0.006, { c: [0.8, 0.65, 0.4], r: 0.6, mt: 0 }); cove([1, 0.82, 0.6]); }
+  if (kind === 'leather') { wbox(side, a0, a1, 0, 0.04, y0, y1, { ...M.leather, c: [0.22, 0.12, 0.06] }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.05) for (const yy of [y0 + 0.04, y1 - 0.05]) wbox(side, a, a + 0.025, 0.04, 0.045, yy, yy + 0.006, { c: [0.8, 0.65, 0.4], r: 0.6, mt: 0 }); cove([1, 0.82, 0.6]);
+    // 真ん中に真鍮の金具(2つの輪を棒でつないだ馬具の形)。ほかの壁と同じく、ブランドの印を置く
+    const c = wpt(side, mid, 0.055, (y0 + y1) / 2), ax = side === 'B' ? [1, 0, 0] : [0, 0, 1];
+    for (const sg of [-1, 1]) { const o = add(c, mul(ax, sg * 0.13)); let pr = null; for (let i = 0; i <= 20; i++) { const t = i / 20 * Math.PI * 2, p = add(add(o, mul(ax, Math.cos(t) * 0.07)), [0, Math.sin(t) * 0.07, 0]); if (pr) tube(pr, p, 0.016, 0.016, M.brass, 6, true); pr = p; } }
+    tube(add(c, mul(ax, -0.06)), add(c, mul(ax, 0.06)), 0.012, 0.012, M.brass, 6, true); }
   if (kind === 'atelier') { const m = { ...M.oak, c: [0.9, 0.85, 0.8] }; wbox(side, a0, a1, 0, 0.04, y0, y1, { c: [0.1, 0.07, 0.05], r: 0.4, mt: 0 }); for (let a = a0 + 0.04; a < a1 - 0.04; a += 0.08) wbox(side, a, a + 0.05, 0.04, 0.065, y0 + 0.02, y1 - 0.02, m);
     trim(); cove([1, 0.8, 0.55]); const c = wpt(side, mid, 0.08, (y0 + y1) / 2); let pr = null; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI * 2, p = side === 'B' ? [c[0] + Math.cos(t) * 0.12, c[1] + Math.sin(t) * 0.12, c[2]] : [c[0], c[1] + Math.sin(t) * 0.12, c[2] + Math.cos(t) * 0.12]; if (pr) tube(pr, p, 0.008, 0.008, M.brass, 5, false); pr = p; }
     ellipsoid(c, [0.03, 0.055, 0.03], null, { c: [1, 0.7, 0.35], r: 0.5, mt: 0, e: 1.2 }, 10); }
@@ -623,8 +627,8 @@ function frameArt(x, y, z, ry, sc, k) { const c = Math.cos(ry), s = Math.sin(ry)
 
 // 階段(全階共通・上下の階で同じ位置):A=左の壁の手前、B=右の壁の奥。エスカレーターと合わせて1つの階に3つの通り道
 var STAIRS = [{ id: 'A', wall: 'L', z0: 20.0, z1: 21.2 }, { id: 'B', wall: 'R', z0: 2.0, z1: 3.2 }];
-function stairDoors() { const DM = { c: [0.3, 0.34, 0.33], r: 0.45, mt: 0.5 }, BR = { c: [0.72, 0.53, 0.24], r: 0.3, mt: 1 }, CH = { c: [0.8, 0.8, 0.82], r: 0.2, mt: 1 };
-  for (const s of STAIRS) { const x = s.wall === 'L' ? 0 : FW, d = s.wall === 'L' ? 1 : -1, zc = (s.z0 + s.z1) / 2;
+function stairDoors(ids) { const DM = { c: [0.3, 0.34, 0.33], r: 0.45, mt: 0.5 }, BR = { c: [0.72, 0.53, 0.24], r: 0.3, mt: 1 }, CH = { c: [0.8, 0.8, 0.82], r: 0.2, mt: 1 };
+  for (const s of STAIRS) { if (ids && !ids.includes(s.id)) continue; const x = s.wall === 'L' ? 0 : FW, d = s.wall === 'L' ? 1 : -1, zc = (s.z0 + s.z1) / 2;
     const X = (a, b) => [Math.min(x + d * a, x + d * b), Math.max(x + d * a, x + d * b)];
     let [a0, a1] = X(0.06, 0.12); box(a0, 0, s.z0, a1, 2.2, s.z1, DM);                                   // 扉の板
     [a0, a1] = X(0.06, 0.15); box(a0, 0, s.z0 - 0.07, a1, 2.27, s.z0, BR); box(a0, 0, s.z1, a1, 2.27, s.z1 + 0.07, BR); box(a0, 2.2, s.z0 - 0.07, a1, 2.27, s.z1 + 0.07, BR);   // 枠(左右と上)
@@ -715,6 +719,9 @@ function ppackAt(x, y, z, ry, sc, tm = null) { placeModel('ppack', x, y, z, ry, 
   const c = Math.cos(ry), s = Math.sin(ry), w = 0.27 * sc, d = 0.13 * sc, h = 0.68 * sc, P = (u, v, k) => [x + u * c + k * s, y + v, z - u * s + k * c];
   const A = P(-w, 0, -d), B = P(w, 0, -d), C = P(w, 0, d), D = P(-w, 0, d), E = P(-w, h, -d), F = P(w, h, -d), G = P(w, h, d), Hh = P(-w, h, d);
   quad(E, F, B, A, col); quad(F, G, C, B, col); quad(G, Hh, D, C, col); quad(Hh, E, A, D, col); }   // 面は内向き(裏面扱いで影を受けない)
+
+// 植木(Potted Plant 02、Poly Haven)と鉢の土
+function potPlant(x, z, r = 0) { placeModel('plant', x, 0, z, r); cylY(x, z, 0.43, 0.5, 0.2, { c: [0.06, 0.045, 0.035], r: 0.95, mt: 0 }, 20, true); }
 // ---- 受け取った素材(第4版)
 cams(H); extg([[0.32, 17.55, Math.PI / 2], [FW - 0.32, 15.0, -Math.PI / 2], [8.95, 0.4, 0]]);
 placeModel('wheelchair', 24.25, 0, 18.95, -Math.PI / 2, 1.0);   // 貸し出し用の車いすは案内所の脇に
@@ -773,7 +780,9 @@ for (const [a, b] of [[12.3, 13.49], [13.51, 14.7]]) { box(a, 0.02, FD - 0.01, b
   box(a, 0.06, FD - 0.025, a + 0.04, 2.44, FD + 0.025, M.brass); box(b - 0.04, 0.06, FD - 0.025, b, 2.44, FD + 0.025, M.brass); }
 box(12.25, 2.5, FD - 0.06, 14.75, 2.7, FD + 0.06, M.brass);   // 扉の上の鴨居(センサーの箱)
 
-stairDoors();   // 階段の扉2か所
+stairDoors(['B']);   // 階段の扉は右奥だけ(この階では左手前の階段を使わない)
+// 左手前の階段の跡:壁ぎわの休憩コーナー。いす(Arm chair、maxsbond.world)、植木、額の絵(Hanging Picture Frame 02、Poly Haven)
+placeModel('achair', 0.7, 0, 20.55, Math.PI / 2, 0.8); potPlant(0.5, 21.5, 0.7); hangArt(0.26, 1.72, 20.55, Math.PI / 2, 1.15, 12);
 
 
 // 財布(バッグの台の手前):Wallet(apleesee、CC BY 4.0)/Pink Leather Wallet(Arkify 3D、CC BY-NC 4.0)
@@ -800,7 +809,7 @@ const mqWalk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { sh: [[
 PMQ.pose = mqNorm(MQPOSES[Math.floor(Math.random() * MQPOSES.length)]); PMQ.tgt = PMQ.pose; PMQ.from = PMQ.pose; PMQ.bt = 1; PMQ.mats = mqPoseMats(PMQ.pose);
 
 // ぶつかる物(歩くとき)
-const SOLID = [[4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, FW, 0.25], [0, 0, 0.25, FD], [FW - 0.25, 0, FW, FD], [0, FD - 0.25, 11.5, FD], [15.5, FD - 0.25, FW, FD], [11.5, FD - 0.05, 15.5, FD + 0.4], ...PILLARS.map(([x, z]) => [x - 0.5, z - 0.5, x + 0.5, z + 0.5]),
+const SOLID = [[0.25, 20.1, 1.15, 21.0], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, FW, 0.25], [0, 0, 0.25, FD], [FW - 0.25, 0, FW, FD], [0, FD - 0.25, 11.5, FD], [15.5, FD - 0.25, FW, FD], [11.5, FD - 0.05, 15.5, FD + 0.4], ...PILLARS.map(([x, z]) => [x - 0.5, z - 0.5, x + 0.5, z + 0.5]),
   [9.0, 0.8, 17.0, 4.4], [6.9, 0.0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2.0, 2.0, 2.7, 7.0], [2.0, 10.0, 2.7, 15.0], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1],
   [FW - 0.6, 1.6, FW, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7.0], [20.0, 11.4, 21.0, 14.6], [24.3, 13.1, 24.9, 15.3],
   [2.45, FD - 2.6, 8.8, FD], [18.2, FD - 2.6, 25.8, FD], [AC[0] - 2.4, AC[1] - 2.4, AC[0] + 2.4, AC[1] + 2.4], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22.0], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2],
@@ -1083,7 +1092,7 @@ void main(){
     float fr = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0); col += rf * mix(0.3, 0.8, fr) * (1.0 - r * 1.5); }
   if (uMirror < 0.5) { float hz = 0.0, L = length(vP - uEye), j = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))); int NS = uHQ > 0.5 ? 12 : 8;
     for (int i = 0; i < 20; i++) { if (i >= NS) break; vec3 p = mix(uEye, vP, (float(i) + j) / float(NS)); vec3 d = p - uSL; float rr = length(d); hz += smoothstep(0.86, 0.88, dot(d / rr, uSD)) * smoothstep(9.0, 7.2, rr) * shadow(p, vec3(0.0)) / (rr * rr + 0.8); }
-    col += vec3(1.0, 0.92, 0.78) * hz * L / float(NS) * 0.045 * min(uFL, 1.0); }
+    col += vec3(1.0, 0.92, 0.78) * hz * L / float(NS) * 0.045 * (uFL > 1.5 ? 2.6 : min(uFL, 1.0)); }
   o = vec4(col, 1.0); oN = vec4(normalize(vVN) * 0.5 + 0.5, vVZ); }`);
 const QV = `#version 300 es
 const vec2 P[3] = vec2[3](vec2(-1,-1), vec2(3,-1), vec2(-1,3)); out vec2 vU; void main(){ vU = P[gl_VertexID] * 0.5 + 0.5; gl_Position = vec4(P[gl_VertexID], 0, 1); }`;
@@ -1126,8 +1135,8 @@ function target(w, h, { depth = true, mrt = false, fmt = 'f' } = {}) { const fb 
   if (depth) { const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); }
   return { fb, c, n, w, h }; }
 const MOBILE = /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)); let RS = 1;
-let HQ = (() => { try { const v = localStorage.getItem('mq_hq2'); if (v != null) return v === '1'; } catch (e) {} return true; })(), SM, RT;
-try { const k = +(sessionStorage.getItem('mqboot') || 0); if (k && Date.now() - k < 90000) { HQ = false; localStorage.setItem('mq_hq2', '0'); } sessionStorage.setItem('mqboot', String(Date.now())); addEventListener('pagehide', () => { try { sessionStorage.removeItem('mqboot'); } catch (e) {} }); } catch (e) {}
+let HQ = (() => { try { const v = localStorage.getItem('mq_hq3'); if (v != null) return v === '1'; } catch (e) {} return false; })(), SM, RT;   // 画質は「低」から始める(選んだ画質は覚える)
+try { const k = +(sessionStorage.getItem('mqboot') || 0); if (k && Date.now() - k < 90000) { HQ = false; localStorage.setItem('mq_hq3', '0'); } sessionStorage.setItem('mqboot', String(Date.now())); addEventListener('pagehide', () => { try { sessionStorage.removeItem('mqboot'); } catch (e) {} }); } catch (e) {}
 const TEXDATA = __D.TEXDATA;
 const PTEX = __D.PTEX;
 const SKY = __D.SKY;
@@ -1145,13 +1154,14 @@ function loadMats() { const AF = gl.getExtension('EXT_texture_filter_anisotropic
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); PANOT = t; ok(); }; im.src = 'data:image/jpeg;base64,' + PANO; });
   const sky = new Promise(ok => { const im = new Image(); im.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); SKYT = t; ok(); }; im.src = 'data:image/jpeg;base64,' + SKY; });
-  return Promise.all([one(TEXDATA.C), one(TEXDATA.N), one(PTEX.C), one(PTEX.N), pano, sky]).then(([c, n, pc, pn]) => { MATC = c; MATN = n; PROPC = pc; PROPN = pn; document.getElementById('ld').textContent = ''; window.__LOADT = performance.now(); setTimeout(() => { try { sessionStorage.removeItem('mqboot'); } catch (e) {} }, 8000); setTimeout(() => { const w = Math.max(0, (window.__ARRIVE || 0) - performance.now()); setTimeout(() => { document.getElementById('fade').style.opacity = 0; FREEZE = Math.max(FREEZE, 2.0); }, w); }, 150); }); }
+  const flatN = () => Promise.resolve((() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, 1, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 150, 255])); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; })());
+  return Promise.all([one(TEXDATA.C), HQ ? one(TEXDATA.N) : flatN(), one(PTEX.C), HQ ? one(PTEX.N) : flatN(), pano, sky]).then(([c, n, pc, pn]) => { MATC = c; MATN = n; PROPC = pc; PROPN = pn; document.getElementById('ld').textContent = ''; window.__LOADT = performance.now(); setTimeout(() => { try { sessionStorage.removeItem('mqboot'); } catch (e) {} }, 8000); setTimeout(() => { const w = Math.max(0, (window.__ARRIVE || 0) - performance.now()); setTimeout(() => { document.getElementById('fade').style.opacity = 0; FREEZE = Math.max(FREEZE, 2.0); }, w); }, 150); }); }
 function makeShadow() { const s = HQ ? (MOBILE ? 1536 : 2048) : 1024, fb = gl.createFramebuffer(), d = tex(s, s, false); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, d, 0); SM = { fb, d, s }; }
 function resize() { const dpr = Math.min(HQ ? (MOBILE ? 1.5 : 2) : 1.25, devicePixelRatio || 1) * RS, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); cv.width = w; cv.height = h;
   RT = { scene: target(w, h, { mrt: true }), refl: target(w >> 2, h >> 2), ao: target(w >> 1, h >> 1, { depth: false }), ao2: target(w >> 1, h >> 1, { depth: false }),
     b1: target(w >> 2, h >> 2, { depth: false }), b2: target(w >> 2, h >> 2, { depth: false }), ldr: target(w, h, { depth: false, fmt: 'u8' }) }; }
 makeShadow(); resize(); addEventListener('resize', resize);
-document.getElementById('q').textContent = HQ ? '画質 高' : '画質 低'; document.getElementById('q').onclick = e => { HQ = !HQ; e.target.textContent = HQ ? '画質 高' : '画質 低'; try { localStorage.setItem('mq_hq2', HQ ? '1' : '0'); } catch (x) {} RS = 1; makeShadow(); resize(); };
+document.getElementById('q').textContent = HQ ? '画質 高' : '画質 低'; document.getElementById('q').onclick = e => { HQ = !HQ; e.target.textContent = HQ ? '画質 高' : '画質 低'; try { localStorage.setItem('mq_hq3', HQ ? '1' : '0'); } catch (x) {} RS = 1; makeShadow(); resize(); };
 
 const persp = (f, a, n, fr) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0]; };
 const pmvbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pmvbo); gl.bufferData(gl.ARRAY_BUFFER, PMV, gl.STATIC_DRAW); const PMC = PMV.length / 13;
@@ -1291,7 +1301,7 @@ function draw(time) {
   else { const tgt = [PMQ.x, 1.25 + PMQ.lift, PMQ.z]; const hx = Math.sin(CAM.a), hz = Math.cos(CAM.a); let cd = 2.3;
     for (let s = 0.35; s <= 2.3; s += 0.08) { const x = PMQ.x + hx * s, z = PMQ.z + hz * s; if (x < 0.2 || z < 0.2 || x > FW - 0.2 || z > FD - 0.2 || !free(x, z)) { cd = Math.max(0.55, s - 0.25); break; } }
     CAMD += (cd - CAMD) * (cd < CAMD ? 1 : Math.min(1, 0.05 + (time - (draw.lt || time)) * 4)); draw.lt = time;
-    eye = add(tgt, [hx * Math.cos(CAM.p) * CAMD, 0.35 * CAMD / 2.3 + Math.sin(CAM.p) * CAMD, hz * Math.cos(CAM.p) * CAMD]); dir = norm(sub(tgt, eye));
+    eye = add(tgt, [hx * Math.cos(CAM.p) * CAMD, 0.35 * CAMD / 2.3 + Math.sin(CAM.p) * CAMD, hz * Math.cos(CAM.p) * CAMD]); { const nk = Math.max(0, 1 - CAMD / 1.7); eye[1] += 0.7 * nk; tgt[0] -= hx * 1.4 * nk; tgt[2] -= hz * 1.4 * nk; tgt[1] += 0.3 * nk; }   /* 壁ぎわで寄ったときは、頭ごしに前を見る */ dir = norm(sub(tgt, eye));
     sl = NPC.tip; sd = norm(add(NPC.fwd, [Math.sin(time * 0.5) * 0.006, Math.sin(time * 0.7) * 0.004, 0])); }
   const fov = 1.0, Pm = persp(fov, W / Hh, 0.05, 90), Vw = look(eye, add(eye, dir), [0, 1, 0]), VP = mm(Pm, Vw); window.__VP = VP; window.__EYE = eye;
   const L = mm(persp(1.2, 1, 0.1, 30), look(sl, add(sl, sd), Math.abs(sd[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
@@ -1415,6 +1425,10 @@ window.SFX = SFX;
      pub/dy        毎秒8回の状態(位置・時刻・出来事・お知らせ)
      in/<uid>      スマホからの自分の位置(毎秒10回)
      act/<id>      スマホからの操作(確認・階の移動)。テレビが読んだら消す */
+
+// 遊んでいるあいだ、スマホの画面が自動で消えないようにする(じっと止まるゲームなので、触らない時間が長い)
+window.keepAwake = () => { let L = null, on = false; const go = async () => { if (L || !navigator.wakeLock || document.visibilityState !== 'visible') return; try { L = await navigator.wakeLock.request('screen'); L.addEventListener('release', () => { L = null; }); } catch (e) {} };
+  if (window.__awake) return; window.__awake = 1; go(); document.addEventListener('visibilitychange', go); addEventListener('touchend', go, { passive: true }); addEventListener('click', go); };
 (() => {
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyCUzrL7fYIkwI9ZViLuYzEGQnTmeActHL4',
@@ -1444,7 +1458,10 @@ async function fbOpen(room) {
     get: p => D.get(r(p)).then(s => s.val()),
     on: (p, cb) => D.onValue(r(p), s => cb(s.val())),
     onAdd: (p, cb) => D.onChildAdded(r(p), s => cb(s.key, s.val())),
-    onDrop: (p, v) => D.onDisconnect(r(p)).set(v) };
+    // つながっているかの印:切れたら players/<uid>/off に時刻が入り、つながり直すと消える。印のある人は次の夜の人数に入れない
+    presence: () => { const o = r('players/' + uid + '/off'), me = r('players/' + uid + '/name'); let live = false;
+      D.onValue(o, s => { if (live && s.exists()) D.remove(o).catch(() => {}); });   // 前のページの切断が遅れて届いても、いまつながっていれば消す
+      D.onValue(D.ref(db, '.info/connected'), async s => { live = !!s.val(); if (!live) return; try { if (!(await D.get(me)).exists()) return; await D.onDisconnect(o).set(D.serverTimestamp()); await D.remove(o); } catch (e) {} }); } };
 }
 
 // ---- 同じパソコンのタブどうしでつなぐ(試験用) ----
@@ -1471,7 +1488,7 @@ function localOpen(room) {
     get: p => Promise.resolve(getPath(p)),
     on: (p, cb) => { cb(getPath(p)); subs.push(m => { if (under(m.p, p)) cb(getPath(p)); }); },
     onAdd: (p, cb) => { const now = getPath(p) || {}; for (const k in now) cb(k, now[k]); subs.push(m => { if (m.kind === 'add' && m.p.startsWith(p + '/') && m.v != null) cb(m.p.slice(p.length + 1), m.v); }); },
-    onDrop: () => {} });
+    presence: () => { const u = 'players/' + uid + '/off'; if (getPath('players/' + uid + '/name')) write(u, null, 'set'); addEventListener('pagehide', () => { if (getPath('players/' + uid + '/name')) write(u, Date.now(), 'set'); }); } });
 }
 
 const MQNET = window.MQNET = { open: (room, local) => local ? localOpen(room) : fbOpen(room) };
@@ -1511,7 +1528,7 @@ const NETC = window.NETC = {
       if (!y.tr && y.f !== FLOOR) { say(`${y.f}階へ移ります`); setTimeout(() => go(y.f), 600); started = true; return; }
       started = true; wait.remove(); if (window.LDV) LDV.set(FLOOR, ''); cb(S); };
     MQNET.open(NI.room, NI.local).then(c => {
-      this.conn = c;
+      this.conn = c; c.presence();
       c.on('meta', v => { meta = v; if (!v) return;
         if (v.night > NI.night && v.assign && v.assign[NI.pid]) { NI.night = v.night; sessionStorage.setItem('mqnet', JSON.stringify(NI)); sessionStorage.removeItem('mqintro'); go(v.assign[NI.pid]); }
         if (v.phase === 'lobby') location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1';
@@ -1530,7 +1547,7 @@ const NETC = window.NETC = {
     const now = performance.now();
     if (this.used !== this.n) {
       const S = this.compose(), y = ST.e.you, arriving = S.e.you.tr && S.e.you.tr.to === this.FLOOR, keep = arriving || (!S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr);
-      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide, dash: y.dash } : null;
+      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide } : null;
       for (const k in S) if (k !== 'e') ST[k] = S[k];
       for (const id in S.e) { const nw = S.e[id], cur = ST.e[id];
         if (!cur) { ST.e[id] = nw; continue; }
@@ -1546,9 +1563,9 @@ const NETC = window.NETC = {
     const c = this.conn, pid = this.NI.pid; let seq = 0;
     setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back) return;
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
-      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
+      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, n: ++seq }); }, 100); },
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
-  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) return; sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
+  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
 
 /* ================= ゲーム(ひとりでCPU相手に遊ぶ) =================
@@ -1562,16 +1579,18 @@ else { NETI = null; try { ST = JSON.parse(sessionStorage.getItem('mqgame') || 'n
   if (!ST && !NEW) return;   // ゲームなし:見本(歩き回るだけ)のまま
   setTimeout(() => MAIN(), 0); }
 function MAIN() {
-const W = {"1": {"solid": [[4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[17.15, 0.3, 18.1, 3], [9, 4.6, 11.55, 5.5], [25.6, 18.9, 26.75, 19.7], [25.6, 20.75, 26.75, 21.75], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24, 3.35, 25, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.6, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7]]}]}};
+const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[0.25, 2.15, 0.95, 3.05], [0.25, 1.5, 0.75, 2], [26.25, 1.9, 26.75, 3.3], [17.15, 0.3, 18.1, 3], [9, 4.6, 11.55, 5.5], [25.6, 18.9, 26.75, 19.7], [25.6, 20.75, 26.75, 21.75], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24, 3.35, 25, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.6, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7]]}]}};
 /*@@CORE_START@@*/
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
-const STAM = { max: 100, check: 25, regen: 2, dash: 3, patrol: 15 };
+const STAM = { max: 100, check: 25, regen: 2, patrol: 15 };
 const CHECK_R = 5.0, BOOTH_R = 2.5, CATCH_R = 1.2;
 const ORDER = { first: 20, every: 60, limit: 50, extra: 20, radius: 2.2 };
 const OPEN_AT = 90;   // 最初の90秒はショーウィンドウに戻れない
 const ITEMS = ['帽子', 'ハンドバッグ', 'スカーフ', '手袋', '革靴', '日傘', 'ベルト'];
+const CAMP = { z: 14.5, max: 20, warn: 14 };   // 窓の前の見張りすぎ:1階の正面側(z がこれより大きい所)に合計20秒いると、別の階への巡回指示が出る
+const SEEN = 0.6;   // 光が当たったまま動き続けて、見つかるまでの秒数。0.25では人が止まる前に見つかり、5人以上の夜の7割が窓の開く前に終わっていた
 const TRAVEL = { A: 6, B: 6, E: 4, E1: 4, E2: 4 }, COOL = 25, G_TRAVEL = 1.5;   // 夜警は待ち時間なし(CPUの夜警も1.5秒で着く。人は読み込みの時間だけ)
 // 通り道(全階):[立つ場所, 部屋の内側へ出る向き, 行き先]
 const PS = {
@@ -1659,7 +1678,7 @@ function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu
   // 持ち物は、始める階とは必ず別の階
   mans.forEach((p, i) => { const e = S.e[p], f = e.f === 2 ? 3 : e.f === 3 ? 2 : (Math.random() < 0.5 ? 2 : 3), q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
   const gstart = [[1, 13.5, 17.5], [2, 13.5, 11]].map(([f, x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(f, px, pz, 0.45)) return [f, px, pz]; } return [f, x, z]; });   // 什器に重ならない場所
-  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, dash: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
+  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
     cpu: isCpu(id) ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
   placeDecoys(S);
   // 出来事:7つから2つ。1つ目は45〜100秒、2つ目は1つ目の45秒以上あと・最後の40秒より前
@@ -1725,18 +1744,17 @@ function cpuMq(e, dt) {
   if (walkTo(e, p.x, p.z, MQ_SPD, dt) && cdOk(e) && !e.litNow) { e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
 function humanMq(m, t) {   // 通信対戦:人が動かすマネキンの持ち物と帰着(スマホから届いた位置で判定)
   const open = t >= (ST.openAt || OPEN_AT);
-  if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { m.item.got = true; note(m.id, `${m.item.name}を取り戻した!`, false, `次は 1Fの${m.home.side}へ`); }
+  if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { m.item.got = true; note(m.id, `${m.item.name}を取り戻した!`, false, `次は1階の${m.home.side}へ`); }
   const atHome = m.f === 1 && Math.hypot(m.x - m.home.x, m.z - m.home.z) < 0.7;
   if (atHome && !(m.item.got && open)) { if (!m.hm) note(m.id, !m.item.got ? `${m.item.name}を取り戻してから戻れます` : `窓が開くまで あと${Math.ceil((ST.openAt || OPEN_AT) - t)}秒`); m.hm = 1; } else m.hm = 0;
-  if (atHome && m.item.got && open) { arriveHome(m); note(m.id, 'ショーウィンドウに戻りました'); } }
-function arriveHome(e) { SFX.home(); e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}がショーウィンドウに戻りました`); }
+  if (atHome && m.item.got && open) { arriveHome(m); note(m.id, '窓に戻りました'); } }
+function arriveHome(e) { SFX.home(); e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}が窓に戻りました`); }
 function cpuGuard(g, dt) {
   const c = g.cpu;
-  if (!c.sw) c.sw = ST.t + rnd(8, 14); if (ST.t > c.sw) { if (!c.swing) { c.swing = ST.t + 2; c.f0 = g.face; } if (ST.t < c.swing) { g.face = c.f0 + (1 - (c.swing - ST.t) / 2) * Math.PI * 2; g.mv = false; g.dash = false; return; } c.swing = 0; c.sw = ST.t + rnd(8, 14); }
-  // 追跡中のマネキンがいれば速歩きで追う(体力があるあいだ)
+  if (!c.sw) c.sw = ST.t + rnd(8, 14); if (ST.t > c.sw) { if (!c.swing) { c.swing = ST.t + 2; c.f0 = g.face; } if (ST.t < c.swing) { g.face = c.f0 + (1 - (c.swing - ST.t) / 2) * Math.PI * 2; g.mv = false; return; } c.swing = 0; c.sw = ST.t + rnd(8, 14); }
+  // 追跡中のマネキンがいれば、速く歩いて追う(人の夜警と同じく自動。体力は減らない)
   const tgt = ST.mans.map(p => E()[p]).filter(m => free_(m) && m.hide < 0 && m.f === g.f && m.trk >= ST.t).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0];
-  if (tgt) { g.dash = g.stam > 0; walkTo(g, tgt.x, tgt.z, g.dash ? CPU_G_DASH : CPU_G_WALK, dt); return; }
-  g.dash = false;
+  if (tgt) { walkTo(g, tgt.x, tgt.z, CPU_G_DASH, dt); return; }
   // 巡回指示があればそちらへ、なければ見回り(ときどき別の階へ)
   let goal = null;
   if (g.instr) { if (g.f === g.instr.f) goal = g.instr; else { const ps = PS[g.f].filter(q => !passLock(q.k) && q.to.some(([tf]) => Math.abs(tf - g.instr.f) < Math.abs(g.f - g.instr.f)));
@@ -1792,10 +1810,10 @@ function checkBooth(g, i) {
 function capture(g, m, how) { SFX.capture(); m.out = true; m.mv = false; m.hide = -1; m.caughtAt = ST.t; m.by = g.id; m.how = how;
   if (ST.youFloor && window.__MQUI) captureFx(g, m, how); else cap(`${ST.names[m.id]}が捕まった(${m.f}F・${{ 確認: '確かめられた', 試着室: '試着室で', 追跡: '追いつかれた' }[how] || how})`, true, '', { c: m.id, b: g.id }); }
 const S_NET = () => ST && ST.net;   // テレビでは巡回指示の音を鳴らさない(夜警の動きが分かってしまうため)
-function issueInstr(g) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
+function issueInstr(g, camp) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
   a = pick(AREAS[f]), pt = freePt(f, a);
   const lim = ORDER.limit + (g.miss >= 1 ? ORDER.extra : 0);   // 始末書のあとは、ライトが消えていた分も含めて20秒延ばす
-  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + lim, limit: lim, ext: lim > ORDER.limit }; if (!S_NET()) SFX.chime(); if (!g.cpu) note(g.id, lim > ORDER.limit ? `巡回指示 ${lim}秒` : '巡回指示', false, `${f}F ${a[0]} ・ ${lim > ORDER.limit ? '始末書のため20秒延長' : `${lim}秒以内`}`); else cap(`巡回指示:${f}階 ${a[0]}(${lim}秒以内)`, false, g.id); }
+  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + lim, limit: lim, ext: lim > ORDER.limit }; if (!S_NET()) SFX.chime(); if (!g.cpu) note(g.id, camp ? '窓の前に居すぎ。巡回指示' : lim > ORDER.limit ? `巡回指示 ${lim}秒` : '巡回指示', false, `${f}F ${a[0]}　${lim > ORDER.limit ? '始末書のため20秒延長' : `${lim}秒以内`}`); else cap(`巡回指示:${f}階 ${a[0]}(${lim}秒以内)`, false, g.id); }
 // 出来事
 function startEvent(k) {
   const SF = { lights: 'lights', esc: 'esc', quake: 'quake', thunder: 'thunder', buzzer: 'buzzer', lock: 'lock', remodel: 'remodel' }; if (SF[k]) SFX[SF[k]]();
@@ -1810,7 +1828,7 @@ function startEvent(k) {
   else if (k === 'remodel') { const taken = new Set(S.mans.map(p => S.e[p]).filter(m => m.back).map(m => m.home.i).concat(S.dec[1].filter(d => d.slot != null).map(d => d.slot)));
     let pool = shuf(okSlots().filter(s => !taken.has(s.i)));
     for (const m of S.mans.map(p => S.e[p]).filter(q => !q.out && !q.back)) { const ns = pool.find(s => s.i !== m.home.i) || pool[0]; if (!ns) break; pool = pool.filter(s => s !== ns); m.home = ns; if (m.cpu) m.cpu.path = null; }
-    cap('ショーウィンドウの模様替え。戻り先が変わりました', true); } }
+    cap('ショーウィンドウの模様替え。戻る窓が変わりました', true); } }
 function step(dt) {
   const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
   if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT && (Math.ceil(NIGHT - t) === 30 || NIGHT - t <= 10)) SFX.tick(Math.ceil(NIGHT - t));
@@ -1822,11 +1840,16 @@ function step(dt) {
     if (t >= q.t) { q.done = true; startEvent(q.k); } }
   const gs = S.guards.map(id => S.e[id]);
   for (const g of gs) if (t >= g.instrNext) { issueInstr(g); g.instrNext = t + ORDER.every; }
+  // 窓の前の見張りすぎ:窓が開く20秒前から数える。離れると同じ速さで減る(少し離れて戻るだけでは消えない)
+  for (const g of gs) { const c0 = g.camp || 0, at = g.f === 1 && !g.tr && g.z > CAMP.z && t >= (S.openAt || OPEN_AT) - CAMP.max;
+    if (g.instr) { g.camp = 0; continue; } g.camp = Math.max(0, c0 + (at ? dt : -dt));
+    if (at && c0 < CAMP.warn && g.camp >= CAMP.warn && !g.cpu) note(g.id, '窓の前に居すぎ', true, '離れないと巡回指示が出る');
+    if (g.camp >= CAMP.max) { g.camp = 0; issueInstr(g, true); g.instrNext = t + ORDER.every; } }
   for (const p of S.mans) { const m = S.e[p]; if (m.cpu && free_(m)) cpuMq(m, dt); }
   for (const g of gs) if (g.cpu && !g.tr) cpuGuard(g, dt);
   for (const g of gs) {
-    // 体力:歩いている間だけ回復、速歩きのあいだは減る
-    if (!g.tr) { if (g.mv && g.dash && g.stam > 0) g.stam = Math.max(0, g.stam - STAM.dash * dt); else if (g.mv) g.stam = Math.min(STAM.max, g.stam + STAM.regen * dt); }
+    // 体力:像の確認で減り、歩いている間だけ回復する
+    if (!g.tr) { if (g.mv) g.stam = Math.min(STAM.max, g.stam + STAM.regen * dt); }
     // 巡回(夜警ごとに別々の指示)
     if (g.instr && !g.tr && g.f === g.instr.f && Math.hypot(g.x - g.instr.x, g.z - g.instr.z) < ORDER.radius) { cap(`巡回完了。缶コーヒーをひと口(体力+${STAM.patrol})`, false, g.id); g.stam = Math.min(STAM.max, g.stam + STAM.patrol); g.instr = null; g.instrNext = t + ORDER.every - ORDER.limit + rnd(-5, 5); }
     if (g.instr && t > g.instr.deadline) { g.instr = null; g.miss++; g.instrNext = t + ORDER.every - ORDER.limit;
@@ -1838,12 +1861,12 @@ function step(dt) {
   const quake = S.ev.quake > t;
   for (const p of S.mans) { const m = S.e[p]; if (!free_(m)) continue;
     const lit = gs.some(g => lightCovers(g, m)); m.litNow = lit;
-    if (lit && m.mv && !quake) { m.lit += dt; if (m.lit > 0.25) { if (m.trk < t) cap('見つかった。逃げろ', true, m.id); m.trk = t + TRACK; } } else m.lit = 0;
+    if (lit && m.mv && !quake) { m.lit += dt; if (m.lit > SEEN) { if (m.trk < t) cap('見つかった。逃げろ', true, m.id); m.trk = t + TRACK; } } else m.lit = 0;
     for (const g of gs) if (free_(m) && !g.tr && m.trk >= t && m.hide < 0 && m.f === g.f && Math.hypot(m.x - g.x, m.z - g.z) < CATCH_R) capture(g, m, '追跡'); }
   // 勝敗(戻れたマネキンが半数以上でマネキン陣営の勝ち)
   const alive = S.mans.filter(p => !S.e[p].out), back = S.mans.filter(p => S.e[p].back).length;
   if (!alive.length) return endNight('g', 'マネキンが全員捕まりました');
-  if (back >= S.need && alive.every(p => S.e[p].back)) return endNight('m', alive.length === S.mans.length ? '全員がショーウィンドウに戻りました' : '残ったマネキンが全員戻りました');
+  if (back >= S.need && alive.every(p => S.e[p].back)) return endNight('m', alive.length === S.mans.length ? '全員が窓に戻りました' : '残ったマネキンが全員戻りました');
   if (back + alive.filter(p => !S.e[p].back).length < S.need) return endNight('g', '戻れるマネキンが足りなくなりました');
   if (t >= NIGHT) return back >= S.need ? endNight('m', `開店。${back}体が戻りました`) : endNight('g', `開店。戻れたのは${back}体でした`); }
 function endNight(w, why) { ST.end = { w, why }; SFX.end(w); cap(why, true); }
@@ -1861,7 +1884,7 @@ document.getElementById('v').style.display = 'none';
 if (ROLE === 'm' && MODE !== 'mq') { MODE = 'mq'; } if (ROLE === 'g') MODE = 'guard';
 if (NETI && you.tr) { you.f = FLOOR; you.x = ROLE === 'm' ? PMQ.x : P.x; you.z = ROLE === 'm' ? PMQ.z : P.z; }
 else if (NEW || NETI) { if (ROLE === 'm') { PMQ.x = you.x; PMQ.z = you.z; PMQ.face = -you.face; CAM.a = you.face + Math.PI; } else { P.x = you.x; P.z = you.z; P.yaw = NEW ? Math.PI : Math.PI - you.face; } }
-if (NETI) { SFX.mute(true); NETC.started(); }   // 通信対戦:音はテレビからだけ
+keepAwake(); if (NETI) { SFX.mute(true); NETC.started(); }   // 通信対戦:音はテレビからだけ
 NPC.path = [[-50, -50], [-51, -50]]; NPC.walking = false;
 
 /* ---- 画面の表示 ----
@@ -1881,20 +1904,20 @@ const css = document.createElement('style'); css.textContent = `
 .lad .fl.here .no{color:var(--sm);background:var(--br);border-color:var(--br);font-size:20px}
 .lad .fl.goal .no{color:var(--br);border-color:var(--br);border-width:2px}
 .lad .fl.goal.here .no{color:var(--sm)}
-.lad .tg{font-size:12px;font-weight:700;color:var(--br);white-space:nowrap;text-shadow:0 1px 2px #000}
+.lad .tg{font-size:13px;font-weight:700;color:var(--br);white-space:nowrap;text-shadow:0 1px 2px #000}
 .lad .tg.you{color:var(--kn)}
 .lad .tg i{font-style:normal;display:inline-block;margin-right:4px}
 .lad .mate{color:var(--bl)}
 .lad .way{font-size:13px;font-weight:800;color:var(--br);animation:way 1s steps(2) infinite}
 @keyframes way{50%{opacity:.25}}
-.evs{margin-top:8px;font-size:12px;font-weight:700;color:var(--kn)}
+.evs{margin-top:8px;font-size:13px;font-weight:700;color:var(--kn)}
 .evs div{background:rgba(160,40,30,.85);padding:3px 10px;margin-top:4px;width:max-content}
 /* 上の中央:目的とコンパス */
 #obj{position:fixed;left:50%;top:var(--st);transform:translateX(-50%);z-index:6;text-align:center;width:min(46vw,420px)}
 #obj .st{display:inline-flex;align-items:center;gap:8px;background:rgba(11,15,28,.82);padding:4px 12px 4px 4px;max-width:100%}
-#obj .st b{font-size:11px;font-weight:800;color:var(--sm);background:var(--br);padding:2px 6px;letter-spacing:.04em;white-space:nowrap}
+#obj .st b{font-size:12px;font-weight:800;color:var(--sm);background:var(--br);padding:2px 6px;letter-spacing:.04em;white-space:nowrap}
 #obj .st span{font-size:15px;font-weight:800;color:var(--kn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
-#obj .st em{font-style:normal;font-size:12px;font-weight:700;color:var(--br);white-space:nowrap}
+#obj .st em{font-style:normal;font-size:13px;font-weight:700;color:var(--br);white-space:nowrap}
 #obj .st em.late{color:var(--sh)}
 #obj .st.lit{background:var(--kn)}#obj .st.lit b{background:var(--sm);color:var(--kn)}#obj .st.lit span{color:var(--sm)}
 #obj .st.trk{background:var(--sh);animation:way .5s steps(2) infinite}#obj .st.trk b{background:#fff;color:var(--sh)}#obj .st.trk span{color:#fff}
@@ -1928,22 +1951,23 @@ const css = document.createElement('style'); css.textContent = `
 .nz{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-50%);width:10px;height:10px}
 .nz i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid rgba(239,230,210,.85);border-radius:50%;animation:nz .9s ease-out both}
 .nz i+i{animation-delay:.18s}
-.nz span{position:absolute;left:50%;top:30px;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--kn);white-space:nowrap;text-shadow:0 1px 2px #000;animation:nzt 1.1s ease-out both}
+.nz span{position:absolute;left:50%;top:30px;transform:translateX(-50%);font-size:15px;font-weight:800;color:var(--kn);white-space:nowrap;text-shadow:0 1px 2px #000;animation:nzt 1.1s ease-out both}
 @keyframes nz{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes nzt{0%,60%{opacity:1}to{opacity:0}}
 /* B. 夜の始めの「やること」 */
-#brief{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(5,7,12,.86)}
+#brief{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(5,7,12,.97)}
 #brief.on{display:flex}
 #brief .bx{width:min(92vw,720px);text-align:center}
 #brief h2{margin:0 0 6px;font-family:var(--mc);font-size:24px;letter-spacing:.2em;font-weight:600;color:var(--kn)}
-#brief .lead{font-size:12px;color:#b9b09c;margin:0 0 18px}
+#brief .lead{font-size:14px;color:#d8cfbb;margin:0 0 14px}
 #brief ol{display:flex;gap:14px;margin:0;padding:0;list-style:none;counter-reset:b}
 #brief li{flex:1;background:var(--kn);color:var(--sm);padding:14px 12px 12px;counter-increment:b;position:relative;text-align:center}
 #brief li::before{content:counter(b);position:absolute;left:0;top:0;width:22px;height:22px;background:var(--sm);color:var(--br);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 #brief svg{display:block;width:64px;height:48px;margin:2px auto 8px}
 #brief li b{display:block;font-size:15px;font-weight:800;margin-bottom:4px}
-#brief li span{display:block;font-size:11.5px;line-height:1.55;color:#4a4237;white-space:nowrap}
-#brief .tap{margin-top:14px;font-size:12px;color:var(--br);font-weight:700}
-.cmp{position:relative;height:22px;margin:4px auto 0;width:100%;border-bottom:1.5px solid rgba(239,230,210,.35);overflow:hidden}
+#brief li span{display:block;font-size:13px;line-height:1.5;color:#3d362e;text-wrap:balance}
+#brief .ctl{margin:12px 0 0;font-size:13px;font-weight:700;color:var(--kn)}
+#brief .tap{margin-top:10px;font-size:15px;color:var(--br);font-weight:700}
+.cmp{position:relative;height:22px;margin:4px auto 0;width:min(100%,30vw);border-bottom:1.5px solid rgba(239,230,210,.35);overflow:hidden}
 .cmp .tk{position:absolute;bottom:0;width:1px;height:6px;background:rgba(239,230,210,.35)}
 .cmp .tk.c{height:10px;width:2px;background:var(--kn);margin-left:-1px}
 .cmp .dot{position:absolute;bottom:3px;transform:translateX(-50%);width:13px;height:13px}
@@ -1951,22 +1975,26 @@ const css = document.createElement('style'); css.textContent = `
 .cmp .dot.m{background:var(--bl);border-radius:50%;width:10px;height:10px}
 .cmp .dot.edge{width:0;height:0;background:none;border-top:7px solid transparent;border-bottom:7px solid transparent}
 .cmp .dot.edge.l{border-right:11px solid var(--br)}.cmp .dot.edge.r{border-left:11px solid var(--br)}
-#obj .dist{font-size:12px;font-weight:700;color:var(--kn);margin-top:2px;text-shadow:0 1px 2px #000}
+#obj .dist{display:inline-block;font-size:13px;font-weight:700;color:var(--kn);margin-top:4px;padding:2px 8px;background:rgba(11,15,28,.72)}
 #obj .dist.down,#obj .dist.up{color:var(--br)}
 /* 右上:残り時間と、チームの様子/体力 */
-#clock{position:fixed;top:var(--st);right:var(--sr);z-index:6;text-align:right;color:var(--kn)}
-#clock small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;opacity:.75}
+#clock{position:fixed;top:var(--st);right:var(--sr);z-index:6;text-align:right;color:var(--kn);background:rgba(11,15,28,.72);padding:4px 10px 5px}
+#clock small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em}
 #clock b{font-size:30px;font-weight:800;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 #clock.hurry b{color:var(--sh);animation:way 1s steps(2) infinite}
-#side{position:fixed;top:calc(var(--st) + 52px);right:var(--sr);z-index:6;text-align:right}
-#side .row{display:flex;justify-content:flex-end;gap:5px;margin-bottom:5px}
-#side .lb{font-size:10px;font-weight:700;color:var(--kn);opacity:.75;margin-right:2px;align-self:center}
+/* 明るい壁の前でも読めるよう、右上の文字には紺の下地を敷く */
+#side{position:fixed;top:calc(var(--st) + 58px);right:var(--sr);z-index:6;text-align:right;background:rgba(11,15,28,.72);padding:6px 10px}
+#side .row{display:flex;justify-content:flex-end;gap:5px}#side .row+.row{margin-top:6px}
+#side .lb{font-size:13px;font-weight:700;color:var(--kn);margin-right:2px;align-self:center}
 .pip{width:16px;height:16px;box-sizing:border-box;border:1.5px solid rgba(239,230,210,.5);position:relative;overflow:hidden;background:rgba(11,15,28,.5)}
 .pip b{position:absolute;left:0;bottom:0;right:0;background:var(--br)}
 .mq{width:14px;height:20px;box-sizing:border-box;border:1.5px solid var(--kn);border-radius:7px 7px 2px 2px;background:rgba(11,15,28,.5)}
 .mq.back{background:var(--br);border-color:var(--br)}.mq.out{border-color:var(--sh);background:repeating-linear-gradient(45deg,transparent 0 3px,var(--sh) 3px 5px)}.mq.me{outline:2px solid var(--kn);outline-offset:1px}
-#sb{position:fixed;top:calc(var(--st) + 118px);right:calc(var(--sr) + 56px);z-index:6;font-family:var(--gt);font-size:10px;font-weight:700;color:rgba(239,230,210,.6);background:none;border:0;padding:4px 0}
-#qb{position:fixed;top:calc(var(--st) + 118px);right:var(--sr);z-index:6;font-family:var(--gt);font-size:10px;font-weight:700;color:rgba(239,230,210,.6);background:none;border:0;padding:4px 0}
+#sb,#qb{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));z-index:9;display:none;font-family:var(--gt);font-size:14px;font-weight:700;color:var(--kn);background:none;border:1.5px solid rgba(239,230,210,.4);min-height:44px;padding:0 14px}
+/* 音と画質は、説明の画面でだけ変えられる(遊んでいるあいだは押し間違えないように出さない) */
+#brief.on~#sb,#brief.on~#qb{display:block}
+#sb{right:calc(var(--sr) + 96px)}
+#qb{right:var(--sr)}
 /* 中央:大きな知らせ */
 #toast{position:fixed;left:50%;top:calc(var(--st) + 92px);transform:translate(-50%,0) scale(.9);z-index:7;text-align:center;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -1980,7 +2008,12 @@ const css = document.createElement('style'); css.textContent = `
 #area span{display:block;font-family:var(--mc);font-size:16px;letter-spacing:.3em;color:var(--kn);margin-top:6px;text-shadow:0 1px 2px #000}
 /* 照らされた・見つかった:画面のふちが光る */
 #vig{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s}
-#vig.lit{opacity:1;box-shadow:inset 0 0 0 4px rgba(239,230,210,.75),inset 0 0 60px rgba(239,230,210,.35)}
+#vig.lit{opacity:1;box-shadow:inset 0 0 0 7px rgba(255,238,200,.95),inset 0 0 110px rgba(255,232,184,.6)}
+/* 夜警のライト:こちらを向いているほど大きくまぶしい光(.gl)。画面の外から近づく光は、来る側の縁を照らす(.bm)。どちらも光そのものを描いている */
+.gl{position:fixed;z-index:3;pointer-events:none;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;display:none;mix-blend-mode:screen;background:radial-gradient(circle,#fff 0 9%,rgba(255,240,208,.85) 16%,rgba(255,224,168,.3) 38%,rgba(255,214,150,0) 70%)}
+.bm{position:fixed;z-index:4;pointer-events:none;opacity:0;transition:opacity .12s}
+.bm.l,.bm.r{top:12vh;bottom:12vh;width:16vw}.bm.l{left:0;background:radial-gradient(ellipse at 0 50%,rgba(255,232,184,.95),rgba(255,224,168,0) 70%)}.bm.r{right:0;background:radial-gradient(ellipse at 100% 50%,rgba(255,232,184,.95),rgba(255,224,168,0) 70%)}
+.bm.b{left:22vw;right:22vw;bottom:0;height:24vh;background:radial-gradient(ellipse at 50% 100%,rgba(255,232,184,.95),rgba(255,224,168,0) 70%)}
 #vig.trk{opacity:1;box-shadow:inset 0 0 0 6px rgba(210,65,47,.9),inset 0 0 90px rgba(210,65,47,.55);animation:way .5s steps(2) infinite}
 #mst{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:7;font-size:18px;font-weight:900;letter-spacing:.08em;padding:6px 16px;color:var(--sm);background:var(--kn);display:none;white-space:nowrap}
 #mst.d{background:var(--sh);color:#fff}
@@ -1989,7 +2022,6 @@ const css = document.createElement('style'); css.textContent = `
 .eb.on{border-color:var(--br);color:var(--sm);background:var(--br)}
 .eb.off{opacity:.35}
 .eb.ready{border-color:var(--br)}
-#dash{width:60px;height:60px;left:calc(max(96px,13vw) + 76px);bottom:64px;font-size:12px}
 .rng{position:fixed;z-index:5;pointer-events:none;box-sizing:border-box;border:2px solid rgba(217,179,106,.75);border-radius:50%;transform:translate(-50%,-50%);display:none}
 .rng.far{border-color:rgba(239,230,210,.28);border-style:dashed}
 .rng.hit{border-color:var(--kn);border-width:3px;animation:rhit .5s ease-out forwards}
@@ -2005,8 +2037,8 @@ const css = document.createElement('style'); css.textContent = `
 @keyframes pulse{50%{transform:scale(1.35)}}
 .mk.mate i{background:var(--bl);border-radius:50%;clip-path:none;width:12px;height:12px;animation:none}
 .mk.edge{display:none !important}
-.mk span{font-size:12px;font-weight:800;white-space:nowrap}
-.mk small{display:block;font-size:11px;font-weight:700;color:var(--br)}
+.mk span{font-size:13px;font-weight:800;white-space:nowrap}
+.mk small{display:block;font-size:13px;font-weight:700;color:var(--br)}
 #gobar{bottom:max(16px,env(safe-area-inset-bottom)) !important}
 #res{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(5,7,12,.88)}
 #res .notice{width:min(520px,86vw);max-height:88vh;overflow:auto;background:var(--kn);color:var(--sm);font-family:var(--gt);padding:20px 28px 18px}
@@ -2041,25 +2073,26 @@ canvas.punch{transition:transform .12s ease-out;transform:scale(1.07)}
 .tag.cap{background:var(--sh);color:#fff}`;
 document.head.appendChild(css);
 const mk = (tag, id, html = '', cls = '') => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; e.innerHTML = html; document.body.appendChild(e); return e; };
-const cdn = mk('div', 'cdn'), aura = mk('div', 'aura'), brief = mk('div', 'brief'), vig = mk('div', 'vig'), hud = mk('div', 'hud'), obj = mk('div', 'obj'), clock = mk('div', 'clock'), side = mk('div', 'side'), fl = mk('div', 'toast'), area = mk('div', 'area'), mst = mk('div', 'mst'), dashB = mk('button', 'dash', '速歩き', 'eb'),
+const cdn = mk('div', 'cdn'), aura = mk('div', 'aura'), brief = mk('div', 'brief'), vig = mk('div', 'vig'), hud = mk('div', 'hud'), obj = mk('div', 'obj'), clock = mk('div', 'clock'), side = mk('div', 'side'), fl = mk('div', 'toast'), area = mk('div', 'area'), mst = mk('div', 'mst'),
   res = mk('div', 'res'), wf = mk('div', 'wflash');
 const FLN = { 1: '化粧品・服飾雑貨', 2: '婦人服・紳士服', 3: 'おもちゃ・催事場' };
 const cut = mk('div', 'cut', '<i class="bar t"></i><i class="bar b"></i><div class="stamp">確保</div><div class="who"></div>');
 const capTags = {}; for (const p of ST.mans) if (p !== 'you') capTags[p] = mk('div', null, '', 'tag cap');
 // 確保の演出:自分が捕まえた・自分が捕まった・ほかの人(同じ階なら見える)で分ける
+let cutT = 0;
 function captureFx(g, m, how) {
   const y = me(), cv0 = document.querySelector('canvas');
-  const show = (sub1, sub2, dur) => { cut.querySelector('.who').innerHTML = `${sub1}<small>${sub2}</small>`; cut.classList.remove('on'); void cut.offsetWidth; cut.classList.add('on'); SFX.stamp(); setTimeout(() => cut.classList.remove('on'), dur); };
+  const show = (sub1, sub2, dur) => { cut.querySelector('.who').innerHTML = `${sub1}<small>${sub2}</small>`; cut.classList.remove('on'); void cut.offsetWidth; cut.classList.add('on'); SFX.stamp(); clearTimeout(cutT); cutT = setTimeout(() => cut.classList.remove('on'), dur); };
   if (m.id === 'you') {   // 捕まった:相手の光で真っ白→色が抜け、ゆっくり寄る。判子
     whiteFlash(0.95); shakeT = performance.now() + 700; FREEZE = 999;
     const gx = g.x - PMQ.x, gz = g.z - PMQ.z; CAM.a = Math.atan2(-gx, -gz) + Math.PI;   // 夜警の方を向く
     if (cv0) { cv0.style.transform = ''; cv0.classList.remove('punch'); cv0.classList.add('caught'); }
-    show(`No.${m.no} あなたが確保された`, how === '試着室' ? '試着室のカーテンを開けられた' : how === '確認' ? '照らして確かめられた' : '光の中で動いて、追いつかれた', 99999);
+    show(`No.${m.no} あなたは捕まった`, how === '試着室' ? '試着室のカーテンを開けられた' : how === '確認' ? '照らして確かめられた' : '光の中で動いて、追いつかれた', 4500);   // 判子は4.5秒で消し、あとは仲間の様子を見られるようにする
     return; }
   if (g.id === 'you') {   // 捕まえた:閃光と寄り、判子。捕獲の数をはっきり
     whiteFlash(0.7); shakeT = performance.now() + 350; FREEZE = Math.max(FREEZE, 0.7);
     if (cv0) { cv0.style.transform = ''; cv0.classList.add('punch'); setTimeout(() => cv0.classList.remove('punch'), 260); }
-    const n = ST.mans.filter(p => E()[p].out).length; show(`No.${m.no} ${ST.names[m.id]}を確保`, `捕獲 ${n} / ${ST.mans.length}`, 1900); return; }
+    const n = ST.mans.filter(p => E()[p].out).length; show(`No.${m.no} ${ST.names[m.id]}を確保`, `確保 ${n} / ${ST.mans.length}`, 1900); return; }
   // ほかの人:同じ階なら短い閃光、知らせは全員に
   if (m.f === FLOOR && g.f === FLOOR) whiteFlash(0.35);
   flash(`No.${m.no} ${ST.names[m.id]}が確保された`, true, `${m.f}F・${how}`); }
@@ -2067,16 +2100,13 @@ function captureFx(g, m, how) {
 const itemTag = mk('div', null, '', 'tag it');
 const tags = {}; for (const p of ST.mans) if (p !== 'you') { const t = mk('div', null, '', 'tag'); t.textContent = E()[p].no + '番'; tags[p] = t; }
 const mkGoal = mk('div', null, '<i></i><span></span><small></small>', 'mk'), mkMate = mk('div', null, '<i></i><span>相棒</span><small></small>', 'mk mate');
-const sb = mk('button', 'sb', ''); const ssync = () => { sb.textContent = SFX.on ? '音 入' : '音 切'; }; ssync(); sb.onclick = () => { SFX.on = !SFX.on; ssync(); };
+const sb = mk('button', 'sb', ''); const ssync = () => { sb.textContent = SFX.on ? '音あり' : '音なし'; }; ssync(); if (NETI) sb.style.display = 'none'; sb.onclick = () => { SFX.on = !SFX.on; ssync(); };
 const qb = mk('button', 'qb', ''); const q0 = document.getElementById('q'); const qsync = () => { qb.textContent = q0 ? q0.textContent : ''; }; qsync(); qb.onclick = () => { if (q0) { q0.click(); qsync(); } };
 let flT = 0; const FQ = [];
 function flash(s, d, sub) { if (performance.now() < flT - 1200 && !d) { if (FQ.length < 3) FQ.push([s, d, sub]); return; } showFl(s, d, sub); }
 function showFl(s, d, sub) { fl.innerHTML = `<b>${s}</b>${sub ? `<small>${sub}</small>` : ''}`; fl.className = ''; void fl.offsetWidth; fl.className = (d === 'beat' ? 'beat ' : d ? 'd ' : '') + 'on'; flT = performance.now() + (d === 'beat' ? 2800 : 2200); }
 setInterval(() => { if (FQ.length && performance.now() > flT - 400) showFl(...FQ.shift()); }, 200);
 function whiteFlash(a) { wf.style.transition = 'none'; wf.style.opacity = a; requestAnimationFrame(() => { wf.style.transition = 'opacity 1.2s'; wf.style.opacity = 0; }); }
-// 速歩き:押すたびに入/切(左の親指は移動に使うので、押し続けなくてよい)。体力が尽きたら切れる
-let DASH = false; const dSet = v => { DASH = v; dashB.classList.toggle('on', v); };
-dashB.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); dSet(!DASH); }, { passive: false }); dashB.addEventListener('mousedown', e => { e.preventDefault(); dSet(!DASH); });
 // 夜警の確認:画面の像か試着室のカーテンを直接タップする(確認ボタンと照準はなし)
 const projRaw = (x, y, z) => { const m = window.__VP; if (!m) return null; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[3] * x + m[7] * y + m[11] * z + m[15]]; };
 const proj = (x, y, z) => { const c = projRaw(x, y, z); if (!c || c[2] < 0.05) return null; return [(c[0] / c[2] * 0.5 + 0.5) * innerWidth, (0.5 - c[1] / c[2] * 0.5) * innerHeight]; };
@@ -2157,8 +2187,8 @@ function evLine() { const S = ST, t = S.t, a = [];
 function objective() {
   const y = me();
   if (y.r === 'm') {
-    if (y.out) return ['終了', '捕まった。開店まで見守るだけ', 0, ''];
-    if (y.back) return ['完了', 'ショーウィンドウに戻った', 0, ''];
+    if (y.out) { const lf = ST.mans.filter(p => free_(E()[p]) || E()[p].tr).length; return ['確保', NETI ? '捕まった。続きはテレビで' : '捕まった。仲間を待つ', 0, `残り${lf}体`]; }
+    if (y.back) return ['完了', '窓に戻った', 0, ''];
     const gf0 = !y.item.got ? y.item.f : 1;
     if (y.trk >= ST.t) return ['危険', '見つかった。光の外へ逃げろ', gf0, '', 'trk'];
     if (y.litNow) return ['停止', '止まれ。光が当たっている', gf0, '', 'lit'];
@@ -2198,15 +2228,14 @@ function drawHud() {
   // 右側:マネキンはチームの様子、夜警は体力と状況
   if (y.r === 'm') {
     setH(side, `<div class="row"><span class="lb">なかま</span>${ST.mans.map(p => { const e = E()[p]; return `<i class="mq${e.back ? ' back' : e.out ? ' out' : ''}${p === 'you' ? ' me' : ''}"></i>`; }).join('')}</div><div class="row"><span class="lb">あと${Math.max(0, ST.need - ST.mans.filter(p => E()[p].back).length)}体で勝ち</span></div>`);
-    const st = y.out || y.back ? '' : y.trk >= ST.t ? '見つかった。逃げろ' : y.litNow ? '照らされている 動くな' : '';
+    const st = y.out || y.back ? '' : y.trk >= ST.t ? '見つかった。逃げろ' : y.litNow ? '照らされている。動くな' : '';
     mst.style.display = 'none';
     vig.className = st ? (y.trk >= ST.t ? 'trk' : 'lit') : ''; }
   else { const back = ST.mans.filter(p => E()[p].back).length, out = ST.mans.filter(p => E()[p].out).length;
     const pips = [0, 1, 2, 3].map(i => `<i class="pip"><b style="height:${Math.max(0, Math.min(1, (y.stam - i * STAM.check) / STAM.check)) * 100}%"></b></i>`).join('');
-    setH(side, `<div class="row${y.stam < STAM.check ? ' low' : ''}"><span class="lb${y.dash && y.mv && y.stam > 0 ? ' dn' : y.mv && y.stam < STAM.max ? ' up' : ''}">${y.stam < STAM.check ? '息切れ' : y.dash && y.mv ? '速歩きで減る' : y.mv && y.stam < STAM.max ? '歩いて回復' : '確認'}</span>${pips}</div><div class="row"><span class="lb">捕獲 ${out} ・ 窓に戻った ${back}/${ST.need}${y.miss ? ` ・ 始末書${y.miss}` : ''}</span></div>`);
-    if (DASH && y.stam <= 0) dSet(false); }
+    setH(side, `<div class="row${y.stam < STAM.check ? ' low' : ''}"><span class="lb${y.mv && y.stam < STAM.max ? ' up' : ''}">${y.stam < STAM.check ? '息切れ' : y.mv && y.stam < STAM.max ? '歩いて回復' : '確認'}</span>${pips}</div><div class="row"><span class="lb">確保 ${out}・戻った ${back}/${ST.need}</span></div>${y.miss ? `<div class="row"><span class="lb">始末書 ${y.miss}枚(2枚で解雇)</span></div>` : ''}`); }
   if (performance.now() > flT) fl.classList.remove('on');
-  const g = y.r === 'g'; dashB.style.display = g && !resShown ? 'block' : 'none'; drawRings(g && !resShown && !MOVING); }
+  const g = y.r === 'g'; drawRings(g && !resShown && !MOVING); }
 // 仲間の番号札:マネキンの画面にだけ、見えている仲間の頭の上に出す。自分の持ち物の場所も札で示す(本人にだけ見える)
 function drawTags() {
   const y = me(), eye = window.__EYE;
@@ -2221,7 +2250,7 @@ let resShown = false;
 function showResult() {
   resShown = true; const S = ST, y = me(), mine = y.r === 'm' ? 'm' : 'g', win = S.end.w === mine;
   const rows = S.mans.map(p => { const e = S.e[p]; return `<tr><td>No.${e.no} ${S.names[p]}</td><td class="${e.out ? 'c' : ''}">${e.back ? '戻った' : e.out ? '捕まった' : '戻れなかった'}</td></tr>`; }).join('');
-  res.innerHTML = `<div class="notice"><div class="k">閉店後の記録 ・ ${Math.floor(S.t / 60)}分${Math.floor(S.t % 60)}秒</div><h2>${S.end.w === 'm' ? 'マネキンの勝ち' : '夜警の勝ち'}</h2><p>${S.end.why}</p><p>あなたは${y.r === 'm' ? 'マネキン' : '夜警'}で、${win ? '勝ちました' : '負けました'}</p>
+  res.innerHTML = `<div class="notice"><div class="k">閉店後の記録　${Math.floor(S.t / 60)}分${Math.floor(S.t % 60)}秒</div><h2>${S.end.w === 'm' ? 'マネキンの勝ち' : '夜警の勝ち'}</h2><p>${S.end.why}</p><p>あなたは${y.r === 'm' ? 'マネキン' : '夜警'}で、${win ? '勝ちました' : '負けました'}</p>
     <table>${rows}</table>${NETI ? '<div class="bt"><button id="nnext" class="pri">次の夜へ</button><button id="nlobby">参加者を変える</button></div><p class="wait">だれか1人が押せば、全員が次へ進みます</p>' : '<div class="bt"><button id="again" class="pri">もう一夜</button><button id="home">はじめの画面へ</button></div>'}</div>`;
   res.style.display = 'flex'; itemTag.style.display = 'none'; for (const p in capTags) capTags[p].style.display = 'none'; mkGoal.style.display = mkMate.style.display = 'none'; for (const p in tags) tags[p].style.display = 'none'; try { sessionStorage.removeItem('mqgame'); } catch (e) {}
   if (NETI) { const b1 = document.getElementById('nnext'), b2 = document.getElementById('nlobby'); b1.onclick = () => { NETC.act({ a: 'next' }); b1.disabled = b2.disabled = true; b1.textContent = '始めています'; }; b2.onclick = () => { NETC.act({ a: 'lobby' }); b1.disabled = b2.disabled = true; }; return; }
@@ -2243,7 +2272,7 @@ function decoyVis(d, i) { const key = FLOOR + ':' + i, tl = TILT[key];
     const p = mqNorm(MQPOSES[d.p % MQPOSES.length]); p.nod += 0.6 * e; p.hd += 0.35 * e; return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: mqPoseMats(p) }; } if (!DMATS[key]) DMATS[key] = mqPoseMats(mqNorm(MQPOSES[d.p % MQPOSES.length])); return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: DMATS[key] }; }
 let shakeT = 0;
 // D. 夜警の気配:同じ階の夜警が近いほど縁が暗く、脈が速くなる(10mより遠いと出ない)
-// G. 物音:光の外で動いているマネキンがいると、2〜3.5秒に1回、その方向に波紋を出す(5mまで。地震のあいだは出ない)
+// G. 物音:光の外で動いているマネキンが8m未満にいると、2〜3.5秒に1回、画面の中央下に波紋を出す(向きは示さない。地震のあいだは出ない)
 const NZ = {};
 const TG = {};
 function hunt(y, S) {   // 追跡中の像(この階)に赤い枠と「追え」。画面の外なら端に矢印。見つけた瞬間は知らせを出す
@@ -2251,13 +2280,28 @@ function hunt(y, S) {   // 追跡中の像(この階)に赤い枠と「追え」
   for (const p of S.mans) { const m = S.e[p], on = m.trk >= S.t && m.f === FLOOR && !m.tr && !m.out && !m.back && m.hide < 0;
     let el = TG[p]; if (!el) el = TG[p] = mk('div', null, '<i></i><span></span>', 'tgt');
     if (!on) { el.style.display = 'none'; el.was = false; continue; } any = true;
-    if (!el.was) { el.was = true; flash('動いた。追え', true, '1.2mまで近づけば確保'); }
+    if (!el.was) { el.was = true; el.t0 = performance.now(); flash('動いた。追え', true); }
+    if (performance.now() - el.t0 > 1000) { el.style.display = 'none'; continue; }   // 赤い枠は見つけた瞬間の1秒だけ
     const d = Math.hypot(m.x - y.x, m.z - y.z), a = relAng(m.x, m.z), s = Math.abs(a) < 0.6 && proj(m.x, 1.0 + (window.PLATH ? PLATH(m.x, m.z) : 0), m.z);
     if (s && s[0] > 40 && s[0] < innerWidth - 40) { el.className = 'tgt'; el.style.left = s[0] + 'px'; el.style.top = s[1] + 'px'; }
     else { el.className = 'tgt edge ' + (a > 0 ? 'r' : 'l'); el.style.left = (a > 0 ? innerWidth - 60 : 60) + 'px'; el.style.top = innerHeight * 0.5 + 'px'; }
-    el.querySelector('span').textContent = `追え ${d.toFixed(1)}m`; el.style.display = 'block'; }
+    el.querySelector('span').textContent = '動いた'; el.style.display = 'block'; }
   if (y.r === 'g') vig.className = any ? 'hunt' : ''; }
+const GLR = [], BM = {}; for (const k of ['l', 'r', 'b']) BM[k] = mk('div', null, '', 'bm ' + k);
+function lights(y, S) {   // マネキンの画面だけ:同じ階の夜警のライトを見せる
+  const on = y.r === 'm' && !y.out && !y.back && !y.tr && y.hide < 0 && !resShown, eye = window.__EYE, bm = { l: 0, r: 0, b: 0 };
+  const gs = S.guards.map(id => S.e[id]).filter(g => g.f === FLOOR && !g.tr);
+  for (let i = 0; i < 2; i++) { let el = GLR[i]; if (!el) el = GLR[i] = mk('div', null, '', 'gl');
+    const g = gs[i], tip = (i ? NPC2 : NPC).tip, ok = on && eye && g && S.t >= g.lightOff; if (!ok) { el.style.display = 'none'; continue; }
+    // 光源のまぶしさ:目(カメラ)への向きと、ライトの向きの差で決める。間に棚があれば出さない
+    const de = Math.hypot(eye[0] - tip[0], eye[2] - tip[2]), off = ang(Math.atan2(eye[0] - tip[0], eye[2] - tip[2]), g.face), k = Math.max(0, 1 - off / 1.25), s = k > 0 && los(FLOOR, { x: eye[0], z: eye[2] }, { x: tip[0], z: tip[2] }) && proj(tip[0], tip[1], tip[2]);
+    if (s) { const w = (34 + 300 * k * k) * Math.max(0.55, Math.min(1.25, 6 / Math.max(3, de))); el.style.display = 'block'; el.style.left = s[0] + 'px'; el.style.top = s[1] + 'px'; el.style.transform = `scale(${(w / 100).toFixed(2)})`; el.style.opacity = (0.45 + 0.55 * k).toFixed(2); } else el.style.display = 'none';
+    // 画面の外から近づく光:自分から見た光の端までの角度が小さいほど、来る側の縁が明るい
+    const d = Math.hypot(y.x - g.x, y.z - g.z), a = relAng(g.x, g.z), th = ang(Math.atan2(y.x - g.x, y.z - g.z), g.face), q = d > LIGHT_R + 2 || !los(FLOOR, g, y) ? 0 : Math.max(0, Math.min(1, (1.15 - th) / (1.15 - LIGHT_A)));
+    if (q > 0 && Math.abs(a) > 0.75) { const e = Math.abs(a) > 2.5 ? 'b' : a > 0 ? 'r' : 'l'; bm[e] = Math.max(bm[e], q * (d > LIGHT_R ? 0.5 : 1)); } }
+  for (const k in BM) { const v = bm[k].toFixed(2); if (BM[k]._v !== v) { BM[k]._v = v; BM[k].style.opacity = v; } } }
 function cues(y, S) {
+  lights(y, S);
   if (y.r === 'g' && !resShown) hunt(y, S); else for (const p in TG) TG[p].style.display = 'none';
   if (y.r === 'm' && !y.out && !y.back && !y.tr && !resShown) {
     const ds = S.guards.map(id => S.e[id]).filter(g => g.f === FLOOR && !g.tr).map(g => Math.hypot(g.x - y.x, g.z - y.z)), d = ds.length ? Math.min(...ds) : 99, k = Math.max(0, Math.min(1, (10 - d) / 8));
@@ -2265,13 +2309,10 @@ function cues(y, S) {
   else aura.style.setProperty('--ai', '0');
   if (y.r !== 'g' || resShown || S.ev.quake > S.t) return;
   for (const p of S.mans) { const m = S.e[p]; if (m.f !== FLOOR || m.tr || m.out || m.back || m.hide >= 0 || !m.mv || m.litNow) { continue; }
-    const d = Math.hypot(m.x - y.x, m.z - y.z); if (d < 1.5 || d > 5) continue;
-    if (S.t < (NZ[p] || 0)) continue; NZ[p] = S.t + 2.2 + Math.random() * 1.3; noise(m.x, m.z); } }
-function noise(x, z) { const j = (Math.random() - 0.5) * 0.5, a = relAng(x, z) + j, eye = window.__EYE; if (!eye) return;
-  const el = mk('div', null, '<i></i><i></i><span>物音</span>', 'nz'); let px, py;
-  const s = Math.abs(a) < 0.55 && proj(x, 0.9, z), sf = SAFE();
-  if (s) { px = s[0]; py = Math.max(sf.t, Math.min(sf.b, s[1])); } else { px = a > 0 ? innerWidth - 70 : 70; py = innerHeight * 0.5; }
-  el.style.left = px + 'px'; el.style.top = py + 'px'; setTimeout(() => el.remove(), 1300); }
+    const d = Math.hypot(m.x - y.x, m.z - y.z); if (d >= 8) continue;
+    if (S.t < (NZ[p] || 0)) continue; NZ[p] = S.t + 2.2 + Math.random() * 1.3; noise(); } }
+function noise() {   // 向きは示さない:画面の中央下に波紋を出すだけ(近くで何かが動いた、という知らせ)
+  const el = mk('div', null, '<i></i><i></i><span>物音</span>', 'nz'); el.style.left = '50%'; el.style.top = Math.round(innerHeight * 0.62) + 'px'; setTimeout(() => el.remove(), 1300); }
 // B. 夜の始めに、やることを3つの絵で見せる(タップか7秒で閉じる。ひとり用はそのあいだ時計を止める)
 const ICON = {
   bag: '<svg viewBox="0 0 64 48"><path d="M18 18h28l4 26H14z" fill="none" stroke="#14110d" stroke-width="3"/><path d="M25 18c0-8 14-8 14 0" fill="none" stroke="#14110d" stroke-width="3"/></svg>',
@@ -2284,8 +2325,8 @@ function showBrief(y) {   // 館の読み込みが済み、読み込み画面が
   const L0 = document.getElementById('ldv'); if (!window.__LOADT || (L0 && getComputedStyle(L0).opacity !== '0')) { GAME.hold = !NETI; setTimeout(() => showBrief(y), 300); return; }
   const L = y.r === 'm'
     ? [['bag', `${y.item.name}を取り戻す`, `${y.item.f}階の${y.item.area}。近づくと拾える`], ['win', '1階の自分の窓へ戻る', `${y.home.side}。${OPEN_AT}秒たつと開く`], ['stop', '光が当たったら止まる', '止まれば人形と同じ。光の中で動くと追われる']]
-    : [['chase', '光の中で動く像を追う', '1.2mまで近づけば確保'], ['tap', '怪しい像をタップ', '5m以内。1回ごとに体力を使う'], ['clock', '巡回指示に間に合わせる', `${ORDER.limit}秒以内。遅れたら次は${ORDER.limit + ORDER.extra}秒、2回で解雇`]];
-  brief.innerHTML = `<div class="bx"><h2>あなたは${y.r === 'm' ? `マネキン ${y.no}番` : '夜警'}</h2><p class="lead">${y.r === 'm' ? '半数以上が窓に戻れば、マネキンの勝ち' : 'マネキンを半数以上戻らせなければ、夜警の勝ち'}</p><ol>${L.map(([ic, b, sp]) => `<li>${ICON[ic]}<b>${b}</b><span>${sp.split('。').filter(Boolean).join('<br>')}</span></li>`).join('')}</ol><p class="tap">画面をタップして始める</p></div>`;
+    : [['chase', '光の中で動く像を追う', '1.2mまで近づけば確保。追うあいだは速く歩ける'], ['tap', '怪しい像をタップ', '5m以内。1回ごとに体力を使う'], ['clock', '指示の場所へ急ぐ', `${ORDER.limit}秒以内。2回遅れると解雇`]];
+  brief.innerHTML = `<div class="bx"><h2>あなたは${y.r === 'm' ? `マネキン ${y.no}番` : '夜警'}</h2><p class="lead">${y.r === 'm' ? '半数以上が窓に戻れば、マネキンの勝ち' : 'マネキンを半数以上戻らせなければ、夜警の勝ち'}</p><ol>${L.map(([ic, b, sp]) => `<li>${ICON[ic]}<b>${b}</b><span>${sp.split('。').filter(Boolean).join('<br>')}</span></li>`).join('')}</ol><p class="ctl">左の親指で移動、右の親指で見回す</p><p class="tap">画面をタップして始める</p></div>`;
   brief.classList.add('on'); GAME.hold = !NETI; const close = () => { brief.classList.remove('on'); GAME.hold = false; };
   if (NETI) {   // 通信対戦:読んだら画面をタップ。全員がタップしたらテレビが数えて始める。始まるまで案内は出したまま
     const tap = brief.querySelector('.tap'); let read = false; tap.textContent = '読んだら画面をタップ';
@@ -2298,7 +2339,7 @@ const NR = { ln: 0, pn: 0, out: {}, init: false };
 function netReact(y) { const S = ST;
   if (!NR.init) { NR.init = true; NR.ln = S.log.reduce((a, e) => Math.max(a, e.n), 0); NR.pn = S.pm.reduce((a, e) => Math.max(a, e.n), 0); for (const p of S.mans) NR.out[p] = S.e[p].out; if (y.back) NR.back = true; NR.fx = S.ev.fxn || 0; }
   for (const e of S.log) if (e.n > NR.ln) { NR.ln = e.n; if ((!e.w || e.w === 'you') && e.c !== 'you' && e.b !== 'you') flash(e.s, e.d); }
-  for (const e of S.pm) if (e.n > NR.pn) { NR.pn = e.n; if (e.w === 'you') { const bt = /取り戻した|ショーウィンドウに戻り/.test(e.s); flash(bt ? e.s.replace(/!$/, '').replace('戻りました', '戻った') : e.s, bt ? 'beat' : e.d, bt && !e.sub ? 'あとは仲間を待つ' : e.sub); } }
+  for (const e of S.pm) if (e.n > NR.pn) { NR.pn = e.n; if (e.w === 'you') { const bt = /取り戻した|窓に戻り/.test(e.s); flash(bt ? e.s.replace(/!$/, '').replace('戻りました', '戻った') : e.s, bt ? 'beat' : e.d, bt && !e.sub ? 'あとは仲間を待つ' : e.sub); } }
   for (const p of S.mans) { const m = S.e[p]; if (m.out && !NR.out[p]) { NR.out[p] = true; if (p === 'you' || m.by === 'you') captureFx(S.e[m.by] || y, m, m.how); } }
   if ((S.ev.fxn || 0) > NR.fx) { NR.fx = S.ev.fxn; if (S.ev.fxk === 'lights' || S.ev.fxk === 'thunder') FX = S.ev.fxk; }
   if (y.tr || (S.hold || 0) !== 0) FREEZE = Math.max(FREEZE, 0.3);   // 移動中と、夜が始まる前は動けない
@@ -2306,23 +2347,23 @@ function netReact(y) { const S = ST;
 const GAME = window.GAME = { vis: [], guardHere: false, light: 1, ylift: 0, st: () => ST, late: () => !!ST && ST.t >= NIGHT - LATE, ff: sec => { SFX.mute(true); for (let k = 0; k < sec * 10 && !ST.end; k++) step(0.1); SFX.mute(false); return ST.end; },
   passLock: k => passLock(k),
   _sim(role) { if (!GAME._m) { GAME._m = 1; SFX.mute(true); } ST = newGame(role); ST.openAt = window.OPENAT || 0; const y = ST.e.you; y.cpu = y.r === 'g' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) }; ST.youFloor = 0; ST.simAll = true; return ST; },   // 試験用:全員CPUで1夜
-  gspd: () => { const y = me(); return y.r === 'g' && DASH && y.stam > 0 ? G_DASH : G_WALK; },
+  gspd: () => { const y = me(); return y.r === 'g' && ST.mans.some(p => { const m = E()[p]; return free_(m) && m.hide < 0 && m.f === FLOOR && m.trk >= ST.t; }) ? G_DASH : G_WALK; },   // 動いた像を追うあいだは自動で速い
   // 歩けない場所:飾りのマネキン(この階)、夜警は試着室の中にも入れない
   blockAt(x, z) { if (ST.end) return false; if (me().r === 'g' && boothAt(FLOOR, x, z) >= 0) return true;
     return ST.dec[FLOOR].some(d => d.slot == null && Math.hypot(d.x - x, d.z - z) < 0.42); },
   tick(dt) { if (!window.__LOADT) return;
     if (resShown) return; const y = me(), S = ST;
     if (!MOVING) { if (y.r === 'm') { if (!y.out && !y.back) { y.mv = Math.hypot(PMQ.vx, PMQ.vz) > 0.25; y.x = PMQ.x; y.z = PMQ.z; y.face = -PMQ.face; y.hide = boothAt(FLOOR, y.x, y.z); } }
-      else { const dx = P.x - y.x, dz = P.z - y.z; y.mv = Math.hypot(dx, dz) > 0.002; y.x = P.x; y.z = P.z; y.face = Math.atan2(Math.sin(P.yaw), -Math.cos(P.yaw)); y.dash = DASH && y.stam > 0; } }
+      else { const dx = P.x - y.x, dz = P.z - y.z; y.mv = Math.hypot(dx, dz) > 0.002; y.x = P.x; y.z = P.z; y.face = Math.atan2(Math.sin(P.yaw), -Math.cos(P.yaw)); } }
     if (NETI) { NETC.apply(ST, dt); netReact(y); } else if (!GAME.hold) step(Math.min(dt, 0.1));
     // プレイヤーのマネキン:ショーウィンドウの印に立てば戻る
-    if (!NETI && y.r === 'm' && !y.out && !y.back && !y.item.got && FLOOR === y.item.f && Math.hypot(y.x - y.item.x, y.z - y.item.z) < 0.9) { y.item.got = true; flash(`${y.item.name}を取り戻した`, 'beat', `次は 1Fの${y.home.side}へ`); }
+    if (!NETI && y.r === 'm' && !y.out && !y.back && !y.item.got && FLOOR === y.item.f && Math.hypot(y.x - y.item.x, y.z - y.item.z) < 0.9) { y.item.got = true; flash(`${y.item.name}を取り戻した`, 'beat', `次は1階の${y.home.side}へ`); }
     const atHome = y.r === 'm' && !y.out && !y.back && FLOOR === 1 && Math.hypot(y.x - y.home.x, y.z - y.home.z) < 0.7;
     if (!NETI && atHome && !(y.item.got && S.t >= (S.openAt || OPEN_AT))) { if (!GAME.homeMsg) flash(!y.item.got ? `${y.item.name}を取り戻してから戻れます` : `窓が開くまで あと${Math.ceil(OPEN_AT - S.t)}秒`); GAME.homeMsg = true; } else GAME.homeMsg = false;
-    if (!NETI && atHome && y.item.got && S.t >= (S.openAt || OPEN_AT)) { arriveHome(y); PMQ.x = y.home.sx; PMQ.z = y.home.sz; PMQ.face = Math.PI; GAME.ylift = WIN_Y; FREEZE = 999; flash('ショーウィンドウに戻った', 'beat', 'あとは仲間を待つ'); setTimeout(finishFast, 1800); }
+    if (!NETI && atHome && y.item.got && S.t >= (S.openAt || OPEN_AT)) { arriveHome(y); PMQ.x = y.home.sx; PMQ.z = y.home.sz; PMQ.face = Math.PI; GAME.ylift = WIN_Y; FREEZE = 999; flash('窓に戻った', 'beat', 'あとは仲間を待つ'); setTimeout(finishFast, 1800); }
     if (y.r === 'm' && y.out && !GAME.caughtShown) { GAME.caughtShown = true; FREEZE = 999; setTimeout(() => { cut.classList.remove('on'); if (!NETI) finishFast(); }, 3200); }
     if (y.r === 'm' && !GAME.lateMsg && S.t >= NIGHT - LATE && !y.out && !y.back) { GAME.lateMsg = true; flash('残り30秒', 'beat', '階段とエスカレーターの待ち時間がなくなった'); }
-    if (y.r === 'm' && !GAME.openMsg && S.t >= (S.openAt || OPEN_AT) && !y.out && !y.back) { GAME.openMsg = true; flash('ショーウィンドウが開いた', 'beat', y.item.got ? `1Fの${y.home.side}へ` : `先に${y.item.name}を`); }
+    if (y.r === 'm' && !GAME.openMsg && S.t >= (S.openAt || OPEN_AT) && !y.out && !y.back) { GAME.openMsg = true; flash('窓が開いた', 'beat', y.item.got ? `1階の${y.home.side}へ` : `先に${y.item.name}を`); }
     if (y.r === 'g') { PMQ.x = -100; PMQ.z = -100; GAME.light = S.t < y.lightOff ? 0 : 1; }
     cues(y, S);
     // 夜警の見た目(このページの階にいるとき)

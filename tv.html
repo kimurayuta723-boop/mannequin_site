@@ -15,52 +15,52 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #lobby .how{position:absolute;left:72px;top:250px;width:470px;margin:0;padding:0;list-style:none;counter-reset:s}
 #lobby .how li{position:relative;padding:0 0 22px 46px;font-size:19px;font-weight:700;line-height:1.6;counter-increment:s}
 #lobby .how li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border:2px solid var(--br);color:var(--br);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
-#lobby .how small{display:block;font-size:14px;font-weight:500;color:#b9b09c}
+#lobby .how small{display:block;font-size:16px;font-weight:500;color:#b9b09c}
 #lobby .card{position:absolute;left:588px;top:64px;width:300px;background:var(--kn);color:var(--sm);padding:22px 22px 18px}
-#lobby .card .k{font-size:12px;font-weight:800;letter-spacing:.24em;color:#5b5247}
+#lobby .card .k{font-size:15px;font-weight:800;letter-spacing:.24em;color:#5b5247}
 #lobby .card .code{font-size:64px;font-weight:900;letter-spacing:.1em;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0 12px}
 #lobby .card .qr{width:256px;height:256px}
 #lobby .card .qr svg{width:100%;height:100%;display:block}
-#lobby .card .url{font-size:11px;color:#5b5247;margin-top:10px;word-break:break-all;line-height:1.5}
+#lobby .card .url{font-size:13px;color:#5b5247;margin-top:10px;word-break:break-all;line-height:1.5}
 #lobby .ppl{position:absolute;left:968px;top:64px;width:240px}
-#lobby .ppl h3{margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:.24em;color:var(--mu);display:flex;justify-content:space-between}
+#lobby .ppl h3{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.24em;color:var(--mu);display:flex;justify-content:space-between}
 #lobby .ppl h3 b{color:var(--br);letter-spacing:.04em}
 #lobby .ppl ol{margin:0;padding:0;list-style:none}
-#lobby .ppl li em{font-style:normal;font-size:11px;font-weight:700;color:var(--mu)}#lobby .ppl li em.ok{color:var(--br)}
+#lobby .ppl li em{font-style:normal;font-size:14px;font-weight:700;color:var(--mu)}#lobby .ppl li em.ok{color:var(--br)}
 #lobby .ppl li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;height:44px;border-top:1px solid var(--ln);font-size:19px;font-weight:800}
 #lobby .ppl li:last-child{border-bottom:1px solid var(--ln)}
-#lobby .ppl li i{font-style:normal;font-size:12px;color:var(--mu);font-weight:800}
+#lobby .ppl li i{font-style:normal;font-size:14px;color:var(--mu);font-weight:800}
 #lobby .ppl li.cpu{color:var(--mu)}
 #lobby .ppl li.empty{color:#3a4262;font-size:14px;font-weight:700}
 #lobby .ctl{position:absolute;left:72px;right:72px;bottom:56px;display:flex;align-items:center;gap:28px}
 #lobby .ctl label{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer}
 #lobby .ctl input{width:20px;height:20px;accent-color:#d9b36a}
-#lobby .ctl .note{font-size:14px;color:var(--mu);flex:1}
+#lobby .ctl .note{font-size:16px;color:var(--mu);flex:1}
 .go{font-size:22px;font-weight:800;letter-spacing:.12em;padding:16px 40px;background:var(--br);color:var(--sm);border:0}
 .go:disabled{opacity:.35;cursor:default}
 .sub{font-size:16px;font-weight:700;padding:14px 26px;background:none;color:var(--kn);border:1.5px solid rgba(239,230,210,.4)}
 #lobby .err{position:absolute;left:72px;bottom:120px;color:#ff9a88;font-size:15px;font-weight:700}
 /* ---- 夜のあいだ ---- */
 .top{position:absolute;left:48px;right:48px;top:28px;display:grid;grid-template-columns:1fr 380px 1fr;align-items:end}
-.top .ttl{font-family:var(--mc);font-size:19px;letter-spacing:.24em;line-height:1.5;padding-bottom:8px}.top .ttl small{display:block;font-family:var(--gt);font-size:12px;font-weight:700;color:var(--mu);letter-spacing:.12em}
-.clk{text-align:center}.clk small{font-size:12px;font-weight:700;letter-spacing:.3em;color:var(--mu)}.clk b{display:block;font-size:64px;font-weight:900;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin-top:2px}
+.top .ttl{font-family:var(--mc);font-size:19px;letter-spacing:.24em;line-height:1.5;padding-bottom:8px}.top .ttl small{display:block;font-family:var(--gt);font-size:15px;font-weight:700;color:#b9b09c;letter-spacing:.06em}
+.clk{text-align:center}.clk small{font-size:15px;font-weight:700;letter-spacing:.3em;color:var(--mu)}.clk b{display:block;font-size:64px;font-weight:900;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin-top:2px}
 .clk b.last{color:var(--sh)}
 .tl{position:relative;height:4px;background:#1a2036;margin:12px 0 18px}.tl i{position:absolute;left:0;top:0;bottom:0;background:var(--kn)}.tl em{position:absolute;top:-5px;width:2px;height:14px;background:var(--br)}
-.tl span{position:absolute;top:12px;font-size:11px;font-weight:700;color:var(--br);transform:translateX(-50%);white-space:nowrap}
-.score{justify-self:end;text-align:right;line-height:1.3;padding-bottom:10px}.score small{font-size:11px;font-weight:700;color:var(--mu);letter-spacing:.2em}.score div{font-size:15px;font-weight:700;margin-top:4px}.score div b{font-size:30px;font-weight:900;color:var(--br);margin:0 8px;font-variant-numeric:tabular-nums}
+.tl span{position:absolute;top:13px;font-size:15px;font-weight:700;color:var(--br);transform:translateX(-50%);white-space:nowrap}
+.score{justify-self:end;text-align:right;line-height:1.3;padding-bottom:10px}.score small{font-size:15px;font-weight:700;color:#b9b09c;letter-spacing:.2em}.score div{font-size:18px;font-weight:700;margin-top:4px}.score div b{font-size:30px;font-weight:900;color:var(--br);margin:0 8px;font-variant-numeric:tabular-nums}
 #sec{position:absolute;left:44px;top:196px}
 .side{position:absolute;right:48px;top:179px;width:330px}   /* 見出しの高さを館の屋根の線にそろえる */
-.side h3{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.3em;color:var(--mu);display:flex;justify-content:space-between}.side h3 b{color:var(--br);letter-spacing:.06em;font-size:12px}
-.row{display:grid;grid-template-columns:40px 1fr auto;align-items:center;height:46px;border-top:1px solid var(--ln)}
+.side h3{margin:0 0 8px;font-size:15px;font-weight:800;letter-spacing:.14em;color:#b9b09c;display:flex;justify-content:space-between}.side h3 b{color:var(--br);letter-spacing:.02em;font-size:16px}
+.row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;height:44px;border-top:1px solid var(--ln)}
 .rows .row:last-child{border-bottom:1px solid var(--ln)}
-.row .n{font-size:12px;font-weight:800;color:var(--mu);font-style:normal}.row b{font-size:19px;font-weight:800;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row span{font-size:13px;font-weight:800;padding:3px 9px;border:1.5px solid rgba(239,230,210,.35);white-space:nowrap}
+.row .n{font-size:14px;font-weight:800;color:var(--mu);font-style:normal}.row b{font-size:19px;font-weight:800;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span{font-size:15px;font-weight:800;padding:3px 9px;border:1.5px solid rgba(239,230,210,.35);white-space:nowrap}
 .row span.k{background:var(--br);border-color:var(--br);color:var(--sm)}.row span.c{background:var(--sh);border-color:var(--sh);color:#fff}
 .row span.g{border-color:var(--bl);color:var(--bl)}.row span.w{border-color:var(--sh);color:#ff9a88}
 .row span.dots{border:0;padding:0;background:none}
 .dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:-1px}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--sh);box-sizing:border-box}.dots i.on{background:var(--sh)}
-.ti{position:absolute;left:48px;right:48px;bottom:24px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#c9bfab;white-space:nowrap;overflow:hidden;height:34px}
-.ti .lb{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--sm);background:var(--br);padding:6px 10px;margin-right:18px;font-style:normal}
+.ti{position:absolute;left:48px;right:48px;bottom:20px;display:flex;align-items:center;font-size:18px;font-weight:700;color:#c9bfab;white-space:nowrap;overflow:hidden;height:34px}
+.ti .lb{font-size:15px;font-weight:800;letter-spacing:.1em;color:var(--sm);background:var(--br);padding:6px 10px;margin-right:18px;font-style:normal}
 .ti span{margin-right:30px}.ti span b{color:var(--mu);font-variant-numeric:tabular-nums;margin-right:8px;font-weight:700}.ti span.d{color:#ff9a88}.ti span:nth-of-type(1){color:var(--kn)}
 /* 夜の始まり・確保・結果 */
 .cover{position:absolute;inset:0;display:none;background:rgba(5,7,12,.72);z-index:5}.cover.on{display:block}
@@ -73,10 +73,12 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #cut.on .stamp{animation:slam .42s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes slam{from{transform:translate(-50%,-50%) rotate(-8deg) scale(2.4);opacity:0}to{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}}
 #cut .who{position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:32px;font-weight:900;letter-spacing:.06em}#cut .who small{display:block;font-size:17px;color:var(--br);margin-top:8px;font-weight:700}
-#result{background:rgba(5,7,12,.86)}
-#result .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;background:var(--kn);color:var(--sm);padding:36px 48px 32px}
-#result .k{font-size:12px;font-weight:800;letter-spacing:.24em;color:#5b5247;border-bottom:2px solid var(--sm);padding-bottom:8px}
-#result h2{font-family:var(--mc);font-size:64px;letter-spacing:.16em;margin:18px 0 6px;font-weight:700}
+#result{background:#05070c}
+#result .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1200px;box-sizing:border-box;background:var(--kn);color:var(--sm);padding:28px 40px 26px}
+#result .two{display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start}
+#rep{display:block;width:720px;height:270px}#result .rl{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#4a4237;margin:0 0 8px}#result .rl b{font-variant-numeric:tabular-nums}
+#result .k{font-size:15px;font-weight:800;letter-spacing:.24em;color:#5b5247;border-bottom:2px solid var(--sm);padding-bottom:8px}
+#result h2{font-family:var(--mc);font-size:56px;letter-spacing:.16em;margin:12px 0 4px;font-weight:700}
 #result .why{font-size:18px;font-weight:700;margin:0 0 18px;color:#4a4237}
 #result table{width:100%;border-collapse:collapse;font-size:17px;font-weight:700}
 #result td{padding:9px 4px;border-top:1px solid #cfc4ad}#result td:last-child{text-align:right}#result td.c{color:var(--sh)}
@@ -87,10 +89,10 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 </style></head><body>
 <div id="stage">
  <section id="lobby" class="scr on">
-  <div class="ttl">マネキンは動かない<small>閉店後の百貨店 ・ テレビの画面</small></div>
+  <div class="ttl">マネキンは動かない<small>閉店後の百貨店</small></div>
   <ol class="how">
    <li>スマホでQRコードを読み取る<small>または右の部屋番号を、参加のページで入れる</small></li>
-   <li>名前を入れて参加する<small>4〜8人。5人以上なら夜警は2人</small></li>
+   <li>名前を入れて参加する<small>2〜8人。5人以上なら夜警は2人</small></li>
    <li>そろったら、だれかのスマホで「始める」<small>夜警は夜ごとに交代します</small></li>
   </ol>
   <div class="card"><div class="k">部屋番号</div><div class="code" id="code">----</div><div class="qr" id="qr"></div><div class="url" id="url"></div></div>
@@ -104,17 +106,17 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
    <div class="clk"><small>開店まで</small><b id="clk">4:00</b><div class="tl"><i id="tlbar"></i><em id="opm"></em><span id="opl">窓が開く</span><em style="left:calc(100% - 2px)"></em><span style="left:100%">開店</span></div></div>
    <div class="score"><small>これまでの夜</small><div>夜警<b id="sg">0</b>―<b id="sm">0</b>マネキン</div></div>
   </div>
-  <svg id="sec" width="840" height="420"></svg>
+  <svg id="sec" width="840" height="440"></svg>
   <div class="side">
    <h3>マネキン<b id="need"></b></h3><div class="rows" id="mrows"></div>
-   <h3 style="margin-top:34px">夜警</h3><div class="rows" id="grows"></div>
+   <h3 style="margin-top:22px">夜警</h3><div class="rows" id="grows"></div>
   </div>
   <div class="ti" id="ti"></div>
  </section>
- <div class="cover on" id="snd" style="cursor:pointer;z-index:9"><div class="box" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center"><h2 style="font-family:var(--mc);font-size:40px;letter-spacing:.2em;margin:0 0 18px;font-weight:600">マネキンは動かない</h2><p style="font-size:20px;font-weight:700;margin:0;color:#c9bfab">画面をクリックして始める</p><p style="font-size:14px;margin:10px 0 0;color:var(--mu)">テレビから音を出すために、最初に1回だけクリックします。あとの進行はスマホで行えます</p></div></div>
+ <div class="cover on" id="snd" style="cursor:pointer;z-index:9;background:#0a0d18"><div class="box" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center"><h2 style="font-family:var(--mc);font-size:40px;letter-spacing:.2em;margin:0 0 18px;font-weight:600">マネキンは動かない</h2><p style="font-size:20px;font-weight:700;margin:0;color:#c9bfab">画面をクリックして始める</p><p style="font-size:14px;margin:10px 0 0;color:var(--mu)">テレビから音を出すために、最初に1回だけクリックします。あとの進行はスマホで行えます</p></div></div>
  <div class="cover" id="intro"><div class="box"><h2 id="introh"></h2><p id="introg"></p><p id="introm"></p><p class="w" id="introw"></p></div></div>
  <div class="cover" id="cut"><i class="bar t"></i><i class="bar b"></i><div class="stamp">確保</div><div class="who" id="cutwho"></div></div>
- <div class="cover" id="result"><div class="box"><div class="k" id="rk"></div><h2 id="rh"></h2><p class="why" id="rwhy"></p><table id="rt"></table><p class="gs" id="rgs"></p>
+ <div class="cover" id="result"><div class="box"><div class="k" id="rk"></div><h2 id="rh"></h2><p class="why" id="rwhy"></p><div class="two"><div><table id="rt"></table></div><div><p class="rl"><span>種明かし:全員の動き(早回し)</span><b id="rclk"></b></p><svg id="rep" viewBox="0 0 720 270"></svg></div></div><p class="gs" id="rgs"></p>
   <div class="bt"><button class="sub" id="lobbyb">参加者を変える</button><button class="go" id="next">次の夜へ</button></div></div></div>
 </div>
 <script>
@@ -215,6 +217,10 @@ window.SFX = SFX;
      pub/dy        毎秒8回の状態(位置・時刻・出来事・お知らせ)
      in/<uid>      スマホからの自分の位置(毎秒10回)
      act/<id>      スマホからの操作(確認・階の移動)。テレビが読んだら消す */
+
+// 遊んでいるあいだ、スマホの画面が自動で消えないようにする(じっと止まるゲームなので、触らない時間が長い)
+window.keepAwake = () => { let L = null, on = false; const go = async () => { if (L || !navigator.wakeLock || document.visibilityState !== 'visible') return; try { L = await navigator.wakeLock.request('screen'); L.addEventListener('release', () => { L = null; }); } catch (e) {} };
+  if (window.__awake) return; window.__awake = 1; go(); document.addEventListener('visibilitychange', go); addEventListener('touchend', go, { passive: true }); addEventListener('click', go); };
 (() => {
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyCUzrL7fYIkwI9ZViLuYzEGQnTmeActHL4',
@@ -244,7 +250,10 @@ async function fbOpen(room) {
     get: p => D.get(r(p)).then(s => s.val()),
     on: (p, cb) => D.onValue(r(p), s => cb(s.val())),
     onAdd: (p, cb) => D.onChildAdded(r(p), s => cb(s.key, s.val())),
-    onDrop: (p, v) => D.onDisconnect(r(p)).set(v) };
+    // つながっているかの印:切れたら players/<uid>/off に時刻が入り、つながり直すと消える。印のある人は次の夜の人数に入れない
+    presence: () => { const o = r('players/' + uid + '/off'), me = r('players/' + uid + '/name'); let live = false;
+      D.onValue(o, s => { if (live && s.exists()) D.remove(o).catch(() => {}); });   // 前のページの切断が遅れて届いても、いまつながっていれば消す
+      D.onValue(D.ref(db, '.info/connected'), async s => { live = !!s.val(); if (!live) return; try { if (!(await D.get(me)).exists()) return; await D.onDisconnect(o).set(D.serverTimestamp()); await D.remove(o); } catch (e) {} }); } };
 }
 
 // ---- 同じパソコンのタブどうしでつなぐ(試験用) ----
@@ -271,7 +280,7 @@ function localOpen(room) {
     get: p => Promise.resolve(getPath(p)),
     on: (p, cb) => { cb(getPath(p)); subs.push(m => { if (under(m.p, p)) cb(getPath(p)); }); },
     onAdd: (p, cb) => { const now = getPath(p) || {}; for (const k in now) cb(k, now[k]); subs.push(m => { if (m.kind === 'add' && m.p.startsWith(p + '/') && m.v != null) cb(m.p.slice(p.length + 1), m.v); }); },
-    onDrop: () => {} });
+    presence: () => { const u = 'players/' + uid + '/off'; if (getPath('players/' + uid + '/name')) write(u, null, 'set'); addEventListener('pagehide', () => { if (getPath('players/' + uid + '/name')) write(u, Date.now(), 'set'); }); } });
 }
 
 const MQNET = window.MQNET = { open: (room, local) => local ? localOpen(room) : fbOpen(room) };
@@ -311,7 +320,7 @@ const NETC = window.NETC = {
       if (!y.tr && y.f !== FLOOR) { say(`${y.f}階へ移ります`); setTimeout(() => go(y.f), 600); started = true; return; }
       started = true; wait.remove(); if (window.LDV) LDV.set(FLOOR, ''); cb(S); };
     MQNET.open(NI.room, NI.local).then(c => {
-      this.conn = c;
+      this.conn = c; c.presence();
       c.on('meta', v => { meta = v; if (!v) return;
         if (v.night > NI.night && v.assign && v.assign[NI.pid]) { NI.night = v.night; sessionStorage.setItem('mqnet', JSON.stringify(NI)); sessionStorage.removeItem('mqintro'); go(v.assign[NI.pid]); }
         if (v.phase === 'lobby') location.href = 'join.html?r=' + NI.room + (NI.local ? '&local=1' : '') + '&back=1';
@@ -330,7 +339,7 @@ const NETC = window.NETC = {
     const now = performance.now();
     if (this.used !== this.n) {
       const S = this.compose(), y = ST.e.you, arriving = S.e.you.tr && S.e.you.tr.to === this.FLOOR, keep = arriving || (!S.e.you.tr && !S.e.you.out && !S.e.you.back && y && y.f === S.e.you.f && !y.tr);
-      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide, dash: y.dash } : null;
+      const mine = keep ? { x: y.x, z: y.z, face: y.face, mv: y.mv, hide: y.hide } : null;
       for (const k in S) if (k !== 'e') ST[k] = S[k];
       for (const id in S.e) { const nw = S.e[id], cur = ST.e[id];
         if (!cur) { ST.e[id] = nw; continue; }
@@ -346,9 +355,9 @@ const NETC = window.NETC = {
     const c = this.conn, pid = this.NI.pid; let seq = 0;
     setInterval(() => { const S = window.GAME && GAME.st(); if (!S || !c || !window.__READY) return; const y = S.e.you; if (!y || y.out || y.back) return;
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
-      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, d: y.dash ? 1 : 0, n: ++seq }); }, 100); },
+      c.set('in/' + pid, { f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, n: ++seq }); }, 100); },
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
-  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) return; sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
+  intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
 
 /* QRコード(バイト形式・誤り訂正M・型番1〜10)。テレビの参加用に使う。描画は SVG の文字列で返す */
@@ -422,15 +431,17 @@ const FW = 27, FD = 22, FLOOR = 0;
 let ST = null, FX = null;
 const flash = () => {}, captureFx = () => {};
 /*@@CORE_START@@*/
-const W = {"1": {"solid": [[4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[17.15, 0.3, 18.1, 3], [9, 4.6, 11.55, 5.5], [25.6, 18.9, 26.75, 19.7], [25.6, 20.75, 26.75, 21.75], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24, 3.35, 25, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.6, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7]]}]}};
+const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [11.9, 19.55, 12.3, 19.95], [0.12, 17.2, 0.8, 18.6], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 8.1, 15.9, 12.9], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [12.25, 20.8, 14.75, 22], [23.2, 15.7, 25.4, 16.8], [25.9, 15.3, 26.5, 15.9], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.45, 7.05, 4.55, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.3, 6, 9.7, 9.6], [1.7, 9.75, 3.5, 10.15], [6.3, 9.75, 9.7, 10.15], [9.3, 11.8, 9.7, 13.6], [9.3, 18.2, 9.7, 21.4], [18.3, 5.2, 18.7, 11.1], [18.3, 13.5, 18.7, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [19.65, 14.2, 21.55, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.9, 1.5, 1.5, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2, 7.4, 4.2, 9.2], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.9, 23.7, 13.5], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.6, 26.6, 17.6], [24.9, 19.8, 26.2, 21], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[0.25, 2.15, 0.95, 3.05], [0.25, 1.5, 0.75, 2], [26.25, 1.9, 26.75, 3.3], [17.15, 0.3, 18.1, 3], [9, 4.6, 11.55, 5.5], [25.6, 18.9, 26.75, 19.7], [25.6, 20.75, 26.75, 21.75], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9, 0.6, 17.1, 4.6], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [8.1, 0.3, 8.5, 0.8], [11.8, 4.8, 12.2, 5.2], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8, 13.8, 12, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 5.7, 11.6, 6.2], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6.2, 8.15, 6.6, 8.45], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [18.4, 0.25, 25, 3], [21.1, 3.05, 22.5, 4.05], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.4, 23.55, 4.4], [24, 3.35, 25, 3.85], [25.7, 19.7, 26.8, 20.75], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 6.7, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.6, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.4, 10.6, 7]]}]}};
 // 遊び方の数値(2026-12-24 確定)
 const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
-const STAM = { max: 100, check: 25, regen: 2, dash: 3, patrol: 15 };
+const STAM = { max: 100, check: 25, regen: 2, patrol: 15 };
 const CHECK_R = 5.0, BOOTH_R = 2.5, CATCH_R = 1.2;
 const ORDER = { first: 20, every: 60, limit: 50, extra: 20, radius: 2.2 };
 const OPEN_AT = 90;   // 最初の90秒はショーウィンドウに戻れない
 const ITEMS = ['帽子', 'ハンドバッグ', 'スカーフ', '手袋', '革靴', '日傘', 'ベルト'];
+const CAMP = { z: 14.5, max: 20, warn: 14 };   // 窓の前の見張りすぎ:1階の正面側(z がこれより大きい所)に合計20秒いると、別の階への巡回指示が出る
+const SEEN = 0.6;   // 光が当たったまま動き続けて、見つかるまでの秒数。0.25では人が止まる前に見つかり、5人以上の夜の7割が窓の開く前に終わっていた
 const TRAVEL = { A: 6, B: 6, E: 4, E1: 4, E2: 4 }, COOL = 25, G_TRAVEL = 1.5;   // 夜警は待ち時間なし(CPUの夜警も1.5秒で着く。人は読み込みの時間だけ)
 // 通り道(全階):[立つ場所, 部屋の内側へ出る向き, 行き先]
 const PS = {
@@ -518,7 +529,7 @@ function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu
   // 持ち物は、始める階とは必ず別の階
   mans.forEach((p, i) => { const e = S.e[p], f = e.f === 2 ? 3 : e.f === 3 ? 2 : (Math.random() < 0.5 ? 2 : 3), q = itemPt(f, used.concat([{ f: e.f, x: e.x, z: e.z }])); used.push({ f, ...q }); e.item = { f, x: q.x, z: q.z, name: names2[i], area: areaName(f, q.x, q.z), got: false }; });
   const gstart = [[1, 13.5, 17.5], [2, 13.5, 11]].map(([f, x, z]) => { for (let r = 0; r < 6; r += 0.25) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blockedAt(f, px, pz, 0.45)) return [f, px, pz]; } return [f, x, z]; });   // 什器に重ならない場所
-  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, dash: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
+  guards.forEach((id, i) => { S.e[id] = { id, r: 'g', f: gstart[i][0], x: gstart[i][1], z: gstart[i][2], face: i ? 0 : Math.PI, mv: false, tr: null, cd: 0, lightOff: 0, miss: 0, instr: null, stam: STAM.max, instrNext: ORDER.first + i * 30,
     cpu: isCpu(id) ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : null }; });
   placeDecoys(S);
   // 出来事:7つから2つ。1つ目は45〜100秒、2つ目は1つ目の45秒以上あと・最後の40秒より前
@@ -584,18 +595,17 @@ function cpuMq(e, dt) {
   if (walkTo(e, p.x, p.z, MQ_SPD, dt) && cdOk(e) && !e.litNow) { e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
 function humanMq(m, t) {   // 通信対戦:人が動かすマネキンの持ち物と帰着(スマホから届いた位置で判定)
   const open = t >= (ST.openAt || OPEN_AT);
-  if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { m.item.got = true; note(m.id, `${m.item.name}を取り戻した!`, false, `次は 1Fの${m.home.side}へ`); }
+  if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { m.item.got = true; note(m.id, `${m.item.name}を取り戻した!`, false, `次は1階の${m.home.side}へ`); }
   const atHome = m.f === 1 && Math.hypot(m.x - m.home.x, m.z - m.home.z) < 0.7;
   if (atHome && !(m.item.got && open)) { if (!m.hm) note(m.id, !m.item.got ? `${m.item.name}を取り戻してから戻れます` : `窓が開くまで あと${Math.ceil((ST.openAt || OPEN_AT) - t)}秒`); m.hm = 1; } else m.hm = 0;
-  if (atHome && m.item.got && open) { arriveHome(m); note(m.id, 'ショーウィンドウに戻りました'); } }
-function arriveHome(e) { SFX.home(); e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}がショーウィンドウに戻りました`); }
+  if (atHome && m.item.got && open) { arriveHome(m); note(m.id, '窓に戻りました'); } }
+function arriveHome(e) { SFX.home(); e.back = true; e.mv = false; e.x = e.home.sx; e.z = e.home.sz; e.face = 0; cap(`${ST.names[e.id]}が窓に戻りました`); }
 function cpuGuard(g, dt) {
   const c = g.cpu;
-  if (!c.sw) c.sw = ST.t + rnd(8, 14); if (ST.t > c.sw) { if (!c.swing) { c.swing = ST.t + 2; c.f0 = g.face; } if (ST.t < c.swing) { g.face = c.f0 + (1 - (c.swing - ST.t) / 2) * Math.PI * 2; g.mv = false; g.dash = false; return; } c.swing = 0; c.sw = ST.t + rnd(8, 14); }
-  // 追跡中のマネキンがいれば速歩きで追う(体力があるあいだ)
+  if (!c.sw) c.sw = ST.t + rnd(8, 14); if (ST.t > c.sw) { if (!c.swing) { c.swing = ST.t + 2; c.f0 = g.face; } if (ST.t < c.swing) { g.face = c.f0 + (1 - (c.swing - ST.t) / 2) * Math.PI * 2; g.mv = false; return; } c.swing = 0; c.sw = ST.t + rnd(8, 14); }
+  // 追跡中のマネキンがいれば、速く歩いて追う(人の夜警と同じく自動。体力は減らない)
   const tgt = ST.mans.map(p => E()[p]).filter(m => free_(m) && m.hide < 0 && m.f === g.f && m.trk >= ST.t).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0];
-  if (tgt) { g.dash = g.stam > 0; walkTo(g, tgt.x, tgt.z, g.dash ? CPU_G_DASH : CPU_G_WALK, dt); return; }
-  g.dash = false;
+  if (tgt) { walkTo(g, tgt.x, tgt.z, CPU_G_DASH, dt); return; }
   // 巡回指示があればそちらへ、なければ見回り(ときどき別の階へ)
   let goal = null;
   if (g.instr) { if (g.f === g.instr.f) goal = g.instr; else { const ps = PS[g.f].filter(q => !passLock(q.k) && q.to.some(([tf]) => Math.abs(tf - g.instr.f) < Math.abs(g.f - g.instr.f)));
@@ -651,10 +661,10 @@ function checkBooth(g, i) {
 function capture(g, m, how) { SFX.capture(); m.out = true; m.mv = false; m.hide = -1; m.caughtAt = ST.t; m.by = g.id; m.how = how;
   if (ST.youFloor && window.__MQUI) captureFx(g, m, how); else cap(`${ST.names[m.id]}が捕まった(${m.f}F・${{ 確認: '確かめられた', 試着室: '試着室で', 追跡: '追いつかれた' }[how] || how})`, true, '', { c: m.id, b: g.id }); }
 const S_NET = () => ST && ST.net;   // テレビでは巡回指示の音を鳴らさない(夜警の動きが分かってしまうため)
-function issueInstr(g) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
+function issueInstr(g, camp) { const cand = g.f === 2 ? [1, 3] : [2], f = pick(cand),   // となりの階(2階からは上下どちらか)
   a = pick(AREAS[f]), pt = freePt(f, a);
   const lim = ORDER.limit + (g.miss >= 1 ? ORDER.extra : 0);   // 始末書のあとは、ライトが消えていた分も含めて20秒延ばす
-  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + lim, limit: lim, ext: lim > ORDER.limit }; if (!S_NET()) SFX.chime(); if (!g.cpu) note(g.id, lim > ORDER.limit ? `巡回指示 ${lim}秒` : '巡回指示', false, `${f}F ${a[0]} ・ ${lim > ORDER.limit ? '始末書のため20秒延長' : `${lim}秒以内`}`); else cap(`巡回指示:${f}階 ${a[0]}(${lim}秒以内)`, false, g.id); }
+  g.instr = { f, area: a[0], x: pt.x, z: pt.z, deadline: ST.t + lim, limit: lim, ext: lim > ORDER.limit }; if (!S_NET()) SFX.chime(); if (!g.cpu) note(g.id, camp ? '窓の前に居すぎ。巡回指示' : lim > ORDER.limit ? `巡回指示 ${lim}秒` : '巡回指示', false, `${f}F ${a[0]}　${lim > ORDER.limit ? '始末書のため20秒延長' : `${lim}秒以内`}`); else cap(`巡回指示:${f}階 ${a[0]}(${lim}秒以内)`, false, g.id); }
 // 出来事
 function startEvent(k) {
   const SF = { lights: 'lights', esc: 'esc', quake: 'quake', thunder: 'thunder', buzzer: 'buzzer', lock: 'lock', remodel: 'remodel' }; if (SF[k]) SFX[SF[k]]();
@@ -669,7 +679,7 @@ function startEvent(k) {
   else if (k === 'remodel') { const taken = new Set(S.mans.map(p => S.e[p]).filter(m => m.back).map(m => m.home.i).concat(S.dec[1].filter(d => d.slot != null).map(d => d.slot)));
     let pool = shuf(okSlots().filter(s => !taken.has(s.i)));
     for (const m of S.mans.map(p => S.e[p]).filter(q => !q.out && !q.back)) { const ns = pool.find(s => s.i !== m.home.i) || pool[0]; if (!ns) break; pool = pool.filter(s => s !== ns); m.home = ns; if (m.cpu) m.cpu.path = null; }
-    cap('ショーウィンドウの模様替え。戻り先が変わりました', true); } }
+    cap('ショーウィンドウの模様替え。戻る窓が変わりました', true); } }
 function step(dt) {
   const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
   if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT && (Math.ceil(NIGHT - t) === 30 || NIGHT - t <= 10)) SFX.tick(Math.ceil(NIGHT - t));
@@ -681,11 +691,16 @@ function step(dt) {
     if (t >= q.t) { q.done = true; startEvent(q.k); } }
   const gs = S.guards.map(id => S.e[id]);
   for (const g of gs) if (t >= g.instrNext) { issueInstr(g); g.instrNext = t + ORDER.every; }
+  // 窓の前の見張りすぎ:窓が開く20秒前から数える。離れると同じ速さで減る(少し離れて戻るだけでは消えない)
+  for (const g of gs) { const c0 = g.camp || 0, at = g.f === 1 && !g.tr && g.z > CAMP.z && t >= (S.openAt || OPEN_AT) - CAMP.max;
+    if (g.instr) { g.camp = 0; continue; } g.camp = Math.max(0, c0 + (at ? dt : -dt));
+    if (at && c0 < CAMP.warn && g.camp >= CAMP.warn && !g.cpu) note(g.id, '窓の前に居すぎ', true, '離れないと巡回指示が出る');
+    if (g.camp >= CAMP.max) { g.camp = 0; issueInstr(g, true); g.instrNext = t + ORDER.every; } }
   for (const p of S.mans) { const m = S.e[p]; if (m.cpu && free_(m)) cpuMq(m, dt); }
   for (const g of gs) if (g.cpu && !g.tr) cpuGuard(g, dt);
   for (const g of gs) {
-    // 体力:歩いている間だけ回復、速歩きのあいだは減る
-    if (!g.tr) { if (g.mv && g.dash && g.stam > 0) g.stam = Math.max(0, g.stam - STAM.dash * dt); else if (g.mv) g.stam = Math.min(STAM.max, g.stam + STAM.regen * dt); }
+    // 体力:像の確認で減り、歩いている間だけ回復する
+    if (!g.tr) { if (g.mv) g.stam = Math.min(STAM.max, g.stam + STAM.regen * dt); }
     // 巡回(夜警ごとに別々の指示)
     if (g.instr && !g.tr && g.f === g.instr.f && Math.hypot(g.x - g.instr.x, g.z - g.instr.z) < ORDER.radius) { cap(`巡回完了。缶コーヒーをひと口(体力+${STAM.patrol})`, false, g.id); g.stam = Math.min(STAM.max, g.stam + STAM.patrol); g.instr = null; g.instrNext = t + ORDER.every - ORDER.limit + rnd(-5, 5); }
     if (g.instr && t > g.instr.deadline) { g.instr = null; g.miss++; g.instrNext = t + ORDER.every - ORDER.limit;
@@ -697,12 +712,12 @@ function step(dt) {
   const quake = S.ev.quake > t;
   for (const p of S.mans) { const m = S.e[p]; if (!free_(m)) continue;
     const lit = gs.some(g => lightCovers(g, m)); m.litNow = lit;
-    if (lit && m.mv && !quake) { m.lit += dt; if (m.lit > 0.25) { if (m.trk < t) cap('見つかった。逃げろ', true, m.id); m.trk = t + TRACK; } } else m.lit = 0;
+    if (lit && m.mv && !quake) { m.lit += dt; if (m.lit > SEEN) { if (m.trk < t) cap('見つかった。逃げろ', true, m.id); m.trk = t + TRACK; } } else m.lit = 0;
     for (const g of gs) if (free_(m) && !g.tr && m.trk >= t && m.hide < 0 && m.f === g.f && Math.hypot(m.x - g.x, m.z - g.z) < CATCH_R) capture(g, m, '追跡'); }
   // 勝敗(戻れたマネキンが半数以上でマネキン陣営の勝ち)
   const alive = S.mans.filter(p => !S.e[p].out), back = S.mans.filter(p => S.e[p].back).length;
   if (!alive.length) return endNight('g', 'マネキンが全員捕まりました');
-  if (back >= S.need && alive.every(p => S.e[p].back)) return endNight('m', alive.length === S.mans.length ? '全員がショーウィンドウに戻りました' : '残ったマネキンが全員戻りました');
+  if (back >= S.need && alive.every(p => S.e[p].back)) return endNight('m', alive.length === S.mans.length ? '全員が窓に戻りました' : '残ったマネキンが全員戻りました');
   if (back + alive.filter(p => !S.e[p].back).length < S.need) return endNight('g', '戻れるマネキンが足りなくなりました');
   if (t >= NIGHT) return back >= S.need ? endNight('m', `開店。${back}体が戻りました`) : endNight('g', `開店。戻れたのは${back}体でした`); }
 function endNight(w, why) { ST.end = { w, why }; SFX.end(w); cap(why, true); }
@@ -723,10 +738,12 @@ let conn = null, ROOM = '', players = {}, night = 0, score = { g: 0, m: 0 }, INP
 
 /* ---- 部屋を作る ---- */
 async function makeRoom() {
+  let old = ''; try { old = sessionStorage.getItem('mqroom') || ''; } catch (e) {}   // 読み込み直しても、同じ部屋番号に戻る
   for (let i = 0; i < 10; i++) {
-    const code = String(1000 + Math.floor(Math.random() * 9000)), c = await MQNET.open(code, LOCAL), m = await c.get('meta');
+    const code = i === 0 && old ? old : String(1000 + Math.floor(Math.random() * 9000)), c = await MQNET.open(code, LOCAL), m = await c.get('meta');
     if (m && m.host !== c.uid) continue;
     await c.set('meta', { host: c.uid, phase: 'lobby', night: 0, t: Date.now() });
+    try { sessionStorage.setItem('mqroom', code); score = JSON.parse(sessionStorage.getItem('mqscore') || 'null') || score; } catch (e) {}
     return [code, c]; }
   throw new Error('部屋を作れませんでした'); }
 function joinUrl() { const u = new URL('join.html', location.href); u.searchParams.set('r', ROOM); if (LOCAL) u.searchParams.set('local', '1'); return u.href; }
@@ -738,7 +755,7 @@ function lobbyView() {
   $('plist').innerHTML = li.join('');
   $('note').textContent = n < 2 ? '2人以上で始められます' : n > 8 ? '8人までです' : `この人数では、夜警${n >= 5 ? 2 : 1}人とマネキン${n - (n >= 5 ? 2 : 1)}体`;
   $('start').disabled = !H.length || n < 2 || n > 8; }
-const humans = () => Object.keys(players).filter(u => players[u] && players[u].name).sort((a, b) => (players[a].t || 0) - (players[b].t || 0));
+const humans = () => Object.keys(players).filter(u => players[u] && players[u].name && !players[u].off).sort((a, b) => (players[a].t || 0) - (players[b].t || 0));
 
 /* ---- 夜を始める ---- */
 async function startNight() {
@@ -751,13 +768,13 @@ async function startNight() {
   const assign = {}; for (const u of H) assign[u] = ST.e[u].f;
   await conn.set('pub/st', MQNET.pack(ST, ['night', 'names', 'guards', 'guard', 'mans', 'need', 'dec']));
   sendDy(); await conn.update('meta', { phase: 'night', night, assign, t: Date.now() });
-  show('game'); $('result').classList.remove('on'); drawSection(true);
-  $('nightl').textContent = `第${night}夜 ・ 夜警${guards.length} / マネキン${ST.mans.length}`;
+  $('snd').classList.remove('on'); show('game'); $('result').classList.remove('on'); drawSection(true);
+  $('nightl').textContent = `第${night}夜　夜警${guards.length}人・マネキン${ST.mans.length}体`;
   $('introh').textContent = `第${night}夜`; $('introg').innerHTML = `夜警 ${guards.map(g => `<b>${esc(names[g])}</b>`).join('')}`; $('introm').innerHTML = `マネキン ${ST.mans.map(m => `<b>${esc(names[m])}</b>`).join('')}`;
-  $('intro').classList.add('on'); ST.pause = 1e9; WAIT = { t0: performance.now(), H }; READ = new Set(); endShown = false; }
+  $('intro').classList.add('on'); ST.pause = 1e9; WAIT = { t0: performance.now(), H }; READ = new Set(); GONE = {}; REC = []; repOff(); endShown = false; }
 
 /* ---- 毎コマの計算 ---- */
-let last = performance.now(), lastSend = 0, endShown = false, WAIT = null, READ = new Set();
+let last = performance.now(), lastSend = 0, endShown = false, WAIT = null, READ = new Set(), GONE = {};
 function applyInputs() { const now = performance.now();
   for (const u in INP) { const e = ST.e[u], v = INP[u]; if (!e || !v) continue;
     if (!seen[u] || seen[u].n !== v.n) seen[u] = { n: v.n, at: now };
@@ -766,7 +783,7 @@ function applyInputs() { const now = performance.now();
     seen[u].on = true;
     const fresh = now - seen[u].at < 1500;
     e.x = v.x; e.z = v.z; e.face = v.a; e.mv = !!v.m && fresh;
-    if (e.r === 'm') e.hide = v.h ?? -1; else e.dash = !!v.d; } }
+    if (e.r === 'm') e.hide = v.h ?? -1; } }
 function processActs() {
   while (ACTQ.length) { const a = ACTQ.shift(), e = ST.e[a.u]; if (!e || e.cpu || ST.end) continue;
     if (a.a === 'tr') { if (e.tr || e.out || e.back) continue; e.tr = { to: a.f, k: a.k, t0: ST.t, dur: e.r === 'g' ? G_TRAVEL : (TRAVEL[a.k] || 5) }; e.mv = false; e.hide = -1; continue; }
@@ -782,16 +799,17 @@ function loop() {
   if (!ST) return;
   applyInputs(); processActs();
   // 全員のスマホが読み込みを終え、案内を読んで画面をタップしたら、3秒数えて始める(最長120秒で打ち切り)
-  if (WAIT) { const ld = WAIT.H.filter(u => seen[u] && seen[u].on).length, rd = WAIT.H.filter(u => READ.has(u)).length, all = rd >= WAIT.H.length, late = now - WAIT.t0 > 120000;
-    WAIT.rd = [rd, WAIT.H.length];
-    $('introw').textContent = all ? 'まもなく始まります' : late ? 'そろわない人を待たずに始めます' : ld < WAIT.H.length ? `スマホの準備を待っています ${ld} / ${WAIT.H.length}` : `説明を読んでいます ${rd} / ${WAIT.H.length}`;
+  if (WAIT) { for (const u of WAIT.H) { if (players[u] && !players[u].off) delete GONE[u]; else GONE[u] = GONE[u] || now; }   // 20秒以上切れている人は待たない
+    const H = WAIT.H.filter(u => !GONE[u] || now - GONE[u] < 20000), ld = H.filter(u => seen[u] && seen[u].on).length, rd = H.filter(u => READ.has(u)).length, all = H.length > 0 && rd >= H.length, late = now - WAIT.t0 > 120000;
+    WAIT.rd = [rd, H.length];
+    $('introw').textContent = all ? 'まもなく始まります' : late ? 'そろわない人を待たずに始めます' : ld < H.length ? `スマホの準備を待っています ${ld} / ${H.length}` : `説明を読んでいます ${rd} / ${H.length}`;
     if (all || late) { WAIT = null; ST.pause = 3; setTimeout(() => { $('intro').classList.remove('on'); SFX.start(); }, 3000); } }
   if (!WAIT && ST.pause > 0 && ST.pause < 4) $('introw').textContent = `${Math.ceil(ST.pause)}秒後に始まります`;
-  if (ST.pause > 0) ST.pause -= dt; else if (!ST.end) step(dt);
+  if (ST.pause > 0) ST.pause -= dt; else if (!ST.end) { step(dt); record(); }
   // 足音は鳴らさない(音はここぞというときだけ)
   if (now - lastSend > 125) { lastSend = now; sendDy(); }
   render(dt);
-  if (ST.end && !endShown) { endShown = true; score[ST.end.w]++; setTimeout(showResult, 2600); } }
+  if (ST.end && !endShown) { endShown = true; score[ST.end.w]++; try { sessionStorage.setItem('mqscore', JSON.stringify(score)); } catch (e) {} setTimeout(showResult, 2600); } }
 
 /* ---- テレビの表示 ---- */
 let capQ = [], capT = 0, seenOut = {}, tiKey = '';
@@ -806,11 +824,11 @@ function render(dt) {
   $('grows').innerHTML = S.guards.map((p, i) => { const g = S.e[p], dots = `<span class="dots"><i class="${g.miss >= 1 ? 'on' : ''}"></i><i class="${g.miss >= 2 ? 'on' : ''}"></i></span>`;
     const st = t < g.lightOff ? `<span class="w">始末書 消灯中${dots}</span>` : g.instr ? `<span class="g">巡回中 あと${Math.max(0, Math.ceil(g.instr.deadline - t))}秒</span>` : g.miss ? `<span>始末書${dots}</span>` : '<span>見回り</span>';
     return `<div class="row"><i class="n">${'AB'[i]}</i><b>${esc(S.names[p])}</b>${st}</div>`; }).join('');
-  const pub = S.log.filter(l => !l.w && !/^あなた/.test(l.s)).slice(-4).reverse(), key = pub.map(l => l.n).join(',');
+  const pub = S.log.filter(l => !l.w && !/^あなた/.test(l.s)).slice(-3).reverse(), key = pub.map(l => l.n).join(',');
   if (key !== tiKey) { tiKey = key; $('ti').innerHTML = '<i class="lb">館内放送</i>' + pub.map(l => `<span class="${l.d ? 'd' : ''}"><b>${mmss(l.t)}</b>${esc(l.s)}</span>`).join(''); }
   for (const p of S.mans) { const m = S.e[p]; if (m.out && !seenOut[p]) { seenOut[p] = 1; capQ.push(m); } }
   if (capQ.length && performance.now() > capT) { const m = capQ.shift(); capT = performance.now() + 3000;
-    $('cutwho').innerHTML = `No.${m.no} ${esc(S.names[m.id])}<small>${m.f}F ・ ${{ 確認: '夜警に確かめられた', 試着室: '試着室のカーテンを開けられた', 追跡: '光の中で動いて、追いつかれた' }[m.how] || ''}</small>`;
+    $('cutwho').innerHTML = `No.${m.no} ${esc(S.names[m.id])}<small>${m.f}F　${{ 確認: '夜警に確かめられた', 試着室: '試着室のカーテンを開けられた', 追跡: '光の中で動いて、追いつかれた' }[m.how] || ''}</small>`;
     const c = $('cut'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 2800); SFX.stamp(); }
   secT -= dt; if (secT <= 0) { secT = 0.25; drawSection(false); } }
 
@@ -827,14 +845,14 @@ function drawSection() {
   for (const f of [1, 2, 3]) {
     const x0 = PX(f), y0 = PY, w = PW * K, d = PD * K;
     el('text', { x: x0, y: y0 - 30, fill: C.br, 'font-size': 30, 'font-weight': 900 }, f + 'F');
-    el('text', { x: x0 + 44, y: y0 - 31, fill: '#8a8370', 'font-size': 11.5, 'letter-spacing': '.1em', 'font-family': 'Hiragino Mincho ProN, Noto Serif JP, serif' }, FNAME[f]);
+    el('text', { x: x0 + 44, y: y0 - 31, fill: '#b9b09c', 'font-size': 15, 'letter-spacing': '.04em', 'font-family': 'Hiragino Mincho ProN, Noto Serif JP, serif' }, FNAME[f]);
     // 売り場の什器(うすく)
     for (const [a, b, c, e] of W[f].solid) { if (c - a > 20 || e - b > 18) continue; el('rect', { x: px(f, a).toFixed(1), y: py(b).toFixed(1), width: ((c - a) * K).toFixed(1), height: ((e - b) * K).toFixed(1), fill: 'rgba(239,230,210,.06)' }); }
     // 外壁と正面(下が正面・ショーウィンドウ側)
     const bz = buzz.includes(f);
     el('rect', { x: x0, y: y0, width: w, height: d, fill: bz ? 'rgba(210,65,47,.08)' : 'none', stroke: bz ? C.red : C.wall, 'stroke-width': bz ? 2 : 1.5, 'stroke-dasharray': bz ? '6 4' : 'none' });
-    el('text', { x: x0 + w / 2, y: y0 + d + 16, 'text-anchor': 'middle', fill: '#6f6656', 'font-size': 10.5, 'font-weight': 700 }, '正面(ショーウィンドウ側)');
-    if (bz) el('text', { x: x0 + w / 2, y: y0 + d / 2 + 5, 'text-anchor': 'middle', fill: C.red, 'font-size': 14, 'font-weight': 800 }, '防犯ブザー この階で動きあり');
+    if (f === 1) el('text', { x: x0 + w / 2, y: y0 + d + 19, 'text-anchor': 'middle', fill: '#b9b09c', 'font-size': 14, 'font-weight': 700 }, 'マネキンが戻る窓');
+    if (bz) el('text', { x: x0 + w / 2, y: y0 + d / 2 + 5, 'text-anchor': 'middle', fill: C.red, 'font-size': 17, 'font-weight': 800 }, 'この階で動きあり');
     // 1階のショーウィンドウ:戻ったマネキンの窓に番号
     if (f === 1) { const backAt = {}; for (const p of S.mans) { const e = S.e[p]; if (e.back) backAt[e.home.i] = e.no; }
       SLOTS.forEach((sl, i) => { const on = backAt[i] != null; el('rect', { x: (px(1, sl.x) - 4).toFixed(1), y: (py(20.9) - 4).toFixed(1), width: 8, height: 8, fill: on ? C.br : 'none', stroke: on ? C.br : 'rgba(138,111,62,.8)', 'stroke-width': 1 });
@@ -846,27 +864,53 @@ function drawSection() {
       else { el('rect', { x: (cx - 7).toFixed(1), y: (cy - 7).toFixed(1), width: 14, height: 14, fill: st === 'ok' ? 'rgba(239,230,210,.15)' : C.red, stroke: col, 'stroke-width': 1.5 });
         for (let k = 0; k < 3; k++) el('line', { x1: (cx - 5).toFixed(1), y1: (cy - 3 + k * 3).toFixed(1), x2: (cx + 5).toFixed(1), y2: (cy - 3 + k * 3).toFixed(1), stroke: st === 'ok' ? C.ok : '#fff', 'stroke-width': 1 }); }
       // 行き先の階を書く(種類は形で分かる):例「3Fへ」「1Fへ 停止」
-      const lab = p.to.map(([tf]) => tf + 'Fへ').join('・') + (st === 'lock' ? ' 施錠' : st === 'stop' ? ' 停止' : '');
-      el('text', { x: cx.toFixed(1), y: (cy + 21).toFixed(1), 'text-anchor': 'middle', fill: col, 'font-size': 11, 'font-weight': 800 }, lab); } }
-  // 階どうしのつながり(どの通り道がどの階へ行けるか)。止まっている・施錠中は赤い点線
-  const done = new Set();
-  for (const f of [1, 2, 3]) for (const p of PS[f]) for (const [tf, tk] of p.to) { const key = [f + p.k, tf + tk].sort().join('-'); if (done.has(key)) continue; done.add(key);
-    const q = PS[tf].find(r => r.k === tk); if (!q) continue; const st = state(p.k), ax = px(f, p.x), ay = py(p.z), bx = px(tf, q.x), by = py(q.z), low = p.z > PD / 2 && q.z > PD / 2, my = low ? PY + PD * K + 44 : PY - 14, o = low ? 8 : -8;   // 正面側どうしは下を回す
-    el('path', { d: `M${ax.toFixed(1)} ${(ay + o).toFixed(1)} C${ax.toFixed(1)} ${my} ${bx.toFixed(1)} ${my} ${bx.toFixed(1)} ${(by + o).toFixed(1)}`, fill: 'none', stroke: st === 'ok' ? 'rgba(217,179,106,.55)' : C.red, 'stroke-width': 1.5, 'stroke-dasharray': st === 'ok' ? 'none' : '4 4' }); }
-  const ly = PY + PD * K + 70;
-  el('rect', { x: 470, y: ly - 11, width: 12, height: 12, fill: 'none', stroke: C.ok, 'stroke-width': 1.5 }); el('text', { x: 488, y: ly, fill: '#8a8370', 'font-size': 11.5, 'font-weight': 700 }, '階段');
-  el('rect', { x: 530, y: ly - 10, width: 16, height: 10, fill: 'none', stroke: C.ok, 'stroke-width': 1.5 }); el('text', { x: 552, y: ly, fill: '#8a8370', 'font-size': 11.5, 'font-weight': 700 }, 'エスカレーター');
-  [['#d9b36a', '戻ったマネキン'], ['#d2412f', '停止・施錠・動きあり']].forEach(([c, s2], i) => { el('rect', { x: 4 + i * 150, y: ly - 8, width: 12, height: 8, fill: c }); el('text', { x: 22 + i * 150, y: ly, fill: '#8a8370', 'font-size': 11.5, 'font-weight': 700 }, s2); });
-  el('line', { x1: 304, y1: ly - 4, x2: 324, y2: ly - 4, stroke: 'rgba(217,179,106,.55)', 'stroke-width': 1.5 }); el('text', { x: 330, y: ly, fill: '#8a8370', 'font-size': 11.5, 'font-weight': 700 }, '行き来できる階');
-  el('text', { x: PX(3) + PW * K, y: ly + 22, 'text-anchor': 'end', fill: '#8a8370', 'font-size': 11.5, 'font-weight': 700 }, '人の位置は表示しません');
+      const no = p.k === 'A' ? 1 : p.k === 'B' ? 3 : (f === 3 || p.k === 'E2') ? 2 : 4, lab = p.to.map(([tf]) => tf + 'Fへ').join('・');
+const rt = p.x > PW - 6, dx = rt ? -21 : 21, un = f === 2 && (p.k === 'E1' || p.k === 'B');   // 2階の奥は印が並ぶので、行き先を下に書く
+      el('circle', { cx: (cx + dx).toFixed(1), cy: cy.toFixed(1), r: 10, fill: st === 'ok' ? C.br : C.red });
+      el('text', { x: (cx + dx).toFixed(1), y: (cy + 5).toFixed(1), 'text-anchor': 'middle', fill: '#14110d', 'font-size': 14, 'font-weight': 900 }, String(no));
+      el('text', { x: (un ? cx + (rt ? 7 : -9) : cx + dx * 1.72).toFixed(1), y: (cy + (un ? 26 : 5)).toFixed(1), 'text-anchor': rt ? 'end' : 'start', fill: col, 'font-size': 14, 'font-weight': 800 }, lab); } }
+  // 階どうしのつながり:同じ番号の印どうしが行き来できる。平面図の下に、番号ごとの札を並べる
+  const LINKS = [{ n: 1, k: 'A', name: '左手前の階段', a: 2, b: 3 }, { n: 2, k: 'E', name: 'エスカレーター', a: 2, b: 3 }, { n: 3, k: 'B', name: '右奥の階段', a: 1, b: 2 }, { n: 4, k: 'E', name: 'エスカレーター', a: 1, b: 2 }];
+  const cardY = PY + PD * K + 34;
+  // 札は横一列:左に1F-2F(③④)、右に2F-3F(①②)
+  [2, 3, 0, 1].forEach((li, j) => { const L = LINKS[li], st = L.k === 'E' ? (escStop ? 'stop' : 'ok') : (lockK === L.k ? 'lock' : 'ok'), bad = st !== 'ok';
+    const tot = PX(3) + PW * K - 4, w = (tot - 3 * 8 - 8) / 4, hh = 58, x = 4 + j * (w + 8) + (j >= 2 ? 8 : 0), y = cardY;   // 札の列は平面図と同じ幅
+    el('rect', { x, y, width: w, height: hh, fill: bad ? 'rgba(210,65,47,.18)' : 'rgba(239,230,210,.06)', stroke: bad ? C.red : 'rgba(239,230,210,.35)', 'stroke-width': 1.2 });
+    el('circle', { cx: x + 20, cy: y + hh / 2, r: 11, fill: bad ? C.red : C.br }); el('text', { x: x + 20, y: y + hh / 2 + 5, 'text-anchor': 'middle', fill: '#14110d', 'font-size': 14, 'font-weight': 900 }, String(L.n));
+    el('text', { x: x + 40, y: y + 25, fill: bad ? '#ff9a88' : C.wall, 'font-size': 16, 'font-weight': 800 }, L.name);
+    el('text', { x: x + 40, y: y + 46, fill: bad ? '#ff9a88' : '#c9bfab', 'font-size': 15, 'font-weight': 700 }, `${L.a}F⇄${L.b}F　${st === 'lock' ? '施錠中' : st === 'stop' ? '停止中' : '通れる'}`); });
+  el('text', { x: 4, y: PY + PD * K + 118, fill: '#b9b09c', 'font-size': 15, 'font-weight': 700 }, '同じ番号の場所どうしで行き来できます。人の位置は表示しません');
   $('sec').innerHTML = h.join(''); }
 
+/* 種明かし:夜のあいだの全員の位置を0.5秒ごとに記録し、結果の画面で早回しにして見せる(夜のあいだは誰にも見せない) */
+let REC = [], repT = 0;
+function record() { const t = ST.t; if (REC.length && t - REC[REC.length - 1].t < 0.5 && !ST.end) return; const p = {};
+  for (const id in ST.e) { const e = ST.e[id]; p[id] = [e.tr ? 0 : e.f, e.x, e.z, e.out ? 2 : e.back ? 3 : 0, e.face]; } REC.push({ t, p }); }
+function repOff() { cancelAnimationFrame(repT); repT = 0; }
+function replay() {
+  repOff(); if (REC.length < 2) return; const S = ST, R = REC, k = 8.2, gap = 24, ox = f => 2 + (f - 1) * (PW * k + gap), oy = 34, X = (f, x) => ox(f) + x * k, Z = z => oy + z * k, INK = '#14110d', out = [];
+  for (const f of [1, 2, 3]) { out.push(`<text x="${ox(f)}" y="22" font-size="20" font-weight="900" fill="${INK}">${f}F</text>`);
+    for (const [a, b, c, d] of W[f].solid) if (c - a <= 20 && d - b <= 18) out.push(`<rect x="${X(f, a).toFixed(1)}" y="${Z(b).toFixed(1)}" width="${((c - a) * k).toFixed(1)}" height="${((d - b) * k).toFixed(1)}" fill="#d9cfb8"/>`);
+    out.push(`<rect x="${ox(f)}" y="${oy}" width="${PW * k}" height="${PD * k}" fill="none" stroke="${INK}" stroke-width="1.5"/>`); }
+  const ids = [...S.guards, ...S.mans];
+  for (const id of ids) { const g = S.guards.includes(id), lab = g ? 'AB'[S.guards.indexOf(id)] : S.e[id].no;
+    out.push(`<g data-i="${esc(id)}">${g ? '<path d="M0 0L-33 57A66 66 0 0 0 33 57Z" fill="#d9b36a" opacity=".55"/>' : ''}<circle r="9" fill="${g ? '#2b4470' : INK}"/><text y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#efe6d2">${lab}</text></g>`); }
+  out.push(`<text x="2" y="${oy + PD * k + 24}" font-size="15" font-weight="700" fill="#4a4237">数字はマネキン、AとBは夜警。赤は捕まった場所</text>`);
+  $('rep').innerHTML = out.join(''); const gs = [...$('rep').querySelectorAll('g')], end = R[R.length - 1].t, SP = Math.max(8, end / 14); let i = 0, t0 = performance.now();
+  const fr = now => { if (!$('result').classList.contains('on')) { repT = 0; return; }
+    let t = (now - t0) / 1000 * SP; if (t > end + SP * 2.5) { t0 = now; t = 0; i = 0; } t = Math.min(t, end);
+    while (i < R.length - 2 && R[i + 1].t <= t) i++; const a = R[i], b = R[i + 1], q = Math.max(0, Math.min(1, (t - a.t) / Math.max(0.01, b.t - a.t)));
+    $('rclk').textContent = '開店まで ' + mmss(Math.ceil(NIGHT - t));
+    gs.forEach((g, n) => { const u = a.p[ids[n]], v = b.p[ids[n]], w = u[0] === v[0] && u[0] ? q : 0; if (!u[0]) { g.style.display = 'none'; return; } g.style.display = '';
+      const x = u[1] + (v[1] - u[1]) * w, z = u[2] + (v[2] - u[2]) * w; g.setAttribute('transform', `translate(${X(u[0], x).toFixed(1)} ${Z(z).toFixed(1)})`);
+      if (n < S.guards.length) g.firstChild.setAttribute('transform', `rotate(${(-u[4] * 180 / Math.PI).toFixed(0)})`); else g.querySelector('circle').setAttribute('fill', u[3] === 2 ? '#d2412f' : INK); });
+    repT = requestAnimationFrame(fr); }; repT = requestAnimationFrame(fr); }
 function showResult() {
-  const S = ST; $('rk').textContent = `第${S.night}夜の記録 ・ ${Math.floor(S.t / 60)}分${Math.floor(S.t % 60)}秒`;
+  const S = ST; $('rk').textContent = `第${S.night}夜の記録　${Math.floor(S.t / 60)}分${Math.floor(S.t % 60)}秒`;
   $('rh').textContent = S.end.w === 'm' ? 'マネキンの勝ち' : '夜警の勝ち'; $('rwhy').textContent = S.end.why;
   $('rt').innerHTML = S.mans.map(p => { const e = S.e[p]; return `<tr><td>No.${e.no} ${esc(S.names[p])}</td><td class="${e.out ? 'c' : ''}">${e.back ? '戻った' : e.out ? '捕まった' : '戻れなかった'}</td></tr>`; }).join('');
-  $('rgs').textContent = `夜警:${S.guards.map(g => S.names[g]).join('、')}  これまで 夜警${score.g}勝 ・ マネキン${score.m}勝`;
-  $('result').classList.add('on'); conn.update('meta', { phase: 'result' }).catch(() => {}); $('next').focus(); }
+  $('rgs').textContent = `夜警:${S.guards.map(g => S.names[g]).join('、')}　これまで 夜警${score.g}勝・マネキン${score.m}勝`;
+  $('result').classList.add('on'); replay(); conn.update('meta', { phase: 'result' }).catch(() => {}); $('next').focus(); }
 // 進行はスマホの操作だけでできる(テレビ側でも押せる)
 let ctlT = 0;
 function control(a, u) { if (performance.now() < ctlT || !players[u] && u !== 'tv') return; ctlT = performance.now() + 2500;
@@ -888,7 +932,7 @@ $('snd').onclick = () => { $('snd').classList.remove('on'); try { SFX.ding(); } 
   conn.on('in', v => { INP = v || {}; });
   conn.onAdd('act', (k, v) => { conn.remove('act/' + k).catch(() => {}); if (!v) return;
     if (v.a === 'start' || v.a === 'next' || v.a === 'lobby') { control(v.a, v.u); return; } if (v.a === 'read') { READ.add(v.u); return; } ACTQ.push(v); });
-  setInterval(loop, 50); lobbyView();
+  keepAwake(); setInterval(loop, 50); lobbyView();
 })();
 </script>
 </body></html>
