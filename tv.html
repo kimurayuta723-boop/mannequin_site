@@ -113,6 +113,11 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 .snt p[lang],#lobby .ttl small[lang]{font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Noto Serif JP',serif;letter-spacing:.06em;font-weight:400}
 #lobby .ttl small[lang]{font-size:20px;color:#c9bfab}#lobby .ppl li.empty{color:#7d86a6}
 #lobby .go{height:64px;padding-top:0;padding-bottom:0}
+/* 全画面:受付と最初の画面ではいつも見える所に、夜のあいだはマウスを動かしたときだけ右下に出す */
+.fsb{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;letter-spacing:0}.fsb svg{width:18px;height:18px;flex:none}#lobby .fsb{height:64px;padding:0 24px;margin-right:-12px}#snd .fsb{right:162px;font-family:var(--gt);line-height:normal}
+#fsg{position:absolute;right:48px;bottom:16px;z-index:8;font-size:18px;font-weight:700;color:var(--kn);background:#0a0d18;border:1.5px solid rgba(239,230,210,.5);padding:12px 20px;opacity:0;pointer-events:none;transition:opacity .2s}.mv #fsg.ok,#fsg.ok:focus-visible{opacity:1;pointer-events:auto}
+#result.on~#fsg{right:auto;left:80px;bottom:66px}   /* 結果の画面では「次の夜へ」に重ならない左下へ */
+.nofs .fsb{display:none}body.idle{cursor:none}
 </style></head><body>
 <div id="stage">
  <section id="lobby" class="scr on">
@@ -125,7 +130,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
   <div class="card"><div class="k">部屋番号</div><div class="code" id="code">----</div><div class="qr" id="qr"></div><div class="url" id="url"></div></div>
   <div class="ppl"><h3>参加者<b id="pn">0人</b></h3><ol id="plist"></ol></div>
   <div class="err" id="err"></div>
-  <div class="ctl"><label><input type="checkbox" id="fill" checked>5人に満たないときはCPUを足す</label><span class="note" id="note"></span><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
+  <div class="ctl"><label><input type="checkbox" id="fill" checked>5人に満たないときはCPUを足す</label><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
  </section>
  <section id="game" class="scr">
   <div class="top">
@@ -141,11 +146,12 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
   <div id="evb"></div>
   <div class="ti" id="ti"></div>
  </section>
- <div class="cover on" id="snd" style="cursor:pointer;z-index:9;background:#05070c"><div class="kv" id="kv"><i class="dk"></i><i class="lt"></i></div><div class="snt"><h2>マネキンは動かない</h2><p lang="en">Mannequins Don’t Move</p></div><a class="bk" href="index.html">戻る</a><div class="snb"><b>画面をクリックして始める</b><span>音を出すため、最初に1回だけクリックしてください。あとはスマホで進められます</span></div></div>
+ <div class="cover on" id="snd" style="cursor:pointer;z-index:9;background:#05070c"><div class="kv" id="kv"><i class="dk"></i><i class="lt"></i></div><div class="snt"><h2>マネキンは動かない</h2><p lang="en">Mannequins Don’t Move</p></div><a class="bk" id="sbk" href="index.html">戻る</a><button class="bk fsb" id="fss"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><div class="snb"><b>画面をクリックして始める</b><span>音を出すため、最初に1回だけクリックしてください。あとはスマホで進められます</span></div></div>
  <div class="cover" id="intro"><div class="box"><h2 id="introh"></h2><p id="introg"></p><p id="introm"></p><p class="w" id="introw"></p></div></div>
  <div class="cover" id="cut"><i class="bar t"></i><i class="bar b"></i><div class="fr"><div class="im" id="cutimg"></div></div><div class="stamp">確保</div><div class="who" id="cutwho"></div><div class="lf" id="cutlf"></div></div>
  <div class="cover" id="result"><div class="box"><div class="k" id="rk"></div><h2 id="rh"></h2><p class="why" id="rwhy"></p><div class="two"><div><table id="rt"></table></div><div><p class="rl"><span>種明かし:全員の動き(早回し)</span><b id="rclk"></b></p><svg id="rep" viewBox="0 0 720 270"></svg></div></div><p class="gs" id="rgs"></p>
   <div class="bt"><button class="sub" id="lobbyb">参加者を変える</button><button class="go" id="next">次の夜へ</button></div></div></div>
+ <button class="fsb" id="fsg"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button>
 </div>
 <script>
 /* ================= 効果音(テレビから流す音:全員に聞こえてよい音だけ) =================
@@ -855,6 +861,14 @@ const Q = new URLSearchParams(location.search), LOCAL = Q.has('local');
 const $ = id => document.getElementById(id);
 const stage = $('stage'), fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transformOrigin = 'center'; stage.style.transform = `translate(-50%,-50%) scale(${k})`; };
 addEventListener('resize', fit); fit();
+// 全画面(ボタンか F キー)。使えないブラウザではボタンを出さない
+{ const D = document, R = D.documentElement, on = () => !!(D.fullscreenElement || D.webkitFullscreenElement), can = !!((D.fullscreenEnabled || D.webkitFullscreenEnabled) && (R.requestFullscreen || R.webkitRequestFullscreen)); let mh = 0;
+  const tog = () => { try { const p = on() ? (D.exitFullscreen || D.webkitExitFullscreen).call(D) : (R.requestFullscreen || R.webkitRequestFullscreen).call(R); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const lab = () => { for (const b of D.querySelectorAll('.fsb span')) b.textContent = on() ? '全画面をやめる' : '全画面にする'; fit(); };
+  if (!can) D.body.classList.add('nofs'); else { for (const b of D.querySelectorAll('.fsb')) b.onclick = e => { e.stopPropagation(); tog(); b.blur(); };
+    addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) tog(); }); for (const k of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(k, lab); }
+  // マウスを3秒動かさなければ、夜のあいだのボタンを消し、全画面なら矢印も隠す
+  addEventListener('pointermove', () => { const b = D.body.classList; b.add('mv'); b.remove('idle'); $('fsg').classList.toggle('ok', $('game').classList.contains('on') && !$('snd').classList.contains('on')); clearTimeout(mh); mh = setTimeout(() => { b.remove('mv'); if (on()) b.add('idle'); }, 3000); }); }
 { const k = (OPEN_AT / NIGHT * 100).toFixed(2) + '%'; $('opm').style.left = k; $('opl').style.left = k; }   // 窓が開く時刻の印
 const show = id => { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
