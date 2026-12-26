@@ -54,7 +54,7 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
   <p class="err" id="err"></p>
  </section>
  <section id="wait">
-  <p class="st" id="st">参加しました<small>そろったら「この人数で始める」を押してください</small></p>
+  <p class="st" id="st">参加しました<small>全員そろったら「この人数で始める」を押してください</small></p>
   <ol id="plist"></ol>
   <button id="go" style="margin-top:22px">この人数で始める</button>
   <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押すと始まります。5人に満たないときは、CPUが加わることがあります</p>
@@ -64,7 +64,7 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
   <button class="sub" id="leave" style="margin-top:12px">参加をやめる</button>
  </section>
 </main>
-<div id="hw"><iframe title="遊び方"></iframe><button id="hwx">閉じて、待つ画面に戻る</button></div>
+<div id="hw"><iframe title="遊び方"></iframe><button id="hwx">閉じる</button></div>
 <script>
 /* ================= 通信(テレビとスマホをつなぐ) =================
    Firebase Realtime Database(プロジェクト bakudan-bakuro)の mannequin/rooms/<部屋番号> を使う。
@@ -249,7 +249,7 @@ function watch() {
     if (m.phase === 'night' && m.assign) {
       if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqintro'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
       else $('st').innerHTML = 'いまの夜が終わるまで<wbr>待ってください<small>次の夜から参加できます</small>'; }
-    else $('st').innerHTML = '参加しました<small>そろったら「この人数で始める」を押してください</small>'; $('go').style.display = m.phase === 'night' ? 'none' : 'block'; $('gohint').style.display = $('go').style.display; }); }
+    else $('st').innerHTML = '参加しました<small>全員そろったら「この人数で始める」を押してください</small>'; $('go').style.display = m.phase === 'night' ? 'none' : 'block'; $('gohint').style.display = $('go').style.display; }); }
 // 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
 async function preload() {
   try {
