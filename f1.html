@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g1.hedcfaadf.bin" as="fetch" crossorigin><link rel="preload" href="t1.hedcfaadf.bin" as="fetch" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g1.h378788cd.bin" as="fetch" crossorigin><link rel="preload" href="t1.h378788cd.bin" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>マネキンは動かない 3D試作(1階)</title>
 <style>
@@ -77,7 +77,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="pad" id="pm"><i></i><span>移動</span></div>
 <div class="pad" id="pl"><i></i><span>見回す</span></div>
 <div id="rot" style="flex-direction:column;gap:12px;text-align:center;line-height:1.8;color:#efe6d2;font-weight:700">スマホを横向きにしてください<small style="font-size:13px;font-weight:500;color:#b9b09c">画面が回らないときは、<br>画面の向きのロックを外してください</small></div>
-<script src="c.hedcfaadf.js"></script><script>const FILES = {"g": ["g1.hedcfaadf.bin", 4548250], "t": ["t1.hedcfaadf.bin", 2923919], "n": ["n1.hedcfaadf.bin", 2462200]};</script>
+<script src="c.h378788cd.js"></script><script>const FILES = {"g": ["g1.h378788cd.bin", 4830400], "t": ["t1.h378788cd.bin", 2923919], "n": ["n1.h378788cd.bin", 2462200], "a": ["a1.h378788cd.bin", 142517]};</script>
 <script>
 /* 3D試作(品質B・第3版):夜警の人物と動きにQuaternius(CC0)、家具・照明・植物にPoly Haven(CC0)を加えた。
    床・壁・木・布にPoly Havenの材質(CC0)、マネキンにPrototyping Mannequin(CC0、burning_barb)を使う。
@@ -338,7 +338,7 @@ precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`);
 const MAINF = a => `#version 300 es
 precision highp float;
 in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vM; in vec3 vVN; in float vVZ; in vec2 vUV;
-uniform float uML[40]; uniform vec2 uCS; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform vec4 uDK; in float vCE; uniform sampler2D uSky; uniform float uFL; uniform vec3 uSL2; uniform vec3 uSD2; uniform float uFL2; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform highp sampler2DShadow uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW;
+uniform float uML[40]; uniform vec2 uCS; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform highp sampler3D uAOV; uniform vec4 uAOS; uniform vec4 uDK; in float vCE; uniform sampler2D uSky; uniform float uFL; uniform vec3 uSL2; uniform vec3 uSD2; uniform float uFL2; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform highp sampler2DShadow uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW;
 layout(location=0) out vec4 o; layout(location=1) out vec4 oN;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -390,17 +390,18 @@ ${a ? '    if (((id >= 100 && id < 150) || id >= 600) && max(c.r, max(c.g, c.b))
     vec2 nn = vec2(t.r, t.g) * 2.0 - 1.0; N = tbn(N, vP, q, normalize(vec3(nn.x * 0.5, -nn.y * 0.5, 1.0))); r = clamp(t.b * vM.x, 0.3, 1.0); }
   r = max(r, min(0.5, length(fwidth(N)) * 1.6));   // 細かな凹凸のきらつきを抑える
   vec3 col = vec3(0.0);
+  vec3 av = vP + N * 0.12; float ao = uAOS.w > 0.0 ? mix(1.0, mix(0.06, 1.0, smoothstep(0.14, 0.67, texture(uAOV, av * uAOS.xyz + 0.5 / vec3(textureSize(uAOV, 0))).r)), uAOS.w) : 1.0;
   vec3 Ls = uSL - vP; float ds = length(Ls); Ls /= ds; float ca = dot(-Ls, uSD);
   float cone = smoothstep(0.856, 0.872, ca) * (1.0 + 0.45 * smoothstep(0.95, 0.99, ca)) * smoothstep(9.0, 7.2, ds);
   alb = min(alb, vec3(1.0)); if (cone > 0.0) col += brdf(N, V, Ls, alb, r, mt) * vec3(1.0, 0.93, 0.8) * 21.0 * uFL * cone / (ds * ds + 1.6) * (BF ? 1.0 : shadow(vP, N));
   if (uFL2 > 0.0) { vec3 L2 = uSL2 - vP; float d2 = length(L2); L2 /= d2; float c2 = smoothstep(0.856, 0.872, dot(-L2, uSD2)) * smoothstep(9.0, 7.2, d2);   // 2人目の夜警のライト(影なし)
     if (c2 > 0.0) col += brdf(N, V, L2, alb, r, mt) * vec3(1.0, 0.93, 0.8) * 21.0 * uFL2 * c2 / (d2 * d2 + 1.6); }
-  float mv = step(0.8, uAK);
+  float mv = step(0.8, uAK); vec3 tc = col * mix(1.0, ao, 0.6); col = vec3(0.0);
   vec3 Le = uLE - vP; float de = length(Le); col += brdf(N, V, Le / de, alb, max(r, mv), mt) * vec3(0.15, 0.9, 0.45) * 0.9 * AK / (de * de + 0.3 + 1.7 * mv);
   for (int i = 0; i < 3; i++) { vec3 Lw = uLW[i] - vP; float dw = length(Lw); vec3 l = Lw / dw; float sp = smoothstep(0.6, 0.85, dot(-l, normalize(vec3(0.0, -1.0, -0.35)))); if (sp * uAK < 0.004 * dw * dw) continue;
     col += brdf(N, V, l, alb, max(r, mv), mt) * mix(vec3(3.0, 2.34, 1.5), vec3(0.24, 0.3, 0.46), mv) * AK * sp / (dw * dw + 0.2); }
   vec3 La = uLA - vP; float da = length(La); col += brdf(N, V, La / da, alb, max(r, mv), mt) * vec3(1.0, 0.6, 0.25) * 0.12 * AK / (da * da + 0.3 + 1.2 * mv);
-  col += alb * vec3(0.008, 0.01, 0.018) * (0.6 + 0.4 * N.y) * AK * (uAK > 0.8 ? 3.0 : 1.0);
+  col += alb * vec3(0.008, 0.01, 0.018) * (0.6 + 0.4 * N.y) * AK * (uAK > 0.8 ? 3.0 : 1.0); col = tc + col * ao;
   col += alb * (em * mix(1.0, AK, 0.55) * uDK.w + vCE);
   if (id == 4) { float k = vC.x; vec2 q = vUV;
     float cl = floor(k / 12.0 + 0.01); vec3 a2 = pow(texture(uCanv, vec2(cl + q.x, k - cl * 12.0 + q.y) * uCS).rgb, vec3(2.2));
@@ -479,7 +480,7 @@ async function tex2D(p, get, rep) { const [o, n] = p.f[0], im = await imgOf(get(
 const flatN = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, 1, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 150, 255])); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
 let NLOAD = false;   // 凹凸の模様は、画質「高」にしたときだけ読む
 async function loadN() { if (NLOAD) return; NLOAD = true; const [h, g] = texPack(await getBin(FILES.n)), a = await texArr(h.mat, g), b = await texArr(h.prop, g); for (const t of [MATN, PROPN]) if (t) gl.deleteTexture(t); MATN = a; PROPN = b; }
-async function loadMats() { try { const geo = loadGeo(), tx = getBin(FILES.t); await geo; const [h, g] = texPack(await tx); MATC = await texArr(h.mat, g); PROPC = await texArr(h.prop, g); ART = await tex2D(h.art, g); if (h.sky) SKYT = await tex2D(h.sky, g);
+async function loadMats() { try { flatAO(); const geo = loadGeo(), tx = getBin(FILES.t), ao = loadAO().catch(e => console.error(e)); await geo; await ao; const [h, g] = texPack(await tx); MATC = await texArr(h.mat, g); PROPC = await texArr(h.prop, g); ART = await tex2D(h.art, g); if (h.sky) SKYT = await tex2D(h.sky, g);
     if (HQ) await loadN(); else { MATN = flatN(); PROPN = flatN(); } }
   catch (e) { console.error(e); window.__LFAIL = true; throw e; }
   document.getElementById('ld').textContent = ''; window.__LOADT = performance.now(); setTimeout(() => { try { sessionStorage.removeItem('mqboot'); } catch (e) {} }, 8000); setTimeout(() => { const w = Math.max(0, (window.__ARRIVE || 0) - performance.now()); setTimeout(() => { document.getElementById('fade').style.opacity = 0; FREEZE = Math.max(FREEZE, MODE === 'mq' ? 1.2 : 2.0); }, w); }, 150); }
@@ -488,7 +489,9 @@ async function loadMats() { try { const geo = loadGeo(), tx = getBin(FILES.t); a
    形はあらかじめ組み立てて g階.bin に入れてある(build/capture.py → build/geo/geo.cc → build/pack_geo.py)。スマホでは組み立てない。
    同じ品は形を1つだけ持ち、位置と色を変えて並べる。画面とライトに入らない物は描かず、遠い物は粗い形を使う(誤差は画面の1点以下) */
 const GERR = [0, 0.0035, 0.010, 0.026];   // 遠近4段の形の、元の形からのずれ(m)
-let GEO = null, PALT = null;
+let GEO = null, PALT = null, AOV = null; const AOD = [1, 1, 1, 0];
+function flatAO() { AOV = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, AOV); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 1, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255])); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); }
+async function loadAO() { const b = await gunzip(await getBin(FILES.a)), d = new Uint16Array(b, 0, 4), t = gl.createTexture(), T = gl.TEXTURE_3D; gl.bindTexture(T, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(T, 0, gl.R8, d[0], d[1], d[2], 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(b, 8)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(T, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(T, k, gl.CLAMP_TO_EDGE); AOV = t; for (let i = 0; i < 3; i++) AOD[i] = 1000 / (d[3] * d[i]); AOD[3] = 1; }
 function inflateJS(src) {   // DecompressionStream がない古いブラウザ用
   let ip = 10, bb = 0, bn = 0, op = 0; const fl = src[3]; if (fl & 4) ip += 2 + src[ip] + src[ip + 1] * 256; if (fl & 8) while (src[ip++]); if (fl & 16) while (src[ip++]); if (fl & 2) ip += 2;
   const n = src.length, out = new Uint8Array(src[n - 4] | src[n - 3] << 8 | src[n - 2] << 16 | src[n - 1] << 24), bits = k => { while (bn < k) { bb |= src[ip++] << bn; bn += 8; } const v = bb & ((1 << k) - 1); bb >>>= k; bn -= k; return v; };
@@ -563,6 +566,12 @@ function walkStep(o, dx, dz, ok, R) { let x = o.x, z = o.z; if (ok(x + dx, z)) x
 // 夜警の体は、画面に入るときだけ動かす(骨の変形はスマホの計算の中でいちばん重い)
 let VIEWP = null; const seeGuard = n => !VIEWP || inSph(VIEWP, [n.x, 1 + (n.y || 0), n.z], 1.6);
 // 画面を離れるときに、描画用のメモリをすぐ返す(次の階のページと重なって足りなくなるのを防ぐ)。途中で取り上げられたら読み込み直す
+const FOOT = prog(`#version 300 es
+uniform mat4 uVP; uniform vec4 uF[24]; out vec2 q; out float k; void main(){ q = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0; vec4 f = uF[gl_InstanceID]; k = f.w; gl_Position = uVP * vec4(f.x + q.x * 0.46, f.y + 0.012, f.z + q.y * 0.46, 1.0); }`, `#version 300 es
+precision mediump float; in vec2 q; in float k; layout(location=0) out vec4 o; layout(location=1) out vec4 n; void main(){ float d = max(0.0, 1.0 - dot(q, q)); o = vec4(vec3(1.0 - k * d * d), 1.0); n = vec4(1.0); }`), FTA = new Float32Array(96), FTV = gl.createVertexArray();
+function footShadow(VP, eye) { if (window.NOAO) return; let n = 0; const put = (x, y, z) => { if (n < 24 && Math.hypot(x - eye[0], z - eye[2]) < 14) FTA.set([x, y, z, 0.72], n++ * 4); };
+  if (MODE === 'mq') put(PMQ.x, PMQ.lift - (PMQ.sink || 0), PMQ.z); for (const m of window.GAME ? GAME.vis : WALKMQ) put(m.x, m.lift, m.z); if (window.GAME && GAME.g1) put(NPC.x, NPC.y || 0, NPC.z); if (window.GAME && GAME.g2) put(NPC2.x, NPC2.y || 0, NPC2.z); if (!n) return;
+  gl.useProgram(FOOT.p); gl.uniformMatrix4fv(FOOT.u.uVP, false, VP); gl.uniform4fv(FOOT.u.uF, FTA); gl.bindVertexArray(FTV); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.disable(gl.BLEND); gl.depthMask(true); }
 let FREED = false; function freeGL() { if (FREED) return; FREED = true; try { const e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; } catch (e) {} }
 addEventListener('pagehide', freeGL); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 cv.addEventListener('webglcontextlost', e => { if (FREED) return; e.preventDefault(); const go = () => { if (!document.hidden) location.reload(); }; if (document.hidden) document.addEventListener('visibilitychange', go); else setTimeout(go, 400); });
@@ -724,11 +733,12 @@ function draw(time) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SM.d); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mirror ? null : RT.refl.c); gl.uniform1i(u.uRefl, 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, CANV); gl.uniform1i(u.uCanv, 2);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D_ARRAY, MATC); gl.uniform1i(u.uMC, 3); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, MATN); gl.uniform1i(u.uMN, 4); gl.uniform4fv(u.uLP, LP);
-    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D_ARRAY, PROPC); gl.uniform1i(u.uPC, 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D_ARRAY, PROPN); gl.uniform1i(u.uPN, 6); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, OUTT); gl.uniform1i(u.uOut, 8); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, ART); gl.uniform1i(u.uArt, 9); gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, SKYT); gl.uniform1i(u.uSky, 10); gl.uniform4fv(u.uArtR, ARTR); };
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D_ARRAY, PROPC); gl.uniform1i(u.uPC, 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D_ARRAY, PROPN); gl.uniform1i(u.uPN, 6); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, OUTT); gl.uniform1i(u.uOut, 8); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, ART); gl.uniform1i(u.uArt, 9); gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, SKYT); gl.uniform1i(u.uSky, 10); gl.uniform4fv(u.uArtR, ARTR); gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_3D, AOV); gl.uniform1i(u.uAOV, 12); gl.uniform4f(u.uAOS, AOD[0], AOD[1], AOD[2], window.NOAO ? 0 : AOD[3]); };
   if (HQ && (draw.n = (draw.n || 0) + 1) % 2 === 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, RT.refl.fb); gl.viewport(0, 0, RT.refl.w, RT.refl.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const MP2 = planes(VP, true); drawAll(geoList('mi', MP2, eye, px * 3, 14, 1), MP2, true, RT.refl); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, RT.scene.fb); gl.viewport(0, 0, W, Hh); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 1]); if (HQ) gl.clearBufferfv(gl.COLOR, 1, [0.5, 0.5, 1, 0]); gl.clear(gl.DEPTH_BUFFER_BIT);
   drawAll(geoList('mn', VPL, eye, px, 60, 0), VPL, false, RT.scene);
+  footShadow(VP, eye);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(null);
   const pass = (prg, rt, bind) => { gl.bindFramebuffer(gl.FRAMEBUFFER, rt ? rt.fb : null); gl.viewport(0, 0, rt ? rt.w : W, rt ? rt.h : Hh); gl.useProgram(prg.p); bind(prg.u); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const tx = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); };
@@ -1409,8 +1419,11 @@ function endNight(w, why) { ST.end = { w, why }; SFX.end(w); cap(why, true); }
 /*@@CORE_END@@*/
 
 /* ---- このページの準備 ---- */
+let MISS0 = -1;
 if (NEW) { ST = newGame(NEW.role); ST.saved = Date.now(); }
-else if (!NETI) { const lag = Math.min(60, (Date.now() - ST.saved) / 1000, ST.e.you.tr ? ST.e.you.tr.dur + 1 : 2); SFX.mute(true); for (let k = 0; k < lag; k += 0.1) step(0.1); SFX.mute(false); }   // 移動していたあいだの続きを計算
+else if (!NETI) { const lag = Math.min(60, (Date.now() - ST.saved) / 1000, ST.e.you.tr ? ST.e.you.tr.dur + 1 : 2);   // 移動していたあいだの続きを計算
+  // この時点では画面の部品がまだないので、知らせは出さずにためておき、着いてから出す(ここで知らせを出そうとすると、準備が止まって表示が全部消える)
+  MISS0 = ST.ln; ST.youFloor = 0; SFX.mute(true); try { for (let k = 0; k < lag; k += 0.1) step(0.1); } catch (e) { console.error(e); } SFX.mute(false); }
 const you = me(); const ROLE = you.r;
 if (you.tr && !NETI) { const p = passOf(you.tr.to, you.tr.k); you.f = you.tr.to; you.tr = null; you.cd = you.r === 'g' ? 0 : ST.t + COOL; if (you.r === 'm') arrived(you, ARRIVE.solo); if (p) { you.x = p.x + p.o[0] * 1.2; you.z = p.z + p.o[1] * 1.2; } }
 ST.youFloor = FLOOR; you.f = FLOOR;
@@ -2084,6 +2097,7 @@ const GAME = window.GAME = { _ui: { photo: m => takePhoto(m), flash: (...x) => f
   rounds: () => ST.end ? [] : ST.dec[FLOOR].filter(d => d.slot == null).map(d => [d.x, d.z, 0.4]),
   tick(dt) { if (!window.__LOADT) return;
     if (resShown) return; const y = me(), S = ST; if (!MOVING) faceStart();
+    if (MISS0 >= 0 && performance.now() > Math.max(window.__LOADT, window.__ARRIVE || 0) + 500) { const L = S.log.filter(e => e.n > MISS0 && (!e.w || e.w === 'you')).slice(-2); MISS0 = -1; for (const e of L) if (e.ev) evShow(e.ev); else flash(e.s, e.d); }   // 移動中に起きたこと
     if (NETI && !y.tr && !window.MQSTART) window.MQSTART = { x: PMQ.x > 0 && y.r === 'm' ? PMQ.x : P.x, z: y.r === 'm' ? PMQ.z : P.z, a: y.face };
     if (!MOVING) { if (y.r === 'm') { if (!y.out && !y.back) { y.mv = !!PMQ.go || Math.hypot(PMQ.vx, PMQ.vz) > 0.25; y.x = PMQ.x; y.z = PMQ.z; y.face = -PMQ.face; y.hide = boothAt(FLOOR, y.x, y.z); } }
       else { const dx = P.x - y.x, dz = P.z - y.z; y.mv = Math.hypot(dx, dz) > 0.002; y.x = P.x; y.z = P.z; y.face = Math.atan2(Math.sin(P.yaw), -Math.cos(P.yaw)); } }
