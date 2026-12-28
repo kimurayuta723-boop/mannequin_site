@@ -34,16 +34,16 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  <g id="ldneedle" style="transform-origin:130px 130px;transition:transform 1.1s cubic-bezier(.45,0,.2,1)"><line x1="130" y1="130" x2="130" y2="44" stroke="#efe6d2" stroke-width="2"/><circle cx="130" cy="130" r="7" fill="#b8944a"/></g>
 </svg>
 <div id="ldf" style="font-size:min(30px,7vh);letter-spacing:.3em;margin:10px 0 0 .3em;font-weight:600"></div>
-<div id="ldsub" style="font-size:13px;letter-spacing:.24em;color:#a99f8c;margin-top:6px"></div>
+<div id="ldsub" style="font-size:14px;letter-spacing:.2em;color:#cfc4ae;margin-top:6px"></div>
 <div style="width:min(46vw,300px);height:2px;background:#2a2418;margin-top:14px;position:relative;overflow:hidden"><i id="ldbar" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#b8944a"></i></div>
-<div id="ldst" style="font-size:11px;letter-spacing:.2em;color:#6f6656;margin-top:8px;font-family:'Hiragino Sans','Noto Sans JP',sans-serif"></div>
-<div id="ldtip" style="position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#8f8371;border-top:1px solid #3a3122;padding-top:8px;transition:opacity .4s"></div>
+<div id="ldst" style="font-size:13px;letter-spacing:.1em;color:#b3a994;margin-top:10px;font-family:'Hiragino Sans','Noto Sans JP',sans-serif"></div>
+<div id="ldtip" style="position:absolute;bottom:max(16px,env(safe-area-inset-bottom));font-size:15px;line-height:1.6;letter-spacing:.03em;color:#d3c8b2;max-width:88vw;text-align:center;text-wrap:balance;border-top:1px solid #3a3122;padding-top:8px;transition:opacity .4s"></div>
 </div>
 <style>@keyframes ldblink{0%,100%{opacity:1}50%{opacity:.15}}#ldlamp.wait{animation:ldblink 1.1s ease-in-out infinite}</style>
 <script>
 (() => { const FL = +((location.pathname.match(/f(\d)\.html/) || [0, 1])[1]), NAME = { 1: '化粧品・服飾雑貨', 2: '婦人服・紳士服', 3: 'おもちゃ・催事場' };
   const TIPS = ['光の中で動くと、夜警に見つかる', '止まっていれば、ただの人形に見える', '足元に白い輪が出た像は、夜警がタップして確かめられる。人形だと体力が2目盛り減る', '床の金色の矢印をたどると、行き先に着く。自分にだけ見える', '薄い青のマネキンは仲間。この色は夜警には見えない', '地図の◆が目的地、白い矢印が自分、青い点が同じ階の仲間', '夜警が負けそうになると、「通報」でマネキンのいる辺りが分かる',
-    '1階の窓は、始まってから90秒たつと開く', '夜警は、巡回に2回遅れると負け', '2階の試着室には隠れられる', '別の階に着いてから3秒は、捕まらずに走れる', '階段やエスカレーターの出口に夜警がいると、乗る前に分かる', '相棒の夜警の位置は、画面の印で分かる', '夜警が近いと、画面の縁が明滅する', '光の外でも、8m以内で動くと夜警に物音が聞こえる', '画面の端が明るくなったら、そちらからライトが近づいている',
+    '1階の窓は、始まってから90秒たつと開く', '夜警は、巡回に2回遅れると負け', '2階の試着室には隠れられる', '別の階に着いてから3秒は、捕まらずに走れる', '階段やエスカレーターの出口に夜警がいると、乗る前に分かる', '夜警が2人の夜は、相棒の位置が画面の印で分かる', '夜警が近いと、画面の縁が明滅する', '光の外でも、8m以内で動くと夜警に物音が聞こえる', '残り30秒からは、スティックを大きく倒すと走れる。ただし、足音は12m先まで響く', '画面の端が明るくなったら、そちらからライトが近づいている',
     '捕まった仲間のそばに3秒いると、また動ける', '仲間を助けると防犯タグが鳴り、近い夜警に階が伝わる', '見つかった瞬間から3秒だけ、夜警と同じ速さで走れる', '捕まったあとも、周りを見て、声で仲間に知らせてよい'];
   const ANG = f => (f - 2) * 60, $ = id => document.getElementById(id); let done = false;
   // 針と文字を、ある階に合わせる
@@ -288,7 +288,7 @@ precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`);
 const MAINF = a => `#version 300 es
 precision highp float;
 in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vM; in vec3 vVN; in float vVZ; in vec2 vUV;
-uniform float uML[40]; uniform vec2 uCS; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform highp sampler3D uAOV; uniform vec4 uAOS; uniform vec4 uDK; in float vCE; uniform float uFL; uniform vec3 uSL2; uniform vec3 uSD2; uniform float uFL2; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform highp sampler2DShadow uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW;
+uniform float uML[40]; uniform vec2 uCS; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform highp sampler3D uAOV; uniform vec4 uAOS; uniform vec4 uDK; in float vCE; uniform float uFL; uniform vec3 uSL2; uniform vec3 uSD2; uniform float uFL2; uniform vec4 uRG0; uniform vec4 uRG1; uniform vec2 uRGA; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform highp sampler2DShadow uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW;
 layout(location=0) out vec4 o; layout(location=1) out vec4 oN;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -377,6 +377,10 @@ ${a ? '    if (((id >= 100 && id < 150) || id >= 600) && max(c.r, max(c.g, c.b))
   if (uMirror < 0.5) { float hz = 0.0, L = length(vP - uEye), LB = min(L, 9.3), j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); int NS = uHQ > 0.5 ? 12 : 8;
     for (int i = 0; i < 20; i++) { if (i >= NS) break; float u = (float(i) + 0.5 + (j - 0.5) * 0.5) / float(NS); vec3 p = uEye + (vP - uEye) / L * LB * u * u; vec3 d = p - uSL; float rr = length(d); float cf = smoothstep(0.835, 0.905, dot(d / rr, uSD)) * smoothstep(9.0, 7.2, rr); if (cf > 0.0) hz += 2.0 * u * cf * shadow1(p) / (rr * rr + 0.8); }
     col += vec3(1.0, 0.92, 0.78) * hz * LB / float(NS) * 0.045 * (uFL > 1.5 ? 2.6 : 1.08 * min(uFL, 1.0)); }
+  if (uMirror < 0.5) { float px = length(vP - uEye) * 0.0028;
+    for (int i = 0; i < 2; i++) { vec4 g = i == 0 ? uRG0 : uRG1; if (g.w <= 0.0 || abs(vP.y - g.y) > 0.09) continue; vec2 q = vP.xz - g.xz; float d = length(q); if (d > g.w + 0.3) continue;
+      float e = abs(d - g.w), k = smoothstep(0.02 + px * 1.6, 0.014, e) + 0.32 * smoothstep(0.17, 0.0, e) + 0.10 * step(d, g.w), a = i == 0 ? uRGA.x : uRGA.y;
+      k += 0.45 * smoothstep(0.008 + px * 1.3, 0.006, abs(d - g.w * 0.82)) * step(0.5, fract(atan(q.y, q.x) * 3.1831)); col = mix(col, i == 0 ? vec3(0.62, 0.41, 0.13) : vec3(0.20, 0.34, 0.62), clamp(k * a, 0.0, 1.0)); } }
   o = vec4(col, 1.0); oN = vec4(normalize(vVN) * 0.5 + 0.5, vVZ); }`;
 const MAINS = [prog(VS, MAINF(0)), prog(VS, MAINF(1))];
 const QV = `#version 300 es
@@ -629,7 +633,7 @@ function updMq(dt, mvPad, vwPad) {
   CAM.p = Math.max(-0.1, Math.min(0.8, CAM.p - ((vwPad.y || 0) + (keys.ArrowUp ? -1 : 0) + (keys.ArrowDown ? 1 : 0)) * 1.0 * dt));
   const ix = (mvPad.x || 0) + (keys.d ? 1 : 0) - (keys.a ? 1 : 0), iy = -(mvPad.y || 0) + (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
   const fx = -Math.sin(CAM.a), fz = -Math.cos(CAM.a); let tx = fx * iy - fz * ix, tz = fz * iy + fx * ix, m = Math.hypot(tx, tz); if (m > 1) { tx /= m; tz /= m; } if (m < 0.12) tx = tz = m = 0; PMQ.go = m > 0;
-  const SPD = window.GAME ? GAME.mspd() : 2.3, k = Math.min(1, dt * (m > 0.05 ? 22 : 14)); PMQ.vx += (tx * SPD - PMQ.vx) * k; PMQ.vz += (tz * SPD - PMQ.vz) * k;
+  const SPD = window.GAME ? GAME.mspd(m) : 2.3, k = Math.min(1, dt * (m > 0.05 ? 22 : 14)); PMQ.vx += (tx * SPD - PMQ.vx) * k; PMQ.vz += (tz * SPD - PMQ.vz) * k;
   const ok = (x, z) => free(x, z) && !(window.GAME && GAME.blockAt(x, z)), RD = (window.GAME ? GAME.rounds() : WALKMQ.map(m => [m.x, m.z, 0.4])).concat([[NPC.x, NPC.z, 0.5]]);
   const [wx, wz] = walkStep(PMQ, PMQ.vx * dt, PMQ.vz * dt, ok, RD); if (wx === PMQ.x) PMQ.vx = 0; if (wz === PMQ.z) PMQ.vz = 0; PMQ.x = wx; PMQ.z = wz;
   const sp = Math.hypot(PMQ.vx, PMQ.vz);
@@ -684,7 +688,7 @@ function draw(time) {
       if (!al) { bodyDraw(u, P, eye, px, 60, 0); if (MODE === 'mq' && (!window.GAME || GAME.guardHere)) guard(NPC, gvao); if (window.GAME && GAME.g2) guard(NPC2, gvao2); if (window.GAME && MODE === 'guard' && GAME.g1) guard(NPC, gvao); }
       geoDraw(list, u, al); } };
   const setMain = (M, mirror, rt) => { const u = M.u; gl.useProgram(M.p); gl.uniform1fv(u.uML, UML); gl.uniform2fv(u.uCS, UCS); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, PALT); gl.uniform1i(u.uPal, 7); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uV, false, Vw); gl.uniformMatrix4fv(u.uL, false, L); gl.uniform3fv(u.uEye, eye);
-    gl.uniform3fv(u.uSL, sl); gl.uniform3fv(u.uSD, sd); if (u.uSL2) { const L2 = window.GAME && GAME.light2; gl.uniform3fv(u.uSL2, L2 ? L2.p : [0, -50, 0]); gl.uniform3fv(u.uSD2, L2 ? L2.d : [0, 1, 0]); gl.uniform1f(u.uFL2, L2 ? L2.k : 0); } gl.uniform1f(u.uMirror, mirror ? 1 : 0); gl.uniform2f(u.uRes, rt.w, rt.h); gl.uniform1f(u.uHQ, HQ ? 1 : 0); gl.uniform1f(u.uAK, MODE === 'guard' ? 0.10 : 1.15); if (MODE === 'guard') gl.uniform4f(u.uDK, 0.35, 2.0, 8.0, 0.45); else gl.uniform4f(u.uDK, 0.40, 4.0, 11.0, 0.7); gl.uniform1f(u.uFL, SHOT ? SHOT.k : window.GAME ? GAME.light : (MODE === 'guard' ? 1.0 : 2.6)); gl.uniform1f(u.uFW, FW); gl.uniform3fv(u.uLE, [FW - 0.3, 2.45, 5.5]); gl.uniform3fv(u.uLW, [19.6, H - 0.45, 3.9, 21.0, H - 0.45, 3.9, 24.6, H - 0.45, 3.9]); gl.uniform3fv(u.uLA, [14.2, 2.55, 0.5]);
+    gl.uniform3fv(u.uSL, sl); gl.uniform3fv(u.uSD, sd); if (u.uSL2) { const L2 = window.GAME && GAME.light2; gl.uniform3fv(u.uSL2, L2 ? L2.p : [0, -50, 0]); gl.uniform3fv(u.uSD2, L2 ? L2.d : [0, 1, 0]); gl.uniform1f(u.uFL2, L2 ? L2.k : 0); if (u.uRG0) { const G = window.GAME; gl.uniform4fv(u.uRG0, G && G.ringU ? G.ringU(0) : [0, -50, 0, 0]); gl.uniform4fv(u.uRG1, G && G.ringU ? G.ringU(1) : [0, -50, 0, 0]); gl.uniform2fv(u.uRGA, G && G.ringA ? G.ringA : [0, 0]); } } gl.uniform1f(u.uMirror, mirror ? 1 : 0); gl.uniform2f(u.uRes, rt.w, rt.h); gl.uniform1f(u.uHQ, HQ ? 1 : 0); gl.uniform1f(u.uAK, MODE === 'guard' ? 0.10 : 1.15); if (MODE === 'guard') gl.uniform4f(u.uDK, 0.35, 2.0, 8.0, 0.45); else gl.uniform4f(u.uDK, 0.40, 4.0, 11.0, 0.7); gl.uniform1f(u.uFL, SHOT ? SHOT.k : window.GAME ? GAME.light : (MODE === 'guard' ? 1.0 : 2.6)); gl.uniform1f(u.uFW, FW); gl.uniform3fv(u.uLE, [FW - 0.3, 2.45, 5.5]); gl.uniform3fv(u.uLW, [19.6, H - 0.45, 3.9, 21.0, H - 0.45, 3.9, 24.6, H - 0.45, 3.9]); gl.uniform3fv(u.uLA, [14.2, 2.55, 0.5]);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SM.d); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mirror ? null : RT.refl.c); gl.uniform1i(u.uRefl, 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, CANV); gl.uniform1i(u.uCanv, 2);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D_ARRAY, MATC); gl.uniform1i(u.uMC, 3); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, MATN); gl.uniform1i(u.uMN, 4); gl.uniform4fv(u.uLP, LP);
@@ -944,7 +948,7 @@ const NETC = window.NETC = {
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { g: this.NI.night, f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
       const h0 = (S.hold || 0) !== 0 && window.MQSTART;   // 夜が始まる前(練習中)は、初めの位置のまま伝える
       if (h0) { c.set('in/' + pid, { g: this.NI.night, f: y.f, x: h0.x, z: h0.z, a: Math.round(h0.a * 100) / 100, m: 0, h: -1, z0: 1, k: 0, n: ++seq }); return; }
-      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, z0: typeof FREEZE !== 'undefined' && FREEZE > 0 ? 1 : 0, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
+      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? (y.rn ? 2 : 1) : 0, h: y.hide, z0: typeof FREEZE !== 'undefined' && FREEZE > 0 ? 1 : 0, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
   intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
@@ -966,7 +970,11 @@ function MAIN() {
 const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [12.3, 19.55, 12.7, 19.95], [0.12, 17.9, 0.8, 19.3], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 9.5, 15.9, 11.5], [12.5, 8.1, 14.5, 12.9], [11.8, 8.8, 15.2, 12.2], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [23.2, 15.7, 24.25, 16.7], [25.75, 17.1, 26.75, 18.1], [25.8, 19.3, 26.75, 21.75], [2.7, 3.25, 3.5, 3.75], [2.7, 5.25, 3.5, 5.75], [2.7, 11.25, 3.5, 11.75], [2.7, 13.25, 3.5, 13.75], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.85, 7.05, 4.95, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.16, 6, 9.84, 9.6], [1.7, 9.61, 3.5, 10.29], [6.3, 9.61, 9.7, 10.29], [9.16, 11.8, 9.84, 13.6], [9.16, 18.2, 9.84, 21.4], [18.16, 5.2, 18.84, 11.1], [18.16, 13.5, 18.84, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [20, 14.2, 21.9, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.25, 1.5, 0.95, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2.65, 6.95, 4.85, 8.75], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.45, 23.7, 13.05], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.9, 26.75, 17.9], [25.4, 20.3, 26.75, 21.75], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[0.25, 2.15, 0.95, 3.05], [0.25, 1.5, 0.75, 2], [26.25, 1.9, 26.75, 3.3], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9.1, 0.6, 17.1, 4.45], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8.5, 13.8, 12.5, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 6.05, 11.1, 6.55], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6, 7.85, 6.85, 8.75], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [17.1, 0.25, 25, 2.25], [21.1, 3.4, 22.5, 4.4], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.8, 23.55, 4.45], [24, 3.7, 25, 4.2], [25.6, 20.6, 26.8, 21.8], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 7.05, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.9, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.75, 10.6, 7.35]]}]}};
 /*@@CORE_START@@*/
 // 遊び方の数値(2026-12-24 確定)
-const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
+const nightLen = ni => ni === 2 ? 300 : 240;   // 一夜の秒数:忘れ物が1つなら4分、2つなら5分(4分では6割が時間切れになった)
+let NIGHT = nightLen(1);
+// 夜警は1人。8人の夜は2人。5〜7人でも、受付で選べば2人にできる(夜警が2人だとマネキンの勝ちが2割を切ったため、2人の夜は勝つのに必要な数を半数から3分の1に下げる)
+const guardNum = (n, two) => n >= 8 || (two && n >= 5) ? 2 : 1, needNum = (m, g) => Math.max(1, Math.ceil(m / (g === 2 ? 3 : 2)));
+const TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
 const STAM = { max: 100, start: 50, check: 25, miss: 25, regen: 25 / 15, patrol: 15 };
 const DECOYS = [9, 11];   // 1つの階に置く飾りのマネキンの数(1階の窓の飾りは別)
@@ -988,7 +996,8 @@ const PS = {
       { k: 'E1', x: 17.5, z: 2.2, o: [0, 1], to: [[1, 'E']] }, { k: 'E2', x: 8.5, z: 3.5, o: [-1, 0], to: [[3, 'E']] }],
   3: [{ k: 'A', x: 0.85, z: 20.6, o: [1, 0], to: [[2, 'A']] }, { k: 'E', x: 17.6, z: 3.5, o: [1, 0], to: [[2, 'E2']] }] };
 const passOf = (f, k) => PS[f].find(p => p.k === k);
-const LATE = 30, cdOk = e => ST.t >= e.cd || ST.t >= NIGHT - LATE;   // 残り30秒からは、マネキンの階の移動の待ち時間がない
+const RUN = { spd: 2.8, cpu: 2.24, tilt: 0.82, hear: 12 }, HEAR = 8;   // 残り30秒からは、スティックを大きく倒す(82%より外)と走れる。走る音は12m未満、歩く音は8m未満の夜警に聞こえる
+const LATE = 30, isLate = () => ST.t >= NIGHT - LATE, cdOk = e => ST.t >= e.cd || ST.t >= NIGHT - LATE;   // 残り30秒からは、マネキンの階の移動の待ち時間がない
 // ショーウィンドウ(1階の正面、左右2つの窓)の立ち位置。戻り先と飾りのマネキンをここから選ぶ。手前の床(z 18.8)の印に立つと戻れる
 const WIN_Y = 0.35, SLOTS = [3.3, 4.4, 5.5, 6.6, 7.7, 19.4, 20.5, 21.6, 22.7, 23.8, 24.9].map((x, i) => ({ i, x, z: 18.8, sx: x, sz: i % 2 ? 20.85 : 20.6, side: x < 13 ? '正面左の窓' : '正面右の窓' }));
 // 試着室(2階の左の壁ぎわ):中に入ると外から見えない
@@ -1066,10 +1075,11 @@ const okSlots = () => SLOTS.filter(s => !blockedAt(1, s.x, s.z, 0.25));
 /* ---- 新しいゲーム ---- */
 function newGame(role, spec, nc = 4) {   // spec(通信対戦):{ ids, names, guards, cpu:[id...] }  nc:ひとりで遊ぶときのCPUの人数(1〜7)
   const cn = [...'一二三四五六七'].slice(0, Math.max(1, Math.min(7, nc || 4))), ids = spec ? spec.ids : ['you', ...cn.map((_, i) => 'c' + (i + 1))], names = spec ? spec.names : Object.assign({ you: 'あなた' }, ...cn.map((k, i) => ({ ['c' + (i + 1)]: `CPU${k}号` })));
-  const NG = ids.length >= 5 ? 2 : 1, cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
+  const NG = guardNum(ids.length), cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
   const isCpu = id => spec ? spec.cpu.includes(id) : id !== 'you';
   const guard = guards[0], mans = ids.filter(p => !guards.includes(p)), homes = shuf(okSlots());
-  const S = { t: 0, saved: 0, names, guard, guards, mans, need: Math.ceil(mans.length * WIN_RATIO), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [], ni: spec && spec.ni === 2 ? 2 : 1 };   // ni:1人が取り戻す忘れ物の数(受付で1つか2つを選ぶ)
+  const S = { t: 0, saved: 0, names, guard, guards, mans, need: needNum(mans.length, guards.length), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [], ni: spec && spec.ni === 2 ? 2 : 1 };   // ni:1人が取り戻す忘れ物の数(受付で1つか2つを選ぶ)
+  NIGHT = nightLen(S.ni);
   const G2 = { x: 13.5, z: 11 }, spawn = f => { let q = freePt(f); for (let k = 0; k < 60 && f === 2 && Math.hypot(q.x - G2.x, q.z - G2.z) < 9; k++) q = freePt(f); return q; };   // 2階の夜警から9m以上離す
   mans.forEach((p, i) => { const f = p === 'you' && !spec ? FLOOR : (i % 2 ? 2 : 3), pt = spawn(f); S.e[p] = { id: p, no: i + 1, r: 'm', f, x: pt.x, z: pt.z, face: rnd(-3, 3), mv: false, home: homes[i], out: false, back: false, tr: null, cd: 0,
     lit: 0, litNow: false, trk: -1, hide: -1, cpu: isCpu(p) ? { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) } : null }; });
@@ -1140,8 +1150,11 @@ function fleeOf(e, last) { const f = e.f, gs = ST.guards.map(id => E()[id]).filt
   const t = best || far; if (!t) return null; const way = [{ x: t.x, z: t.z }]; for (let c = t.n; c !== S && c != null; c = prev.get(c)) way.push({ x: (c % GX + 0.5) * CS, z: (((c / GX) | 0) + 0.5) * CS });
   way.reverse(); return { x: t.x, z: t.z, k: t.k, way }; }
 const exitOf = (p, down, f) => p.to.length > 1 && down && f > 1 ? p.to[1] : p.to[0];
+// CPUのマネキンも残り30秒から走る。夜警が近いときは、半分は足音を立てずに歩く
+function cpuSpd(e) { const c = e.cpu; if (!isLate()) return MQ_SPD; if (c.bold == null) c.bold = Math.random() < 0.5;
+  e.rn = c.bold || !ST.guards.some(id => { const g = E()[id]; return g.f === e.f && !g.tr && Math.hypot(g.x - e.x, g.z - e.z) < RUN.hear; }); return e.rn ? RUN.cpu : MQ_SPD; }
 function cpuMq(e, dt) {
-  const c = e.cpu, gs = ST.guards.map(id => E()[id]), quake = ST.ev.quake > ST.t;
+  e.rn = false; const c = e.cpu, gs = ST.guards.map(id => E()[id]), quake = ST.ev.quake > ST.t;
   const g = gs.filter(q => q.f === e.f && !q.tr).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0] || gs[0];
   // 試着室に隠れているあいだ:夜警が近くにいなくなり、決めた時間がたつまで出ない
   if (e.hide >= 0) { e.mv = false; const near = g.f === e.f && !g.tr && Math.hypot(g.x - e.x, g.z - e.z) < 4.5; if (ST.t < c.leave || near) return; e.hide = -1; c.booth = -1; c.hold = 0; }
@@ -1162,7 +1175,7 @@ function cpuMq(e, dt) {
   // 2階:夜警が近づいてきたら、近くの空いた試着室に逃げ込むことがある
   const gNear = g.f === e.f && !g.tr && Math.hypot(e.x - g.x, e.z - g.z) < 8;
   if (gNear && e.f === 2 && c.booth == null && Math.random() < 0.4) { const i = BOOTHS.findIndex((b, k) => Math.hypot(b.cx + 0.3 - e.x, b.cz - e.z) < 5 && !ST.mans.some(p => E()[p].hide === k)); c.booth = i; }
-  if ((c.booth ?? -1) >= 0) { const b = BOOTHS[c.booth]; if (walkTo(e, 0.9, b.cz, MQ_SPD, dt)) { e.hide = c.booth; c.leave = ST.t + rnd(6, 12); } return; }
+  if ((c.booth ?? -1) >= 0) { const b = BOOTHS[c.booth]; if (walkTo(e, 0.9, b.cz, cpuSpd(e), dt)) { e.hide = c.booth; c.leave = ST.t + rnd(6, 12); } return; }
   if (!gNear) c.booth = null;
   // 気づいてから止まるまでの反応の遅れ(人と同じく0.3〜0.7秒)
   if (danger) { if (c.dSince == null) c.dSince = ST.t; } else c.dSince = null;
@@ -1171,12 +1184,12 @@ function cpuMq(e, dt) {
   if (ST.t < c.hold && !quake) { e.mv = false; return; }
   // 捕まった仲間が同じ階の14m以内にいて、夜警がそばにいなければ助けに行く(いちばん近い1体が行く)
   { const pal = ST.mans.map(p => E()[p]).filter(m => m.out && !m.nores && m.f === e.f && Math.hypot(m.x - e.x, m.z - e.z) < 14 && !gs.some(q => q.f === e.f && !q.tr && Math.hypot(q.x - m.x, q.z - m.z) < 5)).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0];
-    if (pal) { if (Math.hypot(pal.x - e.x, pal.z - e.z) < RESCUE.r - 0.1) { e.mv = false; return; } walkTo(e, pal.x, pal.z, MQ_SPD, dt); return; } }
+    if (pal) { if (Math.hypot(pal.x - e.x, pal.z - e.z) < RESCUE.r - 0.1) { e.mv = false; return; } walkTo(e, pal.x, pal.z, cpuSpd(e), dt); return; } }
   // 行き先:まだ持ち物を取り戻していなければその階、取り戻したら1階の窓(最初の90秒は戻れないので窓の手前で待つ)
   const it = e.item, tf = !it.got ? it.f : 1;
   if (e.f === tf) {
-    if (!it.got) { if (walkTo(e, it.x, it.z, MQ_SPD, dt)) { pickUp(e); c.path = null; } return; }
-    if (ST.t >= (ST.openAt || OPEN_AT)) { if (walkTo(e, e.home.x, e.home.z, MQ_SPD, dt)) arriveHome(e); } else walkTo(e, e.home.x, e.home.z - 3, MQ_SPD, dt);
+    if (!it.got) { if (walkTo(e, it.x, it.z, cpuSpd(e), dt)) { pickUp(e); c.path = null; } return; }
+    if (ST.t >= (ST.openAt || OPEN_AT)) { if (walkTo(e, e.home.x, e.home.z, cpuSpd(e), dt)) arriveHome(e); } else walkTo(e, e.home.x, e.home.z - 3, cpuSpd(e), dt);
     return; }
   // 行き先の階へ近づく通り道を選ぶ(好みの階段/エスカレーターと近さ)。止まっている・施錠中の通り道は避ける
   if (!c.via || c.viaF !== e.f || c.viaT !== tf || passLock(c.via)) { if (!c.dare || ST.t > c.dare + 8) c.dare = ST.t + 8; const cand0 = PS[e.f].filter(p => p.to.some(([f2]) => Math.abs(f2 - tf) < Math.abs(e.f - tf)) && !passLock(p.k)), all = cand0, ok = all.filter(p => ST.t < c.dare ? !watched(...exitOf(p, tf < e.f, e.f)) : true), cand = ok;
@@ -1184,7 +1197,7 @@ function cpuMq(e, dt) {
     cand.sort((a, b) => (Math.hypot(a.x - e.x, a.z - e.z) + ((c.pref === 'E') === a.k.startsWith('E') ? 0 : 8)) - (Math.hypot(b.x - e.x, b.z - e.z) + ((c.pref === 'E') === b.k.startsWith('E') ? 0 : 8)));
     c.via = cand[0].k; c.viaF = e.f; c.viaT = tf; }
   const p = passOf(e.f, c.via);
-  if (walkTo(e, p.x, p.z, MQ_SPD, dt) && cdOk(e) && !e.litNow) { if (ST.t < c.dare && watched(...exitOf(p, tf < e.f, e.f))) { c.via = null; return; } e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
+  if (walkTo(e, p.x, p.z, cpuSpd(e), dt) && cdOk(e) && !e.litNow) { if (ST.t < c.dare && watched(...exitOf(p, tf < e.f, e.f))) { c.via = null; return; } e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
 function humanMq(m, t) {   // 通信対戦:人が動かすマネキンの持ち物と帰着(スマホから届いた位置で判定)
   const open = t >= (ST.openAt || OPEN_AT);
   if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { const [nm, nx] = pickUp(m); note(m.id, `${nm}を取り戻した!`, false, nx); }
@@ -1198,6 +1211,8 @@ function cpuGuard(g, dt) {
   // 追跡中のマネキンがいれば、速く歩いて追う(人の夜警と同じく自動。体力は減らない)
   const tgt = ST.mans.map(p => E()[p]).filter(m => free_(m) && m.hide < 0 && m.f === g.f && m.trk >= ST.t).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0];
   if (tgt) { walkTo(g, tgt.x, tgt.z, CPU_G_DASH, dt); return; }
+  // 走る音が聞こえたら、立ち止まって見回すことがある(人と同じで、向きは分からない)
+  if (ST.t > (c.hr || 0) && ST.mans.some(p => { const m = E()[p]; return free_(m) && m.rn && m.mv && m.f === g.f && !m.litNow && Math.hypot(m.x - g.x, m.z - g.z) < RUN.hear; })) { c.hr = ST.t + 8; if (Math.random() < 0.6) c.sw = ST.t; }
   // 巡回指示があればそちらへ、なければ見回り(ときどき別の階へ)
   let goal = null;
   const al = g.alarm && ST.t < g.alarm.u ? g.alarm : null; if (al && g.f === al.f && Math.hypot(g.x - al.x, g.z - al.z) < 2) g.alarm = null;
@@ -1328,6 +1343,7 @@ function startEvent(k) {
 function step(dt) {
   const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
   if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT && (Math.ceil(NIGHT - t) === 30 || NIGHT - t <= 10)) SFX.tick(Math.ceil(NIGHT - t));
+  if (t0 < NIGHT - LATE && t >= NIGHT - LATE && S.net) S.log.push({ n: ++S.ln, t: Math.round(t), s: '残り30秒。マネキンが走れるようになった', d: false, w: '', q: 1 });   // q=テレビだけに出す
   if (t0 < (S.openAt || OPEN_AT) && t >= (S.openAt || OPEN_AT)) SFX.chimeDown();
   for (const id in S.e) { const e = S.e[id]; if (e.tr && t >= e.tr.t0 + e.tr.dur && (id !== 'you' || S.simAll || S.net) && (!S.net || e.cpu || e.tr.rd || t > e.tr.t0 + e.tr.dur + 40)) endTransit(e); }
   if (S.net) for (const p of S.mans) { const m = S.e[p]; if (!m.cpu && free_(m)) humanMq(m, t); }
@@ -1375,6 +1391,7 @@ function endNight(w, why) { ST.end = { w, why }; SFX.end(w); cap(why, true); }
 
 /* ---- このページの準備 ---- */
 let MISS0 = -1;
+if (ST) NIGHT = nightLen(ST.ni);   // 通信対戦や、階を移って読み込み直したとき
 if (NEW) { ST = newGame(NEW.role, null, NEW.n); ST.saved = Date.now(); }
 else if (!NETI) { const lag = Math.min(60, (Date.now() - ST.saved) / 1000, ST.e.you.tr ? ST.e.you.tr.dur + 1 : 2);   // 移動していたあいだの続きを計算
   // この時点では画面の部品がまだないので、知らせは出さずにためておき、着いてから出す(ここで知らせを出そうとすると、準備が止まって表示が全部消える)
@@ -1470,7 +1487,7 @@ body.shut #resb{display:none!important}
 @keyframes nzr{from{transform:scale(.25);opacity:.9}to{transform:scale(2.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#noise.on i u{animation:none;transform:scaleY(.7)}.nzr{display:none}}
 /* B. 夜の始めの「やること」 */
-#brief{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(5,7,12,.97)}
+#brief{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#05070c}
 #brief.on{display:flex}
 #brief .bx{width:min(92vw,780px);text-align:center}
 #brief h2{margin:0 0 6px;font-family:var(--mc);font-size:24px;letter-spacing:.2em;font-weight:600;color:var(--kn)}
@@ -1575,6 +1592,7 @@ body.shut #hud,body.shut #obj,body.shut #clock,body.shut #side,body.shut #toast,
 #prac .pc{display:inline-block;box-sizing:border-box;min-width:min(400px,62vw);max-width:calc(100vw - 48px);background:var(--kn);color:var(--sm);padding:12px 24px 0;font-family:var(--gt);font-feature-settings:"palt"}
 #prac small{display:block;font-size:13px;font-weight:700;color:#6b5a3a}#prac b{display:block;font-size:20px;font-weight:800;line-height:1.45;margin-top:2px}#prac p{margin:2px 0 10px;font-size:14px;font-weight:700;line-height:1.5;color:#3d362e}#prac i{display:block;height:5px;margin:0 -24px;background:#cdbf9f}#prac u{display:block;height:100%;width:0;background:var(--br)}#prac.ok u{background:#2b4470;width:100% !important}
 body.prac #pskip{display:block;position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(var(--st) + 4px);z-index:9;font:700 14px/1 var(--gt);color:var(--kn);background:rgba(11,15,28,.8);border:1px solid rgba(239,230,210,.5);border-radius:0;padding:14px 16px}
+body .pad.late:after{content:"";position:absolute;inset:9%;border:1.5px dashed rgba(217,179,106,.75);border-radius:50%}body .pad.late span{left:-20px;right:-20px}body .pad.run{border-color:#d9b36a;opacity:1}body .pad.run span{color:#d9b36a;font-weight:700}
 body .pad{opacity:.72}body .pad span{font-size:12px;color:var(--kn)}body.prac .pad{opacity:1}
 body.prac #gobar,body.prac #hud,body.prac #obj,body.prac #side,body.prac #clock,body.prac #mini,body.prac .mk,body.prac #wayar,body.prac #toast,body.prac #noise,body.prac #evc,body.prac .tag{visibility:hidden !important}
 .finger{display:none;position:fixed;z-index:6;width:0;height:0;pointer-events:none}.finger i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:rgba(239,230,210,.9);border:3px solid var(--br);box-sizing:border-box;animation:fgm 2.2s ease-in-out infinite}.finger.look i{animation-name:fgl}
@@ -1749,12 +1767,12 @@ const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function paintWay() { if (!WQ.length) { if (WC._on) { WC._on = false; WC.style.display = 'none'; } return; } const k = Math.min(window.devicePixelRatio || 1, 1.5), W_ = Math.round(innerWidth * k), H_ = Math.round(innerHeight * k), c = WC.getContext('2d'), t = performance.now() / 1000;
   if (WC.width !== W_ || WC.height !== H_) { WC.width = W_; WC.height = H_; } if (!WC._on) { WC._on = true; WC.style.display = 'block'; }
   c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, innerWidth, innerHeight); c.lineJoin = 'round'; const path_ = P => { c.beginPath(); P.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); };
-  for (const q of WQ) if (q.ring) { const a = CALM ? 1 : 0.72 + 0.28 * Math.cos(t * 5.2); c.setLineDash([]); path_(q.ring); const G_ = q.blue ? '143,177,224' : '228,190,116'; c.strokeStyle = `rgba(${G_},${(0.3 * a).toFixed(2)})`; c.lineWidth = 9; c.stroke(); c.strokeStyle = `rgba(${G_},${a.toFixed(2)})`; c.lineWidth = 3; c.stroke(); path_(q.in); c.setLineDash([6, 6]); c.strokeStyle = `rgba(${G_},.5)`; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]); }
+  for (const q of WQ) if (q.ring) { const a = CALM ? 1 : 0.72 + 0.28 * Math.cos(t * 5.2); c.setLineDash([]); path_(q.ring); const G_ = q.blue ? '143,177,224' : '228,190,116'; c.strokeStyle = `rgba(${G_},.2)`; c.lineWidth = 2; c.stroke(); q.w[q.blue ? 1 : 0] = a; }
     else { const T = q.red ? 0.7 : 1.1, u = (((t - q.ph) / T) % 1 + 1) % 1, a = CALM || u > 0.6 ? 1 : 1 - 0.6 * (1 - Math.abs(u - 0.3) / 0.3); c.globalAlpha = a; path_(q.p); c.fillStyle = q.red ? '#ff6a52' : 'rgba(217,179,106,.86)'; c.fill(); c.strokeStyle = q.red ? '#fff' : '#0b0f1c'; c.lineWidth = q.red ? 1.5 : 1; c.stroke(); c.globalAlpha = 1; }
   c.globalCompositeOperation = 'destination-out'; c.lineCap = 'round'; c.strokeStyle = '#000'; for (const q of selfCaps()) { c.lineWidth = q[4] * 2; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2] + 0.01, q[3]); c.stroke(); } }
 function ringOnFloor(x, z, r, y, blue) {   // 床の上の円を画面に投影して描く(カメラの後ろに回る点があれば出さない)
   const P0 = [], P1 = []; for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, p = proj(x + Math.cos(a) * r, y, z + Math.sin(a) * r), q = proj(x + Math.cos(a) * r * 0.82, y, z + Math.sin(a) * r * 0.82); if (!p || !q) return false; P0.push(p); P1.push(q); }
-  WQ.push({ ring: P0, in: P1, blue }); return true; }
+  WQ.push({ ring: P0, blue, w: GAME.ringA }); GAME.ring[blue ? 1 : 0] = [x, y, z, r]; GAME.ringT[blue ? 1 : 0] = performance.now(); return true; }
 const palMk = {};   // 捕まった仲間の印(マネキンの画面だけ)
 const resE = mk('div', 'resb', '<b></b><i><u></u></i>');
 function drawRescue() { const y = me(), q = y.r === 'm' && !resShown && !MOVING ? (y.out ? (y.rs > 0 ? y : null) : helping()) : null; resE.style.display = q ? 'block' : 'none'; if (!q) return;
@@ -1928,7 +1946,7 @@ const MQS = {}, DMATS = {};   // CPUマネキンの見た目(ポーズの補間)
 const CAPT = mqNorm({ sh: [[1.34, -0.35], [1.34, -0.35]], el: [0.2, 0.2], hp: [[0.12, 0.1], [0.12, 0.1]], kn: [1.72, 1.72], lean: -0.5, nod: 0.7, y: -0.385 }), koK = (o, on) => { if (!on) { if (o.ko) { o.ko = 0; o.tgt = null; } return 0; } if (!o.ko) { o.ko = performance.now(); o.kf = o.pose; } const k = Math.max(0, Math.min(1, (performance.now() - o.ko - 900) / 500)); return k * k * (3 - 2 * k); };
 function vis(m, dt) {
   let v = MQS[m.id]; if (!v) v = MQS[m.id] = { pose: mqNorm(pick(MQPOSES)), ph: 0, mats: null, tgt: null };
-  if (m.mv) { v.ph += dt * MQ_SPD / 1.3; v.tgt = null; v.pose = mqLerp(v.pose, mqWalk(v.ph * Math.PI * 2), Math.min(1, dt * 14)); }
+  if (m.mv) { v.ph += dt * (m.rn ? RUN.spd : MQ_SPD) / 1.3; v.tgt = null; v.pose = mqLerp(v.pose, mqWalk(v.ph * Math.PI * 2), Math.min(1, dt * 14)); }
   else { if (!v.tgt) { v.tgt = mqNorm(pick(MQPOSES.filter(p => !p.wide))); v.from = v.pose; v.bt = 0; } v.bt = Math.min(1, v.bt + dt / 0.4); const k = v.bt * v.bt * (3 - 2 * v.bt); v.pose = mqLerp(v.from, v.tgt, k); }
   v.py = (v.py || 0) + ((window.PLATH ? PLATH(m.x, m.z) : 0) - (v.py || 0)) * Math.min(1, dt * 16 || 1);
   const ko = koK(v, m.out); if (ko) v.pose = mqLerp(v.kf, CAPT, ko);
@@ -1939,7 +1957,7 @@ function decoyVis(d, i) { const key = FLOOR + ':' + i, tl = TILT[key];
     const p = mqNorm(MQPOSES[d.p % MQPOSES.length]); p.nod += 0.6 * e; p.hd += 0.35 * e; return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: mqPoseMats(p) }; } if (!DMATS[key]) DMATS[key] = mqPoseMats(mqNorm(MQPOSES[d.p % MQPOSES.length])); return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: DMATS[key] }; }
 let shakeT = 0;
 // D. 夜警の気配:同じ階の夜警が近いほど縁が暗く、脈が速くなる(10mより遠いと出ない)
-// G. 物音:光の外で動いているマネキンが8m未満にいると、2〜3.5秒に1回、画面の中央下に波紋を出す(向きは示さない。地震のあいだは出ない)
+// G. 物音:光の外で動いているマネキンが8m未満(走っていれば12m未満)にいると、2〜3.5秒に1回、画面の中央下に波紋を出す(向きは示さない。地震のあいだは出ない)
 const NZ = {};
 const TG = {};
 function hunt(y, S) {   // 追跡中の像(この階)に赤い枠と「追え」。画面の外なら端に矢印。見つけた瞬間は知らせを出す
@@ -1982,11 +2000,11 @@ function cues(y, S) {
   else aura.style.setProperty('--ai', '0');
   if (y.r !== 'g' || resShown || S.ev.quake > S.t) return;
   for (const p of S.mans) { const m = S.e[p]; if (m.f !== FLOOR || m.tr || m.out || m.back || m.hide >= 0 || !moving(m) || m.litNow) { continue; }
-    const d = Math.hypot(m.x - y.x, m.z - y.z); if (d >= 8) continue;
-    if (S.t < (NZ[p] || 0)) continue; NZ[p] = S.t + 2.2 + Math.random() * 1.3; noise(); } }
+    const d = Math.hypot(m.x - y.x, m.z - y.z); if (d >= (m.rn ? RUN.hear : HEAR)) continue;
+    if (S.t < (NZ[p] || 0) && !(m.rn && !NZ.r)) continue; NZ.r = m.rn; NZ[p] = S.t + 2.2 + Math.random() * 1.3; noise(m.rn); } }
 const skE = mk('button', 'skip', '待たずに結果を見る'); skE.onclick = () => { me().nores = true; finishFast(); };   // ひとり用だけ
-const nzE = mk('div', 'noise', `<i>${'<u></u>'.repeat(7)}</i><b>近くで物音</b>`); let nzT = 0;
-function noise() {   // 向きも距離も示さない。次の物音が来るまで(最長3.6秒)出し続け、鳴った瞬間に大きな輪を広げる
+const nzE = mk('div', 'noise', `<i>${'<u></u>'.repeat(7)}</i><b>近くで物音</b>`), nzB = nzE.querySelector('b'); let nzT = 0;
+function noise(run) { setH(nzB, run ? '走る足音' : '近くで物音');   // 向きも距離も示さない。次の物音が来るまで(最長3.6秒)出し続け、鳴った瞬間に大きな輪を広げる
   nzE.classList.add('on'); clearTimeout(nzT); nzT = setTimeout(() => nzE.classList.remove('on'), 3600); const r = mk('div', null, '', 'nzr'); setTimeout(() => r.remove(), 1200);
   try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} }
 // B. 夜の始めに、やることを3つの絵で見せる(タップか7秒で閉じる。ひとり用はそのあいだ時計を止める)
@@ -2043,16 +2061,17 @@ function showBrief(y) {   // 館の読み込みが済み、読み込み画面が
 const NR = { ln: 0, pn: 0, out: {}, init: false };
 function netReact(y) { const S = ST;
   if (!NR.init) { NR.init = true; NR.ln = S.log.reduce((a, e) => Math.max(a, e.n), 0); NR.pn = S.pm.reduce((a, e) => Math.max(a, e.n), 0); for (const p of S.mans) NR.out[p] = S.e[p].out; if (y.back) NR.back = true; NR.fx = S.ev.fxn || 0; }
-  for (const e of S.log) if (e.n > NR.ln) { NR.ln = e.n; if (e.ev) evShow(e.ev); else if ((!e.w || e.w === 'you') && e.c !== 'you' && e.b !== 'you') flash(e.s, e.d); }
+  for (const e of S.log) if (e.n > NR.ln) { NR.ln = e.n; if (e.q) continue; if (e.ev) evShow(e.ev); else if ((!e.w || e.w === 'you') && e.c !== 'you' && e.b !== 'you') flash(e.s, e.d); }
   for (const e of S.pm) if (e.n > NR.pn) { NR.pn = e.n; if (e.w === 'you') { const bt = e.d === 'beat' || /取り戻した|窓に戻り/.test(e.s); flash(bt ? e.s.replace(/!$/, '').replace('戻りました', '戻った') : e.s, bt ? 'beat' : e.d, bt && !e.sub ? 'あとは仲間を待つ' : e.sub); } }
   for (const p of S.mans) { const m = S.e[p]; if (!m.out) NR.out[p] = false; if (m.out && !NR.out[p]) { NR.out[p] = true; if (p === 'you' || (m.bot && m.by === 'you' && m.f === FLOOR)) { const d = takePhoto(m); NETC.act({ a: 'ph', c: m.caughtAt, no: m.no, d }); } if (p === 'you' || m.by === 'you') captureFx(S.e[m.by] || y, m, m.how); } }
   if ((S.ev.fxn || 0) > NR.fx) { NR.fx = S.ev.fxn; if (S.ev.fxk === 'lights' || S.ev.fxk === 'thunder') FX = S.ev.fxk; }
   if (y.tr || ((S.hold || 0) !== 0 && !PR.on)) FREEZE = Math.max(FREEZE, 0.3);   // 移動中と、夜が始まる前は動けない
   if (y.back && !NR.back) { NR.back = true; PMQ.x = y.home.sx; PMQ.z = y.home.sz; PMQ.face = Math.PI; GAME.ylift = WIN_Y; FREEZE = 999; } }
-const GAME = window.GAME = { _ui: { goal: () => GOAL, photo: m => takePhoto(m), flash: (...x) => flash(...x), capture: (...x) => captureFx(...x), result: () => showResult(), cap: (...x) => cap(...x), end: (...x) => endNight(...x) }, vis: [], guardHere: false, light: 1, ylift: 0, st: () => ST, late: () => !!ST && ST.t >= NIGHT - LATE, ff: sec => { SFX.mute(true); for (let k = 0; k < sec * 10 && !ST.end; k++) step(0.1); SFX.mute(false); return ST.end; },
+const GAME = window.GAME = { ring: [null, null], ringA: [1, 1], ringT: [0, 0], ringU: i => GAME.ring[i] && performance.now() - GAME.ringT[i] < 400 ? GAME.ring[i] : [0, -50, 0, 0], _ui: { goal: () => GOAL, photo: m => takePhoto(m), flash: (...x) => flash(...x), capture: (...x) => captureFx(...x), result: () => showResult(), cap: (...x) => cap(...x), end: (...x) => endNight(...x) }, vis: [], guardHere: false, light: 1, ylift: 0, st: () => ST, late: () => !!ST && ST.t >= NIGHT - LATE, ff: sec => { SFX.mute(true); for (let k = 0; k < sec * 10 && !ST.end; k++) step(0.1); SFX.mute(false); return ST.end; },
   passLock: k => passLock(k), watched: (f, k) => !!ST && ST.e.you.r === 'm' && watched(f, k), chased: () => { const y = ST && ST.e.you; return !!y && y.r === 'm' && y.trk >= ST.t; },
   _sim(role) { if (!GAME._m) { GAME._m = 1; SFX.mute(true); } ST = newGame(role); ST.openAt = window.OPENAT || 0; const y = ST.e.you; y.cpu = y.r === 'g' ? { path: null, goal: null, pt: 0, look: 0, chk: 0 } : { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) }; ST.youFloor = 0; ST.simAll = true; return ST; },   // 試験用:全員CPUで1夜
-  mspd: () => { const y = ST && ST.e.you; return y && y.dash > ST.t ? FLEE.spd : 2.0; },   // マネキンの速さ:見つかった瞬間から3秒だけ走れる
+  mspd: (m = 1) => { const y = ST && ST.e.you; if (!y) return 2.0; const d = y.dash > ST.t; y.rn = !d && isLate() && !y.out && !y.back && m > RUN.tilt;   // m=スティックの倒し具合(0〜1)
+    return d ? FLEE.spd : !isLate() ? 2.0 : y.rn ? RUN.spd / Math.min(1, m) : 2.0 / RUN.tilt; },   // マネキンの速さ:見つかった瞬間から3秒だけ走れる
   gspd: () => { const y = me(); return y.r === 'g' && ST.mans.some(p => { const m = E()[p]; return free_(m) && m.hide < 0 && m.f === FLOOR && m.trk >= ST.t; }) ? G_DASH : G_WALK; },   // 動いた像を追うあいだは自動で速い
   // 歩けない場所:飾りのマネキン(この階)、夜警は試着室の中にも入れない
   blockAt(x, z) { if (ST.end) return false; if (me().r === 'g' && boothAt(FLOOR, x, z) >= 0) return true;
@@ -2061,7 +2080,7 @@ const GAME = window.GAME = { _ui: { goal: () => GOAL, photo: m => takePhoto(m), 
   rounds: () => ST.end ? [] : ST.dec[FLOOR].filter(d => d.slot == null).map(d => [d.x, d.z, 0.4]),
   tick(dt) { if (!window.__LOADT) return;
     if (resShown) return; const y = me(), S = ST; if (!MOVING) faceStart();
-    if (MISS0 >= 0 && performance.now() > Math.max(window.__LOADT, window.__ARRIVE || 0) + 500) { const L = S.log.filter(e => e.n > MISS0 && (!e.w || e.w === 'you')).slice(-2); MISS0 = -1; for (const e of L) if (e.ev) evShow(e.ev); else flash(e.s, e.d); }   // 移動中に起きたこと
+    if (MISS0 >= 0 && performance.now() > Math.max(window.__LOADT, window.__ARRIVE || 0) + 500) { const L = S.log.filter(e => e.n > MISS0 && !e.q && (!e.w || e.w === 'you')).slice(-2); MISS0 = -1; for (const e of L) if (e.ev) evShow(e.ev); else flash(e.s, e.d); }   // 移動中に起きたこと
     if (NETI && !y.tr && !window.MQSTART) window.MQSTART = { x: PMQ.x > 0 && y.r === 'm' ? PMQ.x : P.x, z: y.r === 'm' ? PMQ.z : P.z, a: y.face };
     if (!MOVING) { if (y.r === 'm') { if (!y.out && !y.back) { y.mv = !!PMQ.go || Math.hypot(PMQ.vx, PMQ.vz) > 0.25; y.x = PMQ.x; y.z = PMQ.z; y.face = -PMQ.face; y.hide = boothAt(FLOOR, y.x, y.z); } }
       else { const dx = P.x - y.x, dz = P.z - y.z; y.mv = Math.hypot(dx, dz) > 0.002; y.x = P.x; y.z = P.z; y.face = Math.atan2(Math.sin(P.yaw), -Math.cos(P.yaw)); } }
@@ -2075,7 +2094,9 @@ const GAME = window.GAME = { _ui: { goal: () => GOAL, photo: m => takePhoto(m), 
     pads.move.el.style.visibility = y.r === 'm' && y.out ? 'hidden' : '';
     if (y.r === 'm' && y.out && y.caughtAt !== GAME.capMsg && !document.body.classList.contains('shut') && !resShown) { GAME.capMsg = y.caughtAt; flash('仲間を待つ', false, NETI ? '周りを見て、声で仲間に知らせてもよい' : '右の親指で周りを見られる'); }
     skE.style.display = !NETI && y.r === 'm' && y.out && !(y.rs > 0) && !document.body.classList.contains('shut') && !resShown ? 'block' : 'none';
-    if (y.r === 'm' && !GAME.lateMsg && S.t >= NIGHT - LATE && S.t < NIGHT - LATE + 10 && !y.out && !y.back) { GAME.lateMsg = true; flash('残り30秒', 'beat', '階段とエスカレーターの待ち時間がなくなった'); }
+    if (y.r === 'm' && !GAME.lateMsg && S.t >= NIGHT - LATE && S.t < NIGHT - LATE + 10 && !y.out && !y.back) { GAME.lateMsg = true; flash('残り30秒、走れる', 'beat', '走る足音は遠くまで響く。階も続けて移れる'); }
+    if (y.r === 'g' && !GAME.lateMsg && S.t >= NIGHT - LATE && S.t < NIGHT - LATE + 10) { GAME.lateMsg = true; flash('残り30秒', 'beat', 'マネキンが走り出す。足音に注意'); }
+    { const on = y.r === 'm' && isLate() && !y.out && !y.back && !resShown, pe = pads.move.el, run = on && y.mv && y.rn; pe.classList.toggle('late', on); pe.classList.toggle('run', run); if (on || GAME.padL) { GAME.padL = on; setH(pe.querySelector('span'), run ? '足音が響く' : on ? '大きく倒すと走る' : '移動'); } }
     if (y.r === 'm' && !GAME.openMsg && S.t >= (S.openAt || OPEN_AT) && S.t < (S.openAt || OPEN_AT) + 10 && !y.out && !y.back) { GAME.openMsg = true; flash('窓が開いた', 'beat', y.item.got ? `1階の${y.home.side}へ` : `先に${y.item.name}を取り戻す`); }
     if (y.r === 'g') { PMQ.x = -100; PMQ.z = -100; GAME.light = S.t < y.lightOff ? 0 : 1; }
     cues(y, S);

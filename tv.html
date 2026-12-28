@@ -32,9 +32,9 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #lobby .ppl li i{font-style:normal;font-size:14px;color:var(--mu);font-weight:800}
 #lobby .ppl li.cpu{color:var(--mu)}
 #lobby .ppl li.empty{color:#3a4262;font-size:14px;font-weight:700}
-#lobby .ctl{position:absolute;left:72px;right:72px;bottom:56px;display:flex;align-items:center;gap:28px}
+#lobby .ctl{position:absolute;left:72px;right:72px;bottom:44px;display:flex;align-items:flex-end;gap:28px}
 #lobby .ctl label{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer}
-#lobby .ctl .opt{display:grid;gap:12px;flex:none}
+#lobby .ctl .opt{display:grid;gap:12px;flex:none}#lobby .ctl label.off{color:var(--mu);cursor:default}#lobby .ctl .note{line-height:1.6;padding-bottom:6px}
 /* CPUの人数:−と＋で決める。おまかせは、人と合わせて5人になるまで足す */
 .stp{display:flex;align-items:center;font-size:16px;font-weight:700}.stp span{margin-right:14px}.stp button{height:36px;min-width:40px;padding:0;font:800 18px/1 inherit;font-family:inherit;color:var(--kn);background:none;border:1.5px solid rgba(239,230,210,.45);cursor:pointer}.stp button:disabled{opacity:.3;cursor:default}.stp b{min-width:44px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.stp .au{margin-left:14px;padding:0 14px;font-size:14px}.stp .au.on{background:var(--kn);color:var(--sm);border-color:var(--kn)}.stp button:focus-visible{outline:3px solid var(--br);outline-offset:2px}
 #lobby .ctl input{margin:0;width:20px;height:20px;accent-color:#d9b36a}
@@ -128,13 +128,13 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
   <div class="ttl">マネキンは動かない<small lang="en">Mannequins Don’t Move</small></div>
   <ol class="how">
    <li>スマホでQRコードを読み取る<small>または右の部屋番号を、参加のページで入れる</small></li>
-   <li>名前を入れて参加する<small>2〜8人。5人以上なら夜警は2人で、夜ごとに交代</small></li>
+   <li>名前を入れて参加する<small>2〜8人。夜警は1人(8人なら2人)で、夜ごとに交代</small></li>
    <li>全員そろったら、だれか1人が始める<small>待つ間に、スマホで遊び方を読めます</small></li>
   </ol>
   <div class="card"><div class="k">部屋番号</div><div class="code" id="code">----</div><div class="qr" id="qr"></div><div class="url" id="url"></div></div>
   <div class="ppl"><h3>参加者<b id="pn">0人</b></h3><ol id="plist"></ol></div>
   <div class="err" id="err"></div>
-  <div class="ctl"><div class="opt"><div class="stp" role="group" aria-label="CPUの人数"><span>CPUの人数</span><button id="cm" aria-label="1人減らす">−</button><b id="cn">0</b><button id="cp" aria-label="1人増やす">＋</button><button id="ca" class="au">おまかせ</button></div><label><input type="checkbox" id="two">忘れ物を1人2つにする(夜が長くなる)</label></div><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
+  <div class="ctl"><div class="opt"><div class="stp" role="group" aria-label="CPUの人数"><span>CPUの人数</span><button id="cm" aria-label="1人減らす">−</button><b id="cn">0</b><button id="cp" aria-label="1人増やす">＋</button><button id="ca" class="au">おまかせ</button></div><label><input type="checkbox" id="two">忘れ物を1人2つにする(一夜が5分になる)</label><label id="g2l"><input type="checkbox" id="g2"><span>夜警を2人にする(5人から)</span></label></div><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
  </section>
  <section id="game" class="scr">
   <div class="top">
@@ -401,7 +401,7 @@ const NETC = window.NETC = {
       if (y.tr) { if (y.tr.to === this.FLOOR) c.set('in/' + pid, { g: this.NI.night, f: this.FLOOR, rdy: 1, n: ++seq }); return; }   // 着いた階の読み込みが済んだ
       const h0 = (S.hold || 0) !== 0 && window.MQSTART;   // 夜が始まる前(練習中)は、初めの位置のまま伝える
       if (h0) { c.set('in/' + pid, { g: this.NI.night, f: y.f, x: h0.x, z: h0.z, a: Math.round(h0.a * 100) / 100, m: 0, h: -1, z0: 1, k: 0, n: ++seq }); return; }
-      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? 1 : 0, h: y.hide, z0: typeof FREEZE !== 'undefined' && FREEZE > 0 ? 1 : 0, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
+      c.set('in/' + pid, { g: this.NI.night, f: y.f, x: Math.round(y.x * 100) / 100, z: Math.round(y.z * 100) / 100, a: Math.round(y.face * 100) / 100, m: y.mv ? (y.rn ? 2 : 1) : 0, h: y.hide, z0: typeof FREEZE !== 'undefined' && FREEZE > 0 ? 1 : 0, k: this.snapT, n: ++seq }); }, 100); },   // k=どの時刻の状態を見て動いたか(テレビが通信の遅れを測る)
   act(o) { if (this.conn) this.conn.push('act', Object.assign({ u: this.NI.pid }, o)); },
   intro(fn) { const k = 'mqintro'; if (sessionStorage.getItem(k) === String(this.NI.night)) { this.act({ a: 'read' }); return; } sessionStorage.setItem(k, String(this.NI.night)); fn(); } };
 })();
@@ -479,7 +479,11 @@ const flash = () => {}, captureFx = () => {};
 /*@@CORE_START@@*/
 const W = {"1": {"solid": [[0.25, 20.1, 1.15, 21], [0.25, 21.25, 0.75, 21.75], [4.9, 13.25, 7.5, 13.45], [12.3, 19.55, 12.7, 19.95], [0.12, 17.9, 0.8, 19.3], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 11.5, 22], [15.5, 21.75, 27, 22], [11.5, 21.95, 15.5, 22.4], [8.9, 7.5, 9.9, 8.5], [17.1, 7.5, 18.1, 8.5], [8.9, 12.5, 9.9, 13.5], [17.1, 12.5, 18.1, 13.5], [4.5, 16.5, 5.5, 17.5], [21.5, 17.1, 22.5, 18.1], [9, 0.8, 17, 4.4], [6.9, 0, 8.9, 0.3], [0.1, 1.5, 0.65, 7.5], [0.1, 9.5, 0.65, 15.5], [2, 2, 2.7, 7], [2, 10, 2.7, 15], [5.2, 3.7, 6.8, 5.3], [5.2, 11.7, 6.8, 13.3], [6.1, 8.1, 7.1, 9.1], [26.4, 1.6, 27, 12.4], [22.3, 4.1, 22.9, 4.7], [22.3, 8.7, 22.9, 9.3], [20.3, 6.4, 20.9, 7], [20, 11.4, 21, 14.6], [24.3, 13.1, 24.9, 15.3], [2.45, 19.4, 8.8, 22], [18.2, 19.4, 25.8, 22], [11.1, 9.5, 15.9, 11.5], [12.5, 8.1, 14.5, 12.9], [11.8, 8.8, 15.2, 12.2], [20.35, 15.95, 23.65, 19.25], [23.8, 18.4, 24.75, 19.5], [23.2, 15.7, 24.25, 16.7], [25.75, 17.1, 26.75, 18.1], [25.8, 19.3, 26.75, 21.75], [2.7, 3.25, 3.5, 3.75], [2.7, 5.25, 3.5, 5.75], [2.7, 11.25, 3.5, 11.75], [2.7, 13.25, 3.5, 13.75], [10.3, 20.6, 10.9, 21.2], [16.1, 20.6, 16.7, 21.2], [2.15, 0.1, 6.6, 0.6], [3.85, 7.05, 4.95, 8.15], [1.6, 16.2, 3.4, 17.6], [22.8, 0.1, 25.8, 0.75], [19, 8.6, 21.2, 9.6], [23.4, 6, 25.4, 7.6], [5.3, 13.62, 7.1, 16.48], [12.85, 14.55, 14.15, 15.85], [0.12, 8.15, 0.8, 8.85], [9.3, 18.6, 11.1, 19.5], [15.9, 18.6, 17.7, 19.5], [8.9, 18.9, 9.2, 19.2], [17.8, 18.9, 18.1, 19.2], [10.7, 15.5, 11.3, 16.1], [15.7, 15.3, 16.3, 15.9], [3.7, 8.7, 4.3, 9.3], [3.65, 16.6, 4.25, 17.2], [12.75, 5.45, 14.25, 6.15]], "decoys": [[3, 20.8, 0.25, 0.35], [5, 20.6, -0.1, 0.35], [7, 20.9, -0.35, 0.35], [20, 20.7, 0.3, 0.35], [24, 20.8, -0.3, 0.35], [11, 15.8, 2.8, 0], [16, 15.6, -2.6, 0], [4, 9, 1.3, 0], [11.6, 5.8, 0.4, 0.2], [15.4, 5.8, -0.5, 0.2]], "plat": [{"r": [10.6, 5.3, 16.4, 6.3], "h": 0.2, "sq": [10.6, 5.3, 16.4, 6.3], "keep": [[12.75, 5.45, 14.25, 6.15]]}]}, "2": {"solid": [[9.16, 6, 9.84, 9.6], [1.7, 9.61, 3.5, 10.29], [6.3, 9.61, 9.7, 10.29], [9.16, 11.8, 9.84, 13.6], [9.16, 18.2, 9.84, 21.4], [18.16, 5.2, 18.84, 11.1], [18.16, 13.5, 18.84, 17.6], [0.3, 0, 4.2, 0.42], [1.4, 21.58, 5.2, 22], [5.4, 21.58, 9, 22], [26.58, 6.9, 27, 11.6], [0, 12.4, 0.42, 17.2], [26.58, 12.4, 27, 16], [20, 14.2, 21.9, 15.2], [4.15, 19.1, 6.05, 20], [4.3, 0.12, 7.1, 1.1], [0.12, 10.45, 0.52, 11.55], [20.55, 17.6, 23.05, 18.2], [26.33, 18.4, 26.88, 19.6], [19.7, 20.7, 21.5, 21.75], [0.1, 17.4, 0.72, 19], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [10.7, 5.7, 11.7, 6.7], [16.3, 5.7, 17.3, 6.7], [10.7, 14.5, 11.7, 15.5], [16.3, 14.5, 17.3, 15.5], [4.7, 14.1, 5.7, 15.1], [21.9, 2.5, 22.9, 3.5], [0.25, 1.5, 0.95, 4.7], [3.3, 1.5, 3.9, 4.5], [4.5, 2.5, 6.5, 3.1], [5.7, 5.9, 7.1, 7.3], [2.65, 6.95, 4.85, 8.75], [0.1, 5, 1.6, 5.06], [0.1, 6.6, 1.6, 6.76], [0.1, 8.3, 1.6, 8.36], [0.1, 9, 0.2, 9.8], [22.3, 7.9, 22.9, 11.1], [19.9, 12.45, 23.7, 13.05], [19.3, 8.3, 19.9, 11.3], [23.4, 15, 25.6, 15.8], [24.1, 9.3, 24.7, 9.9], [20.7, 15.7, 21.3, 16.3], [7.3, 12.9, 7.9, 13.5], [2.7, 19.3, 3.3, 19.9], [1, 12.2, 4.4, 12.7], [6.6, 17.2, 9.6, 17.7], [1.6, 15.2, 4, 16.8], [0.75, 9, 1.45, 9.8], [25.3, 16.9, 26.75, 17.9], [25.4, 20.3, 26.75, 21.75], [23, 19.6, 24.2, 20.4], [8.2, 0.3, 8.8, 0.9], [17.3, 0.2, 17.9, 0.8], [9.2, 0.75, 16.9, 4.3], [0.4, 19.1, 1, 19.7]], "decoys": [[19.6, 2.5, 1.9, 0.3], [21, 1.6, 1.5, 0.3], [23.5, 2.6, 1.2, 0.3], [24.4, 9.6, -1.6, 0], [21, 16, 2.6, 0], [13.3, 10, 0.4, 0.24], [14.8, 10.2, -0.6, 0.24], [14, 11.5, 3, 0.24], [7.6, 13.2, 1, 0], [3, 19.6, 0.2, 0]], "plat": [{"c": [14, 10.6, 1.72], "h": 0.24, "sq": [12.3, 8.9, 15.7, 12.3]}, {"r": [18.4, 0.5, 25, 4.2], "h": 0.3, "sq": [18.4, 0.5, 25, 4.2]}]}, "3": {"solid": [[0.25, 2.15, 0.95, 3.05], [0.25, 1.5, 0.75, 2], [26.25, 1.9, 26.75, 3.3], [13.35, 18.98, 16.45, 20.12], [0, 0, 27, 0.25], [0, 0, 0.25, 22], [26.75, 0, 27, 22], [0, 21.75, 27, 22], [9.1, 0.6, 17.1, 4.45], [0.4, 0, 7.8, 0.65], [4.6, 2.3, 5.2, 2.95], [4.6, 3.05, 5.2, 3.7], [0.6, 5.6, 7, 6.4], [1.8, 7.6, 2.6, 12.4], [7.2, 7.6, 8, 13], [0.6, 13.6, 5.6, 14.4], [8.5, 13.8, 12.5, 14.6], [0, 6.8, 0.6, 15.6], [0.6, 21.35, 12, 22], [9.2, 10.4, 11.4, 12.2], [0.8, 16, 6.8, 19.6], [8.6, 6.05, 11.1, 6.55], [10.4, 7.6, 11.6, 8.8], [8.4, 7.55, 8.7, 8.45], [6, 7.85, 6.85, 8.75], [11.4, 15.85, 11.8, 16.15], [15, 7, 16.6, 7.9], [18.4, 7, 20, 7.9], [15, 10, 16.6, 10.9], [18.4, 10, 20, 10.9], [15, 13, 16.6, 13.9], [18.4, 13, 20, 13.9], [15, 16, 16.6, 16.9], [18.4, 16, 20, 16.9], [23.4, 15, 25.2, 15.9], [25.25, 14.9, 25.9, 16.05], [24, 18.2, 26.4, 18.9], [17.1, 0.25, 25, 2.25], [21.1, 3.4, 22.5, 4.4], [21.42, 8.02, 22.18, 8.78], [21.42, 15.02, 22.18, 15.78], [14.5, 5.85, 15.3, 6.75], [7.3, 2.4, 7.9, 3.6], [5.55, 2.65, 6.45, 3.35], [22.85, 3.8, 23.55, 4.45], [24, 3.7, 25, 4.2], [25.6, 20.6, 26.8, 21.8], [13.7, 21, 14.3, 21.6], [4.3, 12.5, 4.9, 13.1], [17.3, 18.3, 17.9, 18.9], [24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]], "decoys": [[9.9, 7.9, 0.5, 0.17], [10.3, 7.05, -0.3, 0.17], [4.6, 12.8, 2.2, 0], [25.1, 7.4, -1.4, 0.45], [25.4, 11.6, -1.9, 0.45], [17.6, 18.6, 3, 0]], "plat": [{"r": [24.2, 6, 26.95, 12.8], "h": 0.45, "sq": [24.2, 5.8, 27, 13], "keep": [[24.2, 5.8, 27, 6], [24.2, 12.8, 27, 13], [25.55, 8.85, 26.15, 9.95], [24.85, 9.25, 25.15, 9.55]]}, {"r": [8.4, 5.9, 11.8, 9], "h": 0.17, "sq": null, "drop": [[9.6, 7.6, 10.2, 8.2], [10, 6.75, 10.6, 7.35]]}]}};
 // 遊び方の数値(2026-12-24 確定)
-const NIGHT = 240, WIN_RATIO = 1 / 2, TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
+const nightLen = ni => ni === 2 ? 300 : 240;   // 一夜の秒数:忘れ物が1つなら4分、2つなら5分(4分では6割が時間切れになった)
+let NIGHT = nightLen(1);
+// 夜警は1人。8人の夜は2人。5〜7人でも、受付で選べば2人にできる(夜警が2人だとマネキンの勝ちが2割を切ったため、2人の夜は勝つのに必要な数を半数から3分の1に下げる)
+const guardNum = (n, two) => n >= 8 || (two && n >= 5) ? 2 : 1, needNum = (m, g) => Math.max(1, Math.ceil(m / (g === 2 ? 3 : 2)));
+const TRACK = 6, LIGHT_R = 8, LIGHT_A = Math.PI / 6;
 const MQ_SPD = 1.6, G_WALK = 2.8, G_DASH = 3.4, CPU_G_WALK = 2.2, CPU_G_DASH = 3.0;   // 速さ(m/秒):HD-2D見本にそろえる。プレイヤーのマネキンは最大2.0
 const STAM = { max: 100, start: 50, check: 25, miss: 25, regen: 25 / 15, patrol: 15 };
 const DECOYS = [9, 11];   // 1つの階に置く飾りのマネキンの数(1階の窓の飾りは別)
@@ -501,7 +505,8 @@ const PS = {
       { k: 'E1', x: 17.5, z: 2.2, o: [0, 1], to: [[1, 'E']] }, { k: 'E2', x: 8.5, z: 3.5, o: [-1, 0], to: [[3, 'E']] }],
   3: [{ k: 'A', x: 0.85, z: 20.6, o: [1, 0], to: [[2, 'A']] }, { k: 'E', x: 17.6, z: 3.5, o: [1, 0], to: [[2, 'E2']] }] };
 const passOf = (f, k) => PS[f].find(p => p.k === k);
-const LATE = 30, cdOk = e => ST.t >= e.cd || ST.t >= NIGHT - LATE;   // 残り30秒からは、マネキンの階の移動の待ち時間がない
+const RUN = { spd: 2.8, cpu: 2.24, tilt: 0.82, hear: 12 }, HEAR = 8;   // 残り30秒からは、スティックを大きく倒す(82%より外)と走れる。走る音は12m未満、歩く音は8m未満の夜警に聞こえる
+const LATE = 30, isLate = () => ST.t >= NIGHT - LATE, cdOk = e => ST.t >= e.cd || ST.t >= NIGHT - LATE;   // 残り30秒からは、マネキンの階の移動の待ち時間がない
 // ショーウィンドウ(1階の正面、左右2つの窓)の立ち位置。戻り先と飾りのマネキンをここから選ぶ。手前の床(z 18.8)の印に立つと戻れる
 const WIN_Y = 0.35, SLOTS = [3.3, 4.4, 5.5, 6.6, 7.7, 19.4, 20.5, 21.6, 22.7, 23.8, 24.9].map((x, i) => ({ i, x, z: 18.8, sx: x, sz: i % 2 ? 20.85 : 20.6, side: x < 13 ? '正面左の窓' : '正面右の窓' }));
 // 試着室(2階の左の壁ぎわ):中に入ると外から見えない
@@ -579,10 +584,11 @@ const okSlots = () => SLOTS.filter(s => !blockedAt(1, s.x, s.z, 0.25));
 /* ---- 新しいゲーム ---- */
 function newGame(role, spec, nc = 4) {   // spec(通信対戦):{ ids, names, guards, cpu:[id...] }  nc:ひとりで遊ぶときのCPUの人数(1〜7)
   const cn = [...'一二三四五六七'].slice(0, Math.max(1, Math.min(7, nc || 4))), ids = spec ? spec.ids : ['you', ...cn.map((_, i) => 'c' + (i + 1))], names = spec ? spec.names : Object.assign({ you: 'あなた' }, ...cn.map((k, i) => ({ ['c' + (i + 1)]: `CPU${k}号` })));
-  const NG = ids.length >= 5 ? 2 : 1, cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
+  const NG = guardNum(ids.length), cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
   const isCpu = id => spec ? spec.cpu.includes(id) : id !== 'you';
   const guard = guards[0], mans = ids.filter(p => !guards.includes(p)), homes = shuf(okSlots());
-  const S = { t: 0, saved: 0, names, guard, guards, mans, need: Math.ceil(mans.length * WIN_RATIO), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [], ni: spec && spec.ni === 2 ? 2 : 1 };   // ni:1人が取り戻す忘れ物の数(受付で1つか2つを選ぶ)
+  const S = { t: 0, saved: 0, names, guard, guards, mans, need: needNum(mans.length, guards.length), e: {}, log: [], instrNext: ORDER.first, end: null, youFloor: spec ? 0 : FLOOR, ev: {}, evq: [], net: !!spec, ln: 0, pn: 0, pm: [], ni: spec && spec.ni === 2 ? 2 : 1 };   // ni:1人が取り戻す忘れ物の数(受付で1つか2つを選ぶ)
+  NIGHT = nightLen(S.ni);
   const G2 = { x: 13.5, z: 11 }, spawn = f => { let q = freePt(f); for (let k = 0; k < 60 && f === 2 && Math.hypot(q.x - G2.x, q.z - G2.z) < 9; k++) q = freePt(f); return q; };   // 2階の夜警から9m以上離す
   mans.forEach((p, i) => { const f = p === 'you' && !spec ? FLOOR : (i % 2 ? 2 : 3), pt = spawn(f); S.e[p] = { id: p, no: i + 1, r: 'm', f, x: pt.x, z: pt.z, face: rnd(-3, 3), mv: false, home: homes[i], out: false, back: false, tr: null, cd: 0,
     lit: 0, litNow: false, trk: -1, hide: -1, cpu: isCpu(p) ? { path: null, pt: 0, hold: 0, pref: Math.random() < 0.5 ? 'E' : 'S', lag: rnd(0.3, 0.7) } : null }; });
@@ -653,8 +659,11 @@ function fleeOf(e, last) { const f = e.f, gs = ST.guards.map(id => E()[id]).filt
   const t = best || far; if (!t) return null; const way = [{ x: t.x, z: t.z }]; for (let c = t.n; c !== S && c != null; c = prev.get(c)) way.push({ x: (c % GX + 0.5) * CS, z: (((c / GX) | 0) + 0.5) * CS });
   way.reverse(); return { x: t.x, z: t.z, k: t.k, way }; }
 const exitOf = (p, down, f) => p.to.length > 1 && down && f > 1 ? p.to[1] : p.to[0];
+// CPUのマネキンも残り30秒から走る。夜警が近いときは、半分は足音を立てずに歩く
+function cpuSpd(e) { const c = e.cpu; if (!isLate()) return MQ_SPD; if (c.bold == null) c.bold = Math.random() < 0.5;
+  e.rn = c.bold || !ST.guards.some(id => { const g = E()[id]; return g.f === e.f && !g.tr && Math.hypot(g.x - e.x, g.z - e.z) < RUN.hear; }); return e.rn ? RUN.cpu : MQ_SPD; }
 function cpuMq(e, dt) {
-  const c = e.cpu, gs = ST.guards.map(id => E()[id]), quake = ST.ev.quake > ST.t;
+  e.rn = false; const c = e.cpu, gs = ST.guards.map(id => E()[id]), quake = ST.ev.quake > ST.t;
   const g = gs.filter(q => q.f === e.f && !q.tr).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0] || gs[0];
   // 試着室に隠れているあいだ:夜警が近くにいなくなり、決めた時間がたつまで出ない
   if (e.hide >= 0) { e.mv = false; const near = g.f === e.f && !g.tr && Math.hypot(g.x - e.x, g.z - e.z) < 4.5; if (ST.t < c.leave || near) return; e.hide = -1; c.booth = -1; c.hold = 0; }
@@ -675,7 +684,7 @@ function cpuMq(e, dt) {
   // 2階:夜警が近づいてきたら、近くの空いた試着室に逃げ込むことがある
   const gNear = g.f === e.f && !g.tr && Math.hypot(e.x - g.x, e.z - g.z) < 8;
   if (gNear && e.f === 2 && c.booth == null && Math.random() < 0.4) { const i = BOOTHS.findIndex((b, k) => Math.hypot(b.cx + 0.3 - e.x, b.cz - e.z) < 5 && !ST.mans.some(p => E()[p].hide === k)); c.booth = i; }
-  if ((c.booth ?? -1) >= 0) { const b = BOOTHS[c.booth]; if (walkTo(e, 0.9, b.cz, MQ_SPD, dt)) { e.hide = c.booth; c.leave = ST.t + rnd(6, 12); } return; }
+  if ((c.booth ?? -1) >= 0) { const b = BOOTHS[c.booth]; if (walkTo(e, 0.9, b.cz, cpuSpd(e), dt)) { e.hide = c.booth; c.leave = ST.t + rnd(6, 12); } return; }
   if (!gNear) c.booth = null;
   // 気づいてから止まるまでの反応の遅れ(人と同じく0.3〜0.7秒)
   if (danger) { if (c.dSince == null) c.dSince = ST.t; } else c.dSince = null;
@@ -684,12 +693,12 @@ function cpuMq(e, dt) {
   if (ST.t < c.hold && !quake) { e.mv = false; return; }
   // 捕まった仲間が同じ階の14m以内にいて、夜警がそばにいなければ助けに行く(いちばん近い1体が行く)
   { const pal = ST.mans.map(p => E()[p]).filter(m => m.out && !m.nores && m.f === e.f && Math.hypot(m.x - e.x, m.z - e.z) < 14 && !gs.some(q => q.f === e.f && !q.tr && Math.hypot(q.x - m.x, q.z - m.z) < 5)).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0];
-    if (pal) { if (Math.hypot(pal.x - e.x, pal.z - e.z) < RESCUE.r - 0.1) { e.mv = false; return; } walkTo(e, pal.x, pal.z, MQ_SPD, dt); return; } }
+    if (pal) { if (Math.hypot(pal.x - e.x, pal.z - e.z) < RESCUE.r - 0.1) { e.mv = false; return; } walkTo(e, pal.x, pal.z, cpuSpd(e), dt); return; } }
   // 行き先:まだ持ち物を取り戻していなければその階、取り戻したら1階の窓(最初の90秒は戻れないので窓の手前で待つ)
   const it = e.item, tf = !it.got ? it.f : 1;
   if (e.f === tf) {
-    if (!it.got) { if (walkTo(e, it.x, it.z, MQ_SPD, dt)) { pickUp(e); c.path = null; } return; }
-    if (ST.t >= (ST.openAt || OPEN_AT)) { if (walkTo(e, e.home.x, e.home.z, MQ_SPD, dt)) arriveHome(e); } else walkTo(e, e.home.x, e.home.z - 3, MQ_SPD, dt);
+    if (!it.got) { if (walkTo(e, it.x, it.z, cpuSpd(e), dt)) { pickUp(e); c.path = null; } return; }
+    if (ST.t >= (ST.openAt || OPEN_AT)) { if (walkTo(e, e.home.x, e.home.z, cpuSpd(e), dt)) arriveHome(e); } else walkTo(e, e.home.x, e.home.z - 3, cpuSpd(e), dt);
     return; }
   // 行き先の階へ近づく通り道を選ぶ(好みの階段/エスカレーターと近さ)。止まっている・施錠中の通り道は避ける
   if (!c.via || c.viaF !== e.f || c.viaT !== tf || passLock(c.via)) { if (!c.dare || ST.t > c.dare + 8) c.dare = ST.t + 8; const cand0 = PS[e.f].filter(p => p.to.some(([f2]) => Math.abs(f2 - tf) < Math.abs(e.f - tf)) && !passLock(p.k)), all = cand0, ok = all.filter(p => ST.t < c.dare ? !watched(...exitOf(p, tf < e.f, e.f)) : true), cand = ok;
@@ -697,7 +706,7 @@ function cpuMq(e, dt) {
     cand.sort((a, b) => (Math.hypot(a.x - e.x, a.z - e.z) + ((c.pref === 'E') === a.k.startsWith('E') ? 0 : 8)) - (Math.hypot(b.x - e.x, b.z - e.z) + ((c.pref === 'E') === b.k.startsWith('E') ? 0 : 8)));
     c.via = cand[0].k; c.viaF = e.f; c.viaT = tf; }
   const p = passOf(e.f, c.via);
-  if (walkTo(e, p.x, p.z, MQ_SPD, dt) && cdOk(e) && !e.litNow) { if (ST.t < c.dare && watched(...exitOf(p, tf < e.f, e.f))) { c.via = null; return; } e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
+  if (walkTo(e, p.x, p.z, cpuSpd(e), dt) && cdOk(e) && !e.litNow) { if (ST.t < c.dare && watched(...exitOf(p, tf < e.f, e.f))) { c.via = null; return; } e.wantDown = tf < e.f; startTransit(e, p); c.via = null; } }
 function humanMq(m, t) {   // 通信対戦:人が動かすマネキンの持ち物と帰着(スマホから届いた位置で判定)
   const open = t >= (ST.openAt || OPEN_AT);
   if (!m.item.got && m.f === m.item.f && Math.hypot(m.x - m.item.x, m.z - m.item.z) < 0.9) { const [nm, nx] = pickUp(m); note(m.id, `${nm}を取り戻した!`, false, nx); }
@@ -711,6 +720,8 @@ function cpuGuard(g, dt) {
   // 追跡中のマネキンがいれば、速く歩いて追う(人の夜警と同じく自動。体力は減らない)
   const tgt = ST.mans.map(p => E()[p]).filter(m => free_(m) && m.hide < 0 && m.f === g.f && m.trk >= ST.t).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0];
   if (tgt) { walkTo(g, tgt.x, tgt.z, CPU_G_DASH, dt); return; }
+  // 走る音が聞こえたら、立ち止まって見回すことがある(人と同じで、向きは分からない)
+  if (ST.t > (c.hr || 0) && ST.mans.some(p => { const m = E()[p]; return free_(m) && m.rn && m.mv && m.f === g.f && !m.litNow && Math.hypot(m.x - g.x, m.z - g.z) < RUN.hear; })) { c.hr = ST.t + 8; if (Math.random() < 0.6) c.sw = ST.t; }
   // 巡回指示があればそちらへ、なければ見回り(ときどき別の階へ)
   let goal = null;
   const al = g.alarm && ST.t < g.alarm.u ? g.alarm : null; if (al && g.f === al.f && Math.hypot(g.x - al.x, g.z - al.z) < 2) g.alarm = null;
@@ -841,6 +852,7 @@ function startEvent(k) {
 function step(dt) {
   const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
   if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT && (Math.ceil(NIGHT - t) === 30 || NIGHT - t <= 10)) SFX.tick(Math.ceil(NIGHT - t));
+  if (t0 < NIGHT - LATE && t >= NIGHT - LATE && S.net) S.log.push({ n: ++S.ln, t: Math.round(t), s: '残り30秒。マネキンが走れるようになった', d: false, w: '', q: 1 });   // q=テレビだけに出す
   if (t0 < (S.openAt || OPEN_AT) && t >= (S.openAt || OPEN_AT)) SFX.chimeDown();
   for (const id in S.e) { const e = S.e[id]; if (e.tr && t >= e.tr.t0 + e.tr.dur && (id !== 'you' || S.simAll || S.net) && (!S.net || e.cpu || e.tr.rd || t > e.tr.t0 + e.tr.dur + 40)) endTransit(e); }
   if (S.net) for (const p of S.mans) { const m = S.e[p]; if (!m.cpu && free_(m)) humanMq(m, t); }
@@ -900,7 +912,7 @@ addEventListener('resize', fit); fit();
     addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) tog(); }); for (const k of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(k, lab); }
   // マウスを3秒動かさなければ、夜のあいだのボタンを消し、全画面なら矢印も隠す
   addEventListener('pointermove', () => { const b = D.body.classList; b.add('mv'); b.remove('idle'); $('fsg').classList.toggle('ok', $('game').classList.contains('on') && !$('snd').classList.contains('on')); clearTimeout(mh); mh = setTimeout(() => { b.remove('mv'); if (on()) b.add('idle'); }, 3000); }); }
-{ const k = (OPEN_AT / NIGHT * 100).toFixed(2) + '%'; $('opm').style.left = k; $('opl').style.left = k; }   // 窓が開く時刻の印
+const openMark = () => { const k = (OPEN_AT / NIGHT * 100).toFixed(2) + '%'; $('opm').style.left = k; $('opl').style.left = k; }; openMark();   // 窓が開く時刻の印(一夜の長さで変わる)
 const show = id => { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mmss = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
@@ -924,6 +936,7 @@ async function makeRoom() {
     return [code, c]; }
   throw new Error('部屋を作れませんでした'); }
 function joinUrl() { const u = new URL('join.html', location.href); u.searchParams.set('r', ROOM); if (LOCAL) u.searchParams.set('local', '1'); return u.href; }
+let G2W = false; try { G2W = localStorage.getItem('mq_g2') === '1'; } catch (e) {}   // 5〜7人の夜に、夜警を2人にするか
 function lobbyView() {
   const H = humans(), cpu = cpuNum(H.length), n = H.length + cpu;
   $('cn').textContent = cpu; $('cm').disabled = cpu <= 0; $('cp').disabled = cpu >= cpuMax(H.length); $('ca').classList.toggle('on', cpuSet === null); $('ca').setAttribute('aria-pressed', cpuSet === null);
@@ -932,7 +945,8 @@ function lobbyView() {
   const li = []; H.forEach((u, i) => li.push(`<li><span${players[u].name.length > 6 ? ' class="lg"' : ''}>${esc(players[u].name)}</span><em class="${players[u].ready ? 'ok' : ''}">${players[u].ready ? '準備できた' : '準備中'}</em></li>`)); for (let i = 0; i < cpu; i++) li.push(`<li class="cpu">${CPUN[i]}</li>`);
   for (let i = li.length; i < 8; i++) li.push(`<li class="empty">空き</li>`);
   $('plist').innerHTML = li.join('');
-  $('note').textContent = n < 2 ? '2人以上で始められます' : n > 8 ? '8人までです' : `夜警${n >= 5 ? 2 : 1}人とマネキン${n - (n >= 5 ? 2 : 1)}体に分かれます`;
+  const ng = guardNum(n, G2W); $('g2').disabled = n < 5 || n >= 8; $('g2').checked = ng === 2; $('g2l').classList.toggle('off', n < 5 || n >= 8); $('g2l').lastChild.textContent = n >= 8 ? '夜警は2人(8人のとき)' : '夜警を2人にする(5人から)';
+  $('note').innerHTML = n < 2 ? '2人以上で始められます' : n > 8 ? '8人までです' : `夜警${ng}人とマネキン${n - ng}体<br>${needNum(n - ng, ng)}体が窓に戻れば、マネキンの勝ち`;
   $('start').disabled = !H.length || n < 2 || n > 8; }
 const humans = () => Object.keys(players).filter(u => players[u] && players[u].name && !players[u].off).sort((a, b) => (players[a].t || 0) - (players[b].t || 0));
 
@@ -942,14 +956,14 @@ async function startNight() { if (starting) return; starting = true; try { await
 async function beginNight() {
   const H = humans().slice(0, 8), cpuN = cpuNum(H.length), cpu = CPUN.slice(0, cpuN).map((_, i) => 'c' + (i + 1));
   if (!H.length || H.length + cpuN < 2) { $('lobbyb').onclick(); return; }   // 人が減って始められないときは、受付へ戻す
-  const ids = [...H, ...cpu], NG = ids.length >= 5 ? 2 : 1, names = {};
+  const ids = [...H, ...cpu], NG = guardNum(ids.length, G2W), names = {};
   H.forEach(u => names[u] = players[u].name); cpu.forEach((c, i) => names[c] = CPUN[i]);
   const st = (night * NG) % ids.length, guards = []; for (let i = 0; guards.length < NG; i++) guards.push(ids[(st + i) % ids.length]);   // 夜警は夜ごとに順番に交代
   if (cpuN && NG === 1 && H.length >= 2) guards[0] = H[night % H.length];   // CPUを入れても、夜警は人が交代で務める
   if (cpuN && NG === 2 && H.length >= 4) { guards[0] = H[(night * 2) % H.length]; guards[1] = H[(night * 2 + 1) % H.length]; }
   if (NG === 2 && (H.length === 2 || H.length === 3)) { guards[0] = H[night % H.length]; guards[1] = cpu[night % cpu.length]; }   // 2〜3人のときは、人どうしが必ず敵味方に分かれる(夜警は人1人とCPU1体)
   night++; try { sessionStorage.setItem('mqnight', night); } catch (e) {}
-  ST = newGame(null, { ids, names, guards, cpu, ni: $('two').checked ? 2 : 1 }); ST.night = night; ST.pause = 1e9; INP = {}; ACTQ = []; seen = {}; seenOut = {}; capQ = []; capT = 0; PHOTOS = []; evN = 0; $('evb').className = '';
+  ST = newGame(null, { ids, names, guards, cpu, ni: $('two').checked ? 2 : 1 }); openMark(); ST.night = night; ST.pause = 1e9; INP = {}; ACTQ = []; seen = {}; seenOut = {}; capQ = []; capT = 0; PHOTOS = []; evN = 0; $('evb').className = '';
   await Promise.all(H.map(u => conn.set('in/' + u, null).catch(() => {})));
   const assign = {}; for (const u of H) assign[u] = ST.e[u].f;
   await conn.set('pub/st', MQNET.pack(ST, ['night', 'names', 'guards', 'guard', 'mans', 'need', 'dec', 'ni']));
@@ -973,7 +987,7 @@ function applyInputs() { const now = performance.now();
     const fresh = now - seen[u].at < 1500;
     e.x = v.x; e.z = v.z; e.face = v.a; e.mv = fresh && (!!v.m || !!seen[u].go);
     if (e.aw && !v.z0) { e.aw = 0; arrived(e, 0); }   // 着いた人が動けるようになった:ここから3秒は捕まらない
-    if (e.r === 'm') e.hide = v.h ?? -1; } }
+    if (e.r === 'm') { e.hide = v.h ?? -1; e.rn = fresh && v.m === 2; } } }
 function processActs() {
   while (ACTQ.length) { const a = ACTQ.shift(), e = ST.e[a.u]; if (!e || e.cpu || ST.end) continue;
     if (a.a === 'tr') { if (e.tr || e.out || e.back) continue; shake(e); e.tr = { to: a.f, k: a.k, t0: ST.t, dur: e.r === 'g' ? G_TRAVEL : (TRAVEL[a.k] || 5) }; e.mv = false; e.hide = -1; continue; }
@@ -1130,6 +1144,7 @@ $('next').onclick = () => { if ($('result').classList.contains('on')) startNight
 $('lobbyb').onclick = async () => { $('result').classList.remove('on'); ST = null; show('lobby'); await conn.update('meta', { phase: 'lobby' }); lobbyView(); };
 $('start').onclick = () => { if (!$('lobby').classList.contains('on') || starting) return; $('start').disabled = true; startNight(); };
 $('cm').onclick = () => setCpu(cpuNum(humans().length) - 1); $('cp').onclick = () => setCpu(cpuNum(humans().length) + 1); $('ca').onclick = () => setCpu(cpuSet === null ? cpuNum(humans().length) : null);
+$('g2').onchange = () => { G2W = $('g2').checked; try { localStorage.setItem('mq_g2', G2W ? '1' : '0'); } catch (e) {} lobbyView(); };
 try { $('two').checked = localStorage.getItem('mq_two') === '1'; } catch (e) {} $('two').onchange = () => { try { localStorage.setItem('mq_two', $('two').checked ? '1' : '0'); } catch (e) {} };
 // 見せ場の絵。指(マウス)でライトを動かせる。触らなければ自分で見回す。ときどき光が切れ、そのあいだに像が動く
 function keyVisual(box) {
