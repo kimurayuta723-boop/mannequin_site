@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g1n.hc4a4a2fe.bin" as="fetch" crossorigin><link rel="preload" href="t1n.hc4a4a2fe.bin" as="fetch" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g1n.h3ec6cabb.bin" as="fetch" crossorigin><link rel="preload" href="t1n.h3ec6cabb.bin" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>マネキンは動かない 3D試作(1階)</title>
 <style>
@@ -82,7 +82,7 @@ const SEASON = (() => { let v = null; try { const q = new URLSearchParams(locati
 const FLOORPAGE = f => 'f' + f + (SEASON === 'n' && +f !== 2 ? 'n' : '') + '.html';
 if (FLOORPAGE(1) !== 'f1n.html') location.replace(FLOORPAGE(1));
 </script>
-<script src="c.hc4a4a2fe.js"></script><script>const FILES = {"g": ["g1n.hc4a4a2fe.bin", 5264357], "t": ["t1n.hc4a4a2fe.bin", 2598210], "n": ["n1n.hc4a4a2fe.bin", 1765863], "a": ["a1n.hc4a4a2fe.bin", 141517]};</script>
+<script src="c.h3ec6cabb.js"></script><script>const FILES = {"g": ["g1n.h3ec6cabb.bin", 5255606], "t": ["t1n.h3ec6cabb.bin", 2594156], "n": ["n1n.h3ec6cabb.bin", 1765863], "a": ["a1n.h3ec6cabb.bin", 141180]};</script>
 <script>
 /* 3D試作(品質B・第3版):夜警の人物と動きにQuaternius(CC0)、家具・照明・植物にPoly Haven(CC0)を加えた。
    床・壁・木・布にPoly Havenの材質(CC0)、マネキンにPrototyping Mannequin(CC0、burning_barb)を使う。
@@ -125,7 +125,7 @@ const MQPOSES = [
 window.__MQG = (() => { try { return !!(sessionStorage.getItem('mqgame') || sessionStorage.getItem('mqnew') || sessionStorage.getItem('mqnet')); } catch (e) { return false; } })();
 
 const FW = 27, FD = 22, H = 4.6;
-const SIGNS = [{"text":"インフォメーション","st":"info","a":5.636363636363637},{"text":"階段","st":"exitG","a":4.090909090909091}], PILES = [], pileH = () => 0, PROPS = {"guardLs":[57,58,59,60,61],"guardL":57}, MOB = 1, MANN = [[3,20.8,0.25,{"sh":[[1.3,0.1],[1.2,-0.1]],"el":[0.3,0.5],"hp":[[0.1,0.03],[-0.06,0.05]],"kn":[0.08,0],"hd":0.3,"y":0.35}],[5,20.6,-0.1,{"sh":[[0.5,0.9],[1.3,0.05]],"el":[0.3,0.2],"hp":[[0.25,0],[-0.08,0.03]],"kn":[0.3,0],"hd":-0.2,"y":0.35}],[7,20.9,-0.35,{"sh":[[1.35,-0.2],[1,0.5]],"el":[0.1,1.4],"hp":[[0,0.06],[0,0.06]],"kn":[0,0],"hd":0.1,"y":0.35}],[20,20.7,0.3,{"sh":[[1.36,0],[1.3,0]],"el":[0.15,0.2],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.04],"hd":0.4,"y":0.35}],[24,20.8,-0.3,{"sh":[[1.2,0.5],[1.38,0]],"el":[1.1,0.1],"hp":[[0.15,0],[-0.05,0.04]],"kn":[0.2,0],"hd":-0.3,"y":0.35}],[11,15.8,2.8,{"sh":[[1.3,0.3],[1.2,-0.2]],"el":[0.4,0.6],"hp":[[0.1,0.03],[-0.1,0.03]],"kn":[0.1,0],"tw":0.2,"hd":0.3}],[16,15.6,-2.6,{"sh":[[1.38,0],[0.6,0.5]],"el":[0.1,1.5],"hp":[[0,0.04],[0,0.04]],"kn":[0,0],"hd":-0.4}],[4,9,1.3,{"sh":[[1.25,0.2],[1.3,0]],"el":[0.6,0.3],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.06],"hd":0.5}],[11.6,5.8,0.4,{"sh":[[1.3,0.25],[0.9,0.6]],"el":[0.3,1.2],"hp":[[0.08,0.03],[-0.04,0.03]],"kn":[0.12,0],"hd":0.4,"y":0.2}],[15.4,5.8,-0.5,{"sh":[[1.35,-0.1],[1.3,0.15]],"el":[0.2,0.3],"hp":[[0,0.05],[0,0.05]],"kn":[0,0.1],"hd":-0.3,"tw":-0.2,"y":0.2}]];
+const SIGNS = [{"text":"階段","st":"exitG","a":4.090909090909091}], PILES = [], pileH = () => 0, PROPS = {"guardLs":[57,58,59,60,61],"guardL":57}, MOB = 1, MANN = [[3,20.8,0.25,{"sh":[[1.3,0.1],[1.2,-0.1]],"el":[0.3,0.5],"hp":[[0.1,0.03],[-0.06,0.05]],"kn":[0.08,0],"hd":0.3,"y":0.35}],[5,20.6,-0.1,{"sh":[[0.5,0.9],[1.3,0.05]],"el":[0.3,0.2],"hp":[[0.25,0],[-0.08,0.03]],"kn":[0.3,0],"hd":-0.2,"y":0.35}],[7,20.9,-0.35,{"sh":[[1.35,-0.2],[1,0.5]],"el":[0.1,1.4],"hp":[[0,0.06],[0,0.06]],"kn":[0,0],"hd":0.1,"y":0.35}],[20,20.7,0.3,{"sh":[[1.36,0],[1.3,0]],"el":[0.15,0.2],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.04],"hd":0.4,"y":0.35}],[24,20.8,-0.3,{"sh":[[1.2,0.5],[1.38,0]],"el":[1.1,0.1],"hp":[[0.15,0],[-0.05,0.04]],"kn":[0.2,0],"hd":-0.3,"y":0.35}],[11,15.8,2.8,{"sh":[[1.3,0.3],[1.2,-0.2]],"el":[0.4,0.6],"hp":[[0.1,0.03],[-0.1,0.03]],"kn":[0.1,0],"tw":0.2,"hd":0.3}],[16,15.6,-2.6,{"sh":[[1.38,0],[0.6,0.5]],"el":[0.1,1.5],"hp":[[0,0.04],[0,0.04]],"kn":[0,0],"hd":-0.4}],[4,9,1.3,{"sh":[[1.25,0.2],[1.3,0]],"el":[0.6,0.3],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.06],"hd":0.5}],[11.6,5.8,0.4,{"sh":[[1.3,0.25],[0.9,0.6]],"el":[0.3,1.2],"hp":[[0.08,0.03],[-0.04,0.03]],"kn":[0.12,0],"hd":0.4,"y":0.2}],[15.4,5.8,-0.5,{"sh":[[1.35,-0.1],[1.3,0.15]],"el":[0.2,0.3],"hp":[[0,0.05],[0,0.05]],"kn":[0,0.1],"hd":-0.3,"tw":-0.2,"y":0.2}]];
 const unb = v => Uint8Array.from(atob(v), c => c.charCodeAt(0)).buffer;
 const PMQ = { x: 23.4, z: 11.0, face: 1.6, vx: 0, vz: 0, ph: 0, lift: 0 };
 // ポーズ → 15部品の行列(mannequin() と同じ計算)
@@ -239,7 +239,7 @@ const SST = {
   stand: { bg: '#efe6d2', fg: '#3a2417', f: 'min', w: 700, sz: 0.2, tr: 0.04 },
   exitG: { bg: '#1d6a3d', fg: '#eef4ec', f: 'got', w: 700, sz: 0.5, tr: 0.2 },
 };
-const CANV = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+const CANV = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d');
   x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 2048);
   SIGNS.forEach((s, k) => { const st = SST[s.st] || SST.base, cl = Math.floor(k / 12), row = k % 12, vw = Math.max(128, Math.round(128 * s.a));
     x.save(); x.beginPath(); x.rect(cl * 1024, row * 128, 1024, 128); x.clip(); x.setTransform(1024 / vw, 0, 0, 1, cl * 1024, row * 128);
@@ -484,7 +484,7 @@ const MOBILE = /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.max
 let HQ = (() => { try { const v = localStorage.getItem('mq_hq3'); if (v != null) return v === '1'; } catch (e) {} return false; })(), SM, RT;   // 画質は「低」から始める(選んだ画質は覚える)
 try { const k = +(sessionStorage.getItem('mqboot') || 0); if (k && Date.now() - k < 90000) { HQ = false; localStorage.setItem('mq_hq3', '0'); } sessionStorage.setItem('mqboot', String(Date.now())); addEventListener('pagehide', () => { try { sessionStorage.removeItem('mqboot'); } catch (e) {} }); } catch (e) {}
 const LP = new Float32Array([0.83, 0.6, 0, 1, 2, 0.8, 0, 4.59, 0.5, 0.18, 0, 4.59, 0.8, 0.6, 0, 1, 0.55, 0.6, 0, 1, 3, 0.4, 0, 4.59, 3, 0.6, 0, 4.59, 2, 0.5, 0, 1, 3.5, 0.5, 0, 1, 2, 0.4, 0, 4.59, 0.55, 0.35, 0, 4.59, 1.4, 0.35, 0, 1, 0.6, 0.45, 0, 1, 0.9, 0.6, 0, 1, 3, 0.6, 0, 4.59, 0.75, 0.7, 0, 1, 0.8, 0.4, 0, 1, 1, 0.35, 0, 1, 0.5, 0.5, 0, 1, 2.5, 0.6, 0, 1, 0.5, 0.5, 0, 1, 1, 0.5, 0, 1, 0.8, 0.5, 0, 1, 3.8, 0.5, 0, 4.59, 3.7, 0.8, 0, 4.59, 2.6, 0.5, 0, 1.9, 3.7, 0.6, 0, 4.59, 3.3, 0.3, 0, 1, 3.7, 0.25, 0, 4.59, 3.6, 0.6, 0, 4.59, 3, 0.9, 0, 4.59, 3.3, 0.9, 0, 4.59, 3.3, 0.5, 0, 4.59, 3, 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 1]);
-const UML = new Float32Array(40); [0,1,2,3,4,10,11,12,13,17].forEach((L, i) => { UML[L] = i; }); const UCS = [1.00000000, 0.50000000];
+const UML = new Float32Array(40); [0,1,2,3,4,10,11,12,13,17].forEach((L, i) => { UML[L] = i; }); const UCS = [1.00000000, 1.00000000];
 let MATC = null, MATN = null, PROPC = null, PROPN = null, PANOT = null, SKYT = null;
 // 模様・ポスター・看板を読む。画像は4枚ずつの小さな束なので、一度に広げる量が少ない(前は1枚の大きな画像を層の数だけ広げ直していた)
 const imgOf = b => new Promise((ok, ng) => { const u = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })), im = new Image(); im.onload = () => { ok(im); URL.revokeObjectURL(u); }; im.onerror = ng; im.src = u; });
