@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>遊び方 - マネキンは動かない</title><link rel="apple-touch-icon" href="icon-180.png">
 <style>
-/* 遊び方:実際の画面に名前の札を付け、「ふだん見る所」と「こうなったら」に分ける。役を選ぶと、その役の分だけが出る */
+/* 遊び方:実際の画面の短い動画に一言ずつ。役を選ぶと、その役の分だけが出る */
 :root{--kn:#efe6d2;--sm:#14110d;--br:#d9b36a;--mu:#b9b09c;--ln:#2a3150;--gt:"Hiragino Sans","Noto Sans JP",sans-serif;--mc:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 html,body{margin:0;background:#0a0d18;color:var(--kn);font-family:var(--gt);font-feature-settings:"palt";-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}a:focus-visible,input:focus-visible+label{outline:3px solid var(--br);outline-offset:3px}
@@ -13,46 +13,42 @@ h3{font-size:17px;margin:40px 0 14px;color:var(--br);letter-spacing:.02em}h4{fon
 .pick{display:grid;grid-template-columns:1fr 1fr;margin:28px 0 24px;position:sticky;top:0;background:#0a0d18;z-index:2;border:1.5px solid var(--br)}.pick input{position:absolute;opacity:0;pointer-events:none}
 .pick label{text-align:center;font-size:17px;font-weight:800;line-height:48px;color:var(--br);cursor:pointer;-webkit-tap-highlight-color:transparent}.pick input:checked+label{background:var(--br);color:var(--sm)}
 .role{display:none}main:has(#rm:checked) #m,main:has(#rg:checked) #g,.sm #m,.sg #g{display:block}.goal{font-size:17px;line-height:1.8;color:var(--kn)}
-.scr{position:relative;margin:0 0 20px}.scr img{display:block;width:100%;height:auto;border:1px solid var(--ln);box-sizing:border-box}
-.scr b,.lg h4{background:var(--kn);color:var(--sm);font-weight:800;white-space:nowrap}.scr b{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0a0d18;font-size:15px;line-height:24px;padding:0 7px}
-.lg{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--ln)}.lg li{border-top:1px solid var(--ln);padding:14px 0}.lg h4{display:inline-block;font-size:14px;line-height:24px;padding:0 8px;margin:0 0 6px}
-.cue{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 28px}.cue img{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 0;margin:0 0 12px;border:1px solid var(--ln);box-sizing:border-box}
-.tm{margin:0;border-bottom:1px solid var(--ln)}.tm div{display:grid;grid-template-columns:68px 1fr;gap:12px;border-top:1px solid var(--ln);padding:12px 0;align-items:baseline}.tm dt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.tm dd{margin:0;font-size:15px;line-height:1.75;color:#ddd4c0}.tm dd b{display:block;color:var(--kn);font-size:16px}
-@media (max-width:480px){.scr{margin-left:-24px;margin-right:-24px}.scr img{border-left:0;border-right:0}.scr b{font-size:11px;line-height:17px;padding:0 4px;box-shadow:0 0 0 1.5px #0a0d18}}
+.scr{margin:0 0 20px}.scr div{position:relative}.scr img{display:block;width:100%;height:auto;border:1px solid var(--ln);box-sizing:border-box}
+.scr button{position:absolute;transform:translate(-50%,-50%);font:800 15px/24px var(--gt);color:var(--sm);background:none;border:0;padding:12px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}.scr button{isolation:isolate}.scr button:after{content:"";position:absolute;inset:11px 0;background:var(--kn);outline:2px solid #0a0d18;z-index:-1}.scr button[aria-pressed=true]:after{background:var(--br)}.scr button:focus-visible{outline:3px solid var(--br);outline-offset:-6px}
+.scr figcaption{font-size:15px;line-height:1.7;min-height:3.4em;margin-top:12px;color:var(--mu)}.scr figcaption.on{color:var(--kn)}.scr figcaption b{color:var(--br);margin-right:10px}
+.clips{list-style:none;margin:28px 0 0;padding:0}.clips li{margin:0 0 40px}.clips video{display:block;width:100%;height:auto;background:#0d1122;margin:0 0 14px}.clips h3{font-size:20px;line-height:1.5;margin:0 0 2px;color:var(--kn)}.clips h3 span{display:inline-block}.clips p{color:var(--mu)}
+.tl{position:relative;height:70px;margin:88px 0 8px;list-style:none;padding:0}.tl:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(to right,var(--ln) 37.5%,var(--br) 37.5%)}.tl li{position:absolute;top:0;font-size:14px;line-height:1.5;padding:18px 0 0 9px;border-left:2px solid var(--kn);white-space:nowrap}.tl b{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}.tl .r{padding:18px 9px 0 0;text-align:right;border-left:0;border-right:2px solid var(--kn);transform:translateX(-100%)}.tl .d{top:-68px;padding:0 9px 28px 0}
+@media (orientation:landscape) and (max-height:500px){.clips li{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);column-gap:20px;align-content:center;margin-bottom:28px}.clips video{grid-row:1/3;margin:0}.clips h3{align-self:end;font-size:18px;margin-bottom:6px;text-wrap:balance}.clips p{font-size:14px}}
+@media (max-width:480px){.scr,.clips video{margin-left:-24px;margin-right:-24px;width:calc(100% + 48px)}.scr img{border-left:0;border-right:0}.scr figcaption{padding:0 24px}.scr button{font-size:12px}.scr button:before{line-height:20px}}
 </style></head><body><main id="top">
 <a class="bk" href="index.html"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1 1.5 7.5 8 14"/></svg>戻る</a>
 <h1>遊び方</h1>
-<p>閉店後の百貨店で、夜警とマネキンに分かれて競います。一夜は4分です。遊んでいる間は<strong>自分のスマホ</strong>を見て、テレビは音が鳴ったときに見ます。</p>
+<p>遊んでいる間は自分のスマホを見ます。テレビは、音が鳴ったら見ます。</p>
 <div class="pick" role="radiogroup" aria-label="役を選ぶ"><input type="radio" name="r" id="rm" checked><label for="rm">マネキン</label><input type="radio" name="r" id="rg"><label for="rg">夜警</label></div>
-<section id="m" class="role"><p class="goal">自分の忘れ物を取り戻し、1階のショーウィンドウへ戻ります。光が当たったら、止まって人形のふりをします。</p>
-<h3>ふだん見る所</h3>
-<figure class="scr"><img src="img/h-m.jpg" width="1334" height="750" alt="マネキンの画面。上の中央に目的、左上に階、右上に残り時間が出ている"><b style="left:75.3%;top:6.7%">目的</b><b style="left:40.2%;top:77.9%">矢印</b><b style="left:15.9%;top:17.6%">階</b><b style="left:24.9%;top:34.1%">輪</b><b style="left:64.5%;top:40.0%">仲間</b><b style="left:74.5%;top:34.1%">地図</b></figure>
-<ol class="lg"><li><h4>目的</h4><p>迷ったら、まずここを見ます。上の行がすること、下の行が行き先です</p></li><li><h4>矢印</h4><p>床の金色の矢印をたどると、行き先に着きます。画面の左右に矢印が出たら、そちらを向きます</p></li><li><h4>階</h4><p>白い階が今いる所、◆のある金色の枠の階が行き先です</p></li><li><h4>輪</h4><p>金色の輪の中に立つと、忘れ物を拾えたり、階を移れたりします</p></li><li><h4>仲間</h4><p>売り場では、薄い青のマネキンが仲間です。この色は夜警には見えません</p></li><li><h4>地図</h4><p>白い矢印が自分、◆が目的地、青い点が同じ階の仲間、赤い点が捕まった仲間。夜警は映りません</p></li><li><h4>移動・見回す</h4><p>左の親指で動き、右の親指で見回します</p></li></ol>
-<h3>こうなったら</h3><ul class="cue">
-<li><img src="img/h-m1.jpg" width="680" height="300" alt="画面のふちが白く光り「止まれ。光が当たっている」と出ている" loading="lazy"><h4>ふちが白く光った</h4><p>すぐに止まる。動き続けると見つかります</p></li>
-<li><img src="img/h-m2.jpg" width="680" height="300" alt="赤い矢印が、床と左の親指の横に出ている" loading="lazy"><h4>赤い矢印が出た</h4><p>見つかりました。矢印の方へ逃げます。最初の3秒は走れます</p></li>
-<li><img src="img/h-m3.jpg" width="680" height="300" alt="赤く光る仲間が、青い輪の中で膝をついている" loading="lazy"><h4>仲間が赤く光っている</h4><p>青い輪に入って3秒待つと、助けられます</p></li>
-<li><img src="img/h-m4.jpg" width="680" height="300" alt="階を移るボタンに、赤く「出口に夜警」と出ている" loading="lazy"><h4>ボタンに「出口に夜警」</h4><p>別の道へ回るか、離れるのを待ちます</p></li>
-<li><img src="img/h-m5.jpg" width="680" height="300" alt="目的の下に青い帯と「いまは捕まらない。走れる」が出ている" loading="lazy"><h4>青い帯が出ている</h4><p>階を移った直後と、助けられた直後の3秒です。捕まらずに走れます</p></li>
-</ul></section>
-<section id="g" class="role"><p class="goal">光の中で動いたマネキンを捕まえます。戻るマネキンが半数に届かなければ勝ちです。</p>
-<h3>ふだん見る所</h3>
-<figure class="scr"><img src="img/h-g.jpg" width="1334" height="750" alt="夜警の画面。ライトの中に人形が立ち、足元に白い輪が出ている"><b style="left:24.6%;top:7.2%">目的</b><b style="left:15.3%;top:12.5%">階</b><b style="left:67.5%;top:81.6%">輪</b><b style="left:73.5%;top:22.9%">体力</b><b style="left:78.0%;top:47.5%">地図</b></figure>
-<ol class="lg"><li><h4>目的</h4><p>巡回の指示が出たら、行き先と残りの秒数が出ます。床の金色の矢印か、画面の左右の矢印に従って進みます</p></li><li><h4>階</h4><p>白い階が今いる所、◆のある金色の枠の階が巡回先です。青い●は相棒のいる階です</p></li><li><h4>輪</h4><p>足元に白い輪が出た像は、タップして本物か確かめられます</p></li><li><h4>体力</h4><p>1回確かめると目盛りが1つ減り、ただの人形だともう1つ減ります。歩くと戻ります</p></li><li><h4>地図</h4><p>白い矢印が自分、扇形がライトの届く範囲、◆が巡回先です</p></li><li><h4>移動・見回す</h4><p>左の親指で動き、右の親指で見回します。ライトは見ている方を照らします</p></li></ol>
-<h3>こうなったら</h3><ul class="cue">
-<li><img src="img/h-g1.jpg" width="680" height="300" alt="「動いた。追え」と出て、マネキンが歩いている" loading="lazy"><h4>「動いた。追え」</h4><p>近づくだけで捕まえられます。追っている間は自動で速くなります</p></li>
-<li><img src="img/h-g2.jpg" width="680" height="300" alt="画面の下に「近くで物音」と出ている" loading="lazy"><h4>「近くで物音」</h4><p>8mより近くで、だれかが動きました。ライトで辺りを照らします</p></li>
-<li><img src="img/h-g3.jpg" width="680" height="300" alt="巡回の行き先と残り秒数、金色の帯が出ている" loading="lazy"><h4>「巡回」か「通報」が出た</h4><p>時間内にその売り場へ行きます。「通報」は、マネキンの近くを知らせる指令です。2回遅れると夜警の負けです</p></li>
-<li><img src="img/h-g4.jpg" width="456" height="202" alt="左上の3Fが赤くなり「動きあり」と出ている" loading="lazy"><h4>階が赤くなった</h4><p>その階でマネキンが動いたか、仲間に助けられました</p></li>
-</ul></section>
-<h2>残り時間で変わること</h2>
-<dl class="tm"><div><dt>4:00</dt><dd><b>始まり</b>初めての人は、15秒ほど操作を練習できます。全員が終えると、時計が動き出します</dd></div>
-<div><dt>2:30</dt><dd><b>窓が開く</b>忘れ物を取り戻したマネキンが、1階の窓へ戻れるようになります</dd></div>
-<div><dt>0:30</dt><dd><b>階をすぐ移れる</b>マネキンが階を移ったあとの、25秒の待ち時間がなくなります</dd></div>
-<div><dt>0:00</dt><dd><b>開店</b>半数以上が戻っていればマネキンの勝ち、届かなければ夜警の勝ちです</dd></div></dl>
-<h2>テレビを見るとき</h2>
-<figure class="scr"><img src="img/h-t.jpg" width="1280" height="720" alt="テレビの画面。上に残り時間、中央に3階分の地図、右に全員の状態、下に知らせが出ている"><b style="left:59.4%;top:6.2%">時間</b><b style="left:21.5%;top:80.3%">階段</b><b style="left:74.6%;top:72.9%">全員</b><b style="left:91.0%;top:91.0%">知らせ</b></figure>
-<ol class="lg"><li><h4>時間</h4><p>開店までの残り時間です。「窓が開く」までの長さも分かります</p></li><li><h4>階段</h4><p>道に迷ったら見ます。印のそばに、行き先の階が出ています</p></li><li><h4>全員</h4><p>捕まって「助け待ち」の仲間がいないかを見ます。いる場所は出ません</p></li><li><h4>知らせ</h4><p>音が鳴ったら見ます。地震などの出来事が、ここに出ます</p></li></ol>
-<p style="margin-top:20px">だれかが捕まると、その瞬間の写真が大きく出ます。夜が終わると、全員の動きを早回しで見られます。</p>
-</main><script>const q=new URLSearchParams(location.search);if(q.has('in'))document.body.classList.add('in');if(q.get('r')==='g')document.getElementById('rg').checked=true;
+<section id="m" class="role"><p class="goal">忘れ物を拾って、1階の窓へ戻ります。<br>半数以上が戻れば勝ちです。</p>
+<ul class="clips">
+<li><video src="img/v-m1.mp4" poster="img/v-m1.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="金色の矢印をたどり、輪に立つ"></video><h3>金色の矢印をたどり、<span>輪に立つ</span></h3><p>左の親指で移動、右の親指で見回します</p></li>
+<li><video src="img/v-m2.mp4" poster="img/v-m2.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="光が当たったら、止まる"></video><h3>光が当たったら、<span>止まる</span></h3><p>光の中で動き続けると見つかります</p></li>
+<li><video src="img/v-m3.mp4" poster="img/v-m3.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="見つかったら、赤い矢印へ逃げる"></video><h3>見つかったら、<span>赤い矢印へ逃げる</span></h3><p>最初の3秒は走れます</p></li>
+<li><video src="img/v-m4.mp4" poster="img/v-m4.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="捕まった仲間は、青い輪で助ける"></video><h3>捕まった仲間は、<span>青い輪で助ける</span></h3><p>3秒そばにいると動けるようになります</p></li>
+<li><video src="img/v-m5.mp4" poster="img/v-m5.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="残り2分30秒から、窓へ戻れる"></video><h3>残り2分30秒から、<span>窓へ戻れる</span></h3><p>1階にある自分の窓まで行けば完了です</p></li>
+</ul><h2>画面の見方</h2>
+<figure class="scr"><div><img src="img/h-m.jpg" width="1334" height="750" alt="マネキンの画面。上の中央に目的、左上に階、右上に残り時間が出ている" loading="lazy"><button type="button" style="left:73.2%;top:7.2%" data-t="いますることと、その場所">目的</button><button type="button" style="left:73.8%;top:17.6%" data-t="次に向かう所と距離">進む方</button><button type="button" style="left:15.9%;top:17.6%" data-t="白が今いる階、金色の枠が行き先">階</button><button type="button" style="left:64.5%;top:40.0%" data-t="薄い青のマネキンは仲間。夜警には見えない">仲間</button><button type="button" style="left:74.5%;top:34.1%" data-t="白い矢印が自分、◆が行き先、赤い点が捕まった仲間">地図</button></div><figcaption aria-live="polite">札を押すと、説明が出ます</figcaption></figure>
+</section>
+<section id="g" class="role"><p class="goal">光の中で動いたマネキンを捕まえます。<br>戻るマネキンを半数未満に抑えれば勝ちです。</p>
+<ul class="clips">
+<li><video src="img/v-g1.mp4" poster="img/v-g1.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="動いたら、追いかける"></video><h3>動いたら、<span>追いかける</span></h3><p>近づくだけで捕まえられます</p></li>
+<li><video src="img/v-g2.mp4" poster="img/v-g2.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="怪しい像は、タップで確かめる"></video><h3>怪しい像は、<span>タップで確かめる</span></h3><p>体力を使います。ただの人形だと余分に減ります</p></li>
+<li><video src="img/v-g3.mp4" poster="img/v-g3.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="指示が出たら、時間内に向かう"></video><h3>指示が出たら、<span>時間内に向かう</span></h3><p>着くと体力が戻ります。2回遅れると負けです</p></li>
+</ul><h2>画面の見方</h2>
+<figure class="scr"><div><img src="img/h-g.jpg" width="1334" height="750" alt="夜警の画面。ライトの中に人形が立ち、足元に白い輪が出ている" loading="lazy"><button type="button" style="left:24.6%;top:7.2%" data-t="巡回の行き先と、残りの秒数">目的</button><button type="button" style="left:30.9%;top:19.7%" data-t="次に向かう所と距離">進む方</button><button type="button" style="left:15.3%;top:12.5%" data-t="白が今いる階、金色の枠が巡回先、青い●が相棒。赤くなったら、その階で動きあり">階</button><button type="button" style="left:67.5%;top:81.6%" data-t="白い輪の像は、タップで確かめられる">輪</button><button type="button" style="left:73.5%;top:22.9%" data-t="確かめると減り、歩くと戻る">体力</button><button type="button" style="left:78.0%;top:47.5%" data-t="白い矢印が自分、扇形がライトの届く範囲">地図</button></div><figcaption aria-live="polite">札を押すと、説明が出ます</figcaption></figure>
+</section>
+<h2>一夜は4分</h2>
+<ol class="tl"><li style="left:0"><b>4:00</b>始まり</li><li style="left:37.5%"><b>2:30</b>窓が開き、戻れる</li><li class="r d" style="left:87.5%"><b>0:30</b>マネキンは続けて階を移れる</li><li class="r" style="left:100%"><b>0:00</b>開店</li></ol>
+<h2>テレビの見方</h2>
+<figure class="scr"><div><img src="img/h-t.jpg" width="1280" height="720" alt="テレビの画面。上に残り時間、中央に3階分の地図、右に全員の状態、下に知らせが出ている" loading="lazy"><button type="button" style="left:59.4%;top:6.2%" data-t="開店までの残り時間">時間</button><button type="button" style="left:21.5%;top:80.3%" data-t="印のそばに、行き先の階が出る">階段</button><button type="button" style="left:74.6%;top:72.9%" data-t="助けを待っている仲間が分かる">全員</button><button type="button" style="left:91.0%;top:91.0%" data-t="地震などの出来事。音が鳴ったら見る">知らせ</button></div><figcaption aria-live="polite">札を押すと、説明が出ます</figcaption></figure>
+</main><script>document.querySelectorAll('.scr').forEach(f=>{const c=f.querySelector('figcaption'),B=f.querySelectorAll('button');B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));c.className='on';c.innerHTML='<b>'+b.textContent+'</b>'+b.dataset.t})});
+// 動画は、見えているものだけ動かす。自動で動かせないとき(省電力など)は、押すと動く
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,io=new IntersectionObserver(E=>E.forEach(e=>{const v=e.target;if(!e.isIntersecting)v.pause();else if(!calm)v.play().catch(()=>{v.controls=true})}),{threshold:.6});document.querySelectorAll('video').forEach(v=>{if(calm)v.controls=true;v.onclick=()=>v.controls||(v.paused?v.play():v.pause());io.observe(v)});
+const q=new URLSearchParams(location.search);if(q.has('in'))document.body.classList.add('in');if(q.get('r')==='g')document.getElementById('rg').checked=true;
 if(!CSS.supports('selector(:has(a))')){const f=()=>{const g=document.getElementById('rg').checked;document.body.classList.toggle('sg',g);document.body.classList.toggle('sm',!g)};document.querySelectorAll('.pick input').forEach(e=>e.onchange=f);f()}</script></body></html>

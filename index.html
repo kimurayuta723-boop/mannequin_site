@@ -25,6 +25,7 @@ h1{font-family:var(--mc);font-weight:600;font-size:clamp(26px,8.4vw,40px);letter
 .main{display:block;background:var(--br);color:var(--sm);text-align:center;font-size:19px;font-weight:800;letter-spacing:.06em;padding:16px 0}.main:active{background:var(--kn)}
 .tv{display:block;text-align:center;font-size:15px;font-weight:700;border:1.5px solid rgba(239,230,210,.45);padding:12px 0;margin-top:10px}
 .solo{margin-top:14px;font-size:14px;color:var(--mu)}.solo span{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.solo span .ht{background:none;color:var(--kn);font-size:14px;font-weight:700;padding:11px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(239,230,210,.45)}.solo div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.solo .stp{display:flex;align-items:center;gap:0;margin-top:8px}.solo .stp span{flex:1;margin:0;color:var(--kn);font-weight:700}.stp button{width:44px;height:40px;padding:0;font:800 19px/1 inherit;font-family:inherit;color:var(--kn);background:rgba(11,15,28,.6);border:1.5px solid rgba(239,230,210,.45);border-radius:0;cursor:pointer}.stp button:disabled{opacity:.3}.stp b{width:44px;text-align:center;font-size:19px;color:var(--kn);font-variant-numeric:tabular-nums}
 .solo a{white-space:nowrap;text-align:center;background:var(--kn);color:var(--sm);font-weight:800;font-size:15px;padding:11px 0}
 .pre{font-size:13px;color:var(--mu);margin:12px 0 0;text-align:center}.pre b{color:var(--br)}
 .more{max-width:640px;margin:0 auto;padding:44px 24px max(48px,env(safe-area-inset-bottom))}
@@ -45,7 +46,7 @@ h2{font-family:var(--mc);font-weight:600;font-size:22px;letter-spacing:.1em;marg
 <div class="go"><div>
 <a class="main" href="join.html">スマホで参加する</a>
 <a class="tv" href="tv.html">テレビで部屋を作る</a>
-<div class="solo"><span>ひとりで練習する<a class="ht" href="howto.html">遊び方を見る</a></span><div><a href="#" data-role="m">マネキン</a><a href="#" data-role="g">夜警</a></div></div>
+<div class="solo"><span>ひとりで練習する<a class="ht" href="howto.html">遊び方を見る</a></span><div><a href="#" data-role="m">マネキン</a><a href="#" data-role="g">夜警</a></div><div class="stp" role="group" aria-label="CPUの人数"><span>CPUの人数</span><button id="cm" aria-label="1人減らす">−</button><b id="cn">4</b><button id="cp" aria-label="1人増やす">＋</button></div></div>
 <p class="pre" id="pre">データを読み込んでいます</p>
 </div></div></section>
 <main class="more">
@@ -60,10 +61,15 @@ h2{font-family:var(--mc);font-weight:600;font-size:22px;letter-spacing:.1em;marg
 <p class="note" style="margin-top:8px"><a href="credits.html" style="display:inline-block;padding:10px 0;color:var(--kn);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(239,230,210,.35)">使用素材と作者</a></p>
 </main>
 <script>
+/*SEASON*/
+// 季節の飾り:10〜12月は冬の飾り(w)、1〜9月は季節を問わない飾り(n)。確かめたいときは、アドレスの後ろに ?season=n(または w、元に戻すのは auto)を付けて開く
+const SEASON = (() => { let v = null; try { const q = new URLSearchParams(location.search).get('season'); if (q) { if (q === 'n' || q === 'w') localStorage.setItem('mqseason', q); else localStorage.removeItem('mqseason'); } v = localStorage.getItem('mqseason'); } catch (e) {} return v === 'n' || v === 'w' ? v : new Date().getMonth() >= 9 ? 'w' : 'n'; })();
+const FLOORPAGE = f => 'f' + f + (SEASON === 'n' && +f !== 2 ? 'n' : '') + '.html';
+/*END*/
 // 見せ場の絵。指(マウス)でライトを動かせる。触らなければ自分で見回す。ときどき光が切れ、そのあいだに像が動く
 function keyVisual(box) {
   const dk = box.querySelector('.dk'), lt = box.querySelector('.lt'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const src = k => `img/kv-${box.clientWidth > box.clientHeight ? 'l' : 'p'}${k}.jpg`; let n = 0, x = .5, y = .42, tx = .5, ty = .42, hand = 0, alive = true;
+  const src = k => `img/kv${SEASON === 'n' ? 'n' : ''}-${box.clientWidth > box.clientHeight ? 'l' : 'p'}${k}.jpg`; let n = 0, x = .5, y = .42, tx = .5, ty = .42, hand = 0, alive = true;
   const show = () => { for (const e of [dk, lt]) e.style.backgroundImage = `url(${src(n)})`; }; show(); addEventListener('resize', show); setTimeout(() => { for (const k of [1, 2, 3]) new Image().src = src(k); }, 600);
   const aim = e => { const b = box.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width; ty = (e.clientY - b.top) / b.height; hand = performance.now(); };
   box.parentNode.addEventListener('pointermove', aim, { passive: true }); box.parentNode.addEventListener('pointerdown', aim, { passive: true });
@@ -74,11 +80,14 @@ function keyVisual(box) {
   setTimeout(blink, 3600); return () => { alive = false; }; }
 keyVisual(document.getElementById('kv'));
 </script>
-<script>document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r })); } catch (x) {} location.href = r === 'g' ? 'f1.html' : (Math.random() < 0.5 ? 'f2.html' : 'f3.html'); });
+<script>let CPUS = 4; try { CPUS = Math.max(1, Math.min(7, +localStorage.getItem('mq_solo') || 4)); } catch (x) {}
+{ const $ = i => document.getElementById(i), put = d => { CPUS = Math.max(1, Math.min(7, CPUS + d)); $('cn').textContent = CPUS; $('cm').disabled = CPUS <= 1; $('cp').disabled = CPUS >= 7; if (d) try { localStorage.setItem('mq_solo', CPUS); } catch (x) {} }; $('cm').onclick = () => put(-1); $('cp').onclick = () => put(1); put(0); }
+document.querySelectorAll('[data-role]').forEach(a => a.onclick = e => { e.preventDefault(); const r = a.dataset.role; try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); sessionStorage.setItem('mqnew', JSON.stringify({ role: r, n: CPUS })); } catch (x) {} location.href = FLOORPAGE(r === 'g' ? 1 : Math.random() < 0.5 ? 2 : 3); });
+document.querySelectorAll('.dir a').forEach((a, i) => { a.href = FLOORPAGE(3 - i); });
 document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); } catch (x) {} }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // 3階分の館のデータを先にこのスマホへ保存しておく(遊んでいる途中の階の移動が速くなる。メモリには1階分ずつしか読まない)
-(async () => { const el = document.getElementById('pre'); try { const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-h378788cd'); let n = 0;
+(async () => { const el = document.getElementById('pre'); try { const parts = (await (await fetch('parts.json', { cache: 'no-cache' })).json())[SEASON], cache = await caches.open('mannequin-hc4a4a2fe'); let n = 0;
   for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } n++; el.innerHTML = n < parts.length ? `データを読み込んでいます <b>${n} / ${parts.length}</b>` : '準備ができました'; }
 } catch (e) { el.textContent = ''; } })();</script>
 </body>

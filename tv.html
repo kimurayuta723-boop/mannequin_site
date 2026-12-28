@@ -34,7 +34,10 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #lobby .ppl li.empty{color:#3a4262;font-size:14px;font-weight:700}
 #lobby .ctl{position:absolute;left:72px;right:72px;bottom:56px;display:flex;align-items:center;gap:28px}
 #lobby .ctl label{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer}
-#lobby .ctl .opt{display:grid;gap:12px;flex:none}#lobby .ctl input{margin:0;width:20px;height:20px;accent-color:#d9b36a}
+#lobby .ctl .opt{display:grid;gap:12px;flex:none}
+/* CPUの人数:−と＋で決める。おまかせは、人と合わせて5人になるまで足す */
+.stp{display:flex;align-items:center;font-size:16px;font-weight:700}.stp span{margin-right:14px}.stp button{height:36px;min-width:40px;padding:0;font:800 18px/1 inherit;font-family:inherit;color:var(--kn);background:none;border:1.5px solid rgba(239,230,210,.45);cursor:pointer}.stp button:disabled{opacity:.3;cursor:default}.stp b{min-width:44px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.stp .au{margin-left:14px;padding:0 14px;font-size:14px}.stp .au.on{background:var(--kn);color:var(--sm);border-color:var(--kn)}.stp button:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+#lobby .ctl input{margin:0;width:20px;height:20px;accent-color:#d9b36a}
 #lobby .ctl .note{font-size:16px;color:var(--mu);flex:1}
 .go{font-size:22px;font-weight:800;letter-spacing:.12em;padding:16px 40px;background:var(--br);color:var(--sm);border:0}
 .go:disabled{opacity:.35;cursor:default}
@@ -131,7 +134,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
   <div class="card"><div class="k">部屋番号</div><div class="code" id="code">----</div><div class="qr" id="qr"></div><div class="url" id="url"></div></div>
   <div class="ppl"><h3>参加者<b id="pn">0人</b></h3><ol id="plist"></ol></div>
   <div class="err" id="err"></div>
-  <div class="ctl"><div class="opt"><label><input type="checkbox" id="fill" checked>5人に満たないときはCPUを足す</label><label><input type="checkbox" id="two">忘れ物を1人2つにする(夜が長くなる)</label></div><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
+  <div class="ctl"><div class="opt"><div class="stp" role="group" aria-label="CPUの人数"><span>CPUの人数</span><button id="cm" aria-label="1人減らす">−</button><b id="cn">0</b><button id="cp" aria-label="1人増やす">＋</button><button id="ca" class="au">おまかせ</button></div><label><input type="checkbox" id="two">忘れ物を1人2つにする(夜が長くなる)</label></div><span class="note" id="note"></span><button class="sub fsb" id="fsl"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>全画面にする</span></button><a class="sub" href="index.html" style="text-decoration:none;padding:0 26px;height:64px;box-sizing:border-box;display:flex;align-items:center">戻る</a><button class="go" id="start" disabled>始める</button></div>
  </section>
  <section id="game" class="scr">
   <div class="top">
@@ -244,6 +247,9 @@ const SFX = (() => {
   return api; })();
 window.SFX = SFX;
 
+// 季節の飾り:10〜12月は冬の飾り(w)、1〜9月は季節を問わない飾り(n)。確かめたいときは、アドレスの後ろに ?season=n(または w、元に戻すのは auto)を付けて開く
+const SEASON = (() => { let v = null; try { const q = new URLSearchParams(location.search).get('season'); if (q) { if (q === 'n' || q === 'w') localStorage.setItem('mqseason', q); else localStorage.removeItem('mqseason'); } v = localStorage.getItem('mqseason'); } catch (e) {} return v === 'n' || v === 'w' ? v : new Date().getMonth() >= 9 ? 'w' : 'n'; })();
+const FLOORPAGE = f => 'f' + f + (SEASON === 'n' && +f !== 2 ? 'n' : '') + '.html';
 /* ================= 通信(テレビとスマホをつなぐ) =================
    Firebase Realtime Database(プロジェクト bakudan-bakuro)の mannequin/rooms/<部屋番号> を使う。
    ?local をつけると、同じパソコンのタブどうしでつなぐ試験用の通信になる(Firebaseを使わない)。
@@ -347,7 +353,7 @@ const NETC = window.NETC = {
     // 読み込み画面が出ているあいだは、その下の行に書く(文字を重ねない)
     const say = t => { const L = document.getElementById('ldv'); if (L && window.LDV && getComputedStyle(L).opacity !== '0') { wait.style.display = 'none'; LDV.set(FLOOR, t); } else { wait.style.display = 'block'; wait.textContent = t; } };
     say('テレビにつないでいます');
-    const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f]; };
+    const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES ? window.FLOORFILES[f] : FLOORPAGE(f)); };
     const tryStart = () => {
       if (started || !this.st || !this.latest || !meta) return;
       if (meta.night !== NI.night) return;
@@ -571,8 +577,8 @@ const areaName = (f, x, z) => { const dd = a => Math.hypot(Math.max(a[1] - x, 0,
 const okSlots = () => SLOTS.filter(s => !blockedAt(1, s.x, s.z, 0.25));
 
 /* ---- 新しいゲーム ---- */
-function newGame(role, spec) {   // spec(通信対戦):{ ids, names, guards, cpu:[id...] }
-  const ids = spec ? spec.ids : ['you', 'c1', 'c2', 'c3', 'c4'], names = spec ? spec.names : { you: 'あなた', c1: 'CPU一号', c2: 'CPU二号', c3: 'CPU三号', c4: 'CPU四号' };
+function newGame(role, spec, nc = 4) {   // spec(通信対戦):{ ids, names, guards, cpu:[id...] }  nc:ひとりで遊ぶときのCPUの人数(1〜7)
+  const cn = [...'一二三四五六七'].slice(0, Math.max(1, Math.min(7, nc || 4))), ids = spec ? spec.ids : ['you', ...cn.map((_, i) => 'c' + (i + 1))], names = spec ? spec.names : Object.assign({ you: 'あなた' }, ...cn.map((k, i) => ({ ['c' + (i + 1)]: `CPU${k}号` })));
   const NG = ids.length >= 5 ? 2 : 1, cg = shuf(ids.slice(1)), guards = spec ? spec.guards : role === 'g' ? ['you', ...cg.slice(0, NG - 1)] : cg.slice(0, NG);
   const isCpu = id => spec ? spec.cpu.includes(id) : id !== 'you';
   const guard = guards[0], mans = ids.filter(p => !guards.includes(p)), homes = shuf(okSlots());
@@ -898,7 +904,12 @@ addEventListener('resize', fit); fit();
 const show = id => { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mmss = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
-const CPUN = ['CPU一号', 'CPU二号', 'CPU三号', 'CPU四号', 'CPU五号'];
+const CPUN = ['CPU一号', 'CPU二号', 'CPU三号', 'CPU四号', 'CPU五号', 'CPU六号', 'CPU七号'];
+// CPUの人数:null はおまかせ(人と合わせて5人になるまで足す)。数を決めたときは、合わせて8人まで。テレビでもスマホの受付でも変えられる
+let cpuSet = null; try { const v = localStorage.getItem('mq_cpu'); if (v !== null && v !== '') cpuSet = Math.max(0, Math.min(7, +v || 0)); } catch (e) {}
+const cpuMax = h => Math.max(0, Math.min(7, 8 - h)), cpuNum = h => cpuSet === null ? Math.max(0, 5 - h) : Math.min(cpuSet, cpuMax(h));
+function setCpu(v) { const h = humans().length; cpuSet = v === null ? null : Math.max(0, Math.min(cpuMax(h), Math.round(+v) || 0)); try { localStorage.setItem('mq_cpu', cpuSet === null ? '' : cpuSet); } catch (e) {} lobbyView(); }
+let cpuSent = '';   // スマホの受付に、いまの人数を伝える
 let conn = null, ROOM = '', players = {}, night = 0, score = { g: 0, m: 0 }, INP = {}, ACTQ = [], seen = {};
 
 /* ---- 部屋を作る ---- */
@@ -914,7 +925,9 @@ async function makeRoom() {
   throw new Error('部屋を作れませんでした'); }
 function joinUrl() { const u = new URL('join.html', location.href); u.searchParams.set('r', ROOM); if (LOCAL) u.searchParams.set('local', '1'); return u.href; }
 function lobbyView() {
-  const H = humans(), cpu = $('fill').checked ? Math.max(0, 5 - H.length) : 0, n = H.length + cpu;
+  const H = humans(), cpu = cpuNum(H.length), n = H.length + cpu;
+  $('cn').textContent = cpu; $('cm').disabled = cpu <= 0; $('cp').disabled = cpu >= cpuMax(H.length); $('ca').classList.toggle('on', cpuSet === null); $('ca').setAttribute('aria-pressed', cpuSet === null);
+  const k = JSON.stringify({ n: cpu, max: cpuMax(H.length), auto: cpuSet === null ? 1 : 0 }); if (conn && ROOM && k !== cpuSent) { cpuSent = k; conn.update('meta', { cpu: JSON.parse(k) }).catch(() => { cpuSent = ''; }); }
   $('pn').textContent = `${H.length}人${cpu ? ` + CPU${cpu}` : ''}`;
   const li = []; H.forEach((u, i) => li.push(`<li><span${players[u].name.length > 6 ? ' class="lg"' : ''}>${esc(players[u].name)}</span><em class="${players[u].ready ? 'ok' : ''}">${players[u].ready ? '準備できた' : '準備中'}</em></li>`)); for (let i = 0; i < cpu; i++) li.push(`<li class="cpu">${CPUN[i]}</li>`);
   for (let i = li.length; i < 8; i++) li.push(`<li class="empty">空き</li>`);
@@ -927,11 +940,13 @@ const humans = () => Object.keys(players).filter(u => players[u] && players[u].n
 let starting = false;   // 二重に始めない
 async function startNight() { if (starting) return; starting = true; try { await beginNight(); } catch (e) { console.error(e); } finally { starting = false; } }
 async function beginNight() {
-  const H = humans().slice(0, 8), cpuN = $('fill').checked ? Math.max(0, 5 - H.length) : 0, cpu = CPUN.slice(0, cpuN).map((_, i) => 'c' + (i + 1));
+  const H = humans().slice(0, 8), cpuN = cpuNum(H.length), cpu = CPUN.slice(0, cpuN).map((_, i) => 'c' + (i + 1));
   if (!H.length || H.length + cpuN < 2) { $('lobbyb').onclick(); return; }   // 人が減って始められないときは、受付へ戻す
   const ids = [...H, ...cpu], NG = ids.length >= 5 ? 2 : 1, names = {};
   H.forEach(u => names[u] = players[u].name); cpu.forEach((c, i) => names[c] = CPUN[i]);
   const st = (night * NG) % ids.length, guards = []; for (let i = 0; guards.length < NG; i++) guards.push(ids[(st + i) % ids.length]);   // 夜警は夜ごとに順番に交代
+  if (cpuN && NG === 1 && H.length >= 2) guards[0] = H[night % H.length];   // CPUを入れても、夜警は人が交代で務める
+  if (cpuN && NG === 2 && H.length >= 4) { guards[0] = H[(night * 2) % H.length]; guards[1] = H[(night * 2 + 1) % H.length]; }
   if (NG === 2 && (H.length === 2 || H.length === 3)) { guards[0] = H[night % H.length]; guards[1] = cpu[night % cpu.length]; }   // 2〜3人のときは、人どうしが必ず敵味方に分かれる(夜警は人1人とCPU1体)
   night++; try { sessionStorage.setItem('mqnight', night); } catch (e) {}
   ST = newGame(null, { ids, names, guards, cpu, ni: $('two').checked ? 2 : 1 }); ST.night = night; ST.pause = 1e9; INP = {}; ACTQ = []; seen = {}; seenOut = {}; capQ = []; capT = 0; PHOTOS = []; evN = 0; $('evb').className = '';
@@ -1114,12 +1129,12 @@ function control(a, u) { if (performance.now() < ctlT || !players[u] && u !== 't
 $('next').onclick = () => { if ($('result').classList.contains('on')) startNight(); };
 $('lobbyb').onclick = async () => { $('result').classList.remove('on'); ST = null; show('lobby'); await conn.update('meta', { phase: 'lobby' }); lobbyView(); };
 $('start').onclick = () => { if (!$('lobby').classList.contains('on') || starting) return; $('start').disabled = true; startNight(); };
-$('fill').onchange = lobbyView;
+$('cm').onclick = () => setCpu(cpuNum(humans().length) - 1); $('cp').onclick = () => setCpu(cpuNum(humans().length) + 1); $('ca').onclick = () => setCpu(cpuSet === null ? cpuNum(humans().length) : null);
 try { $('two').checked = localStorage.getItem('mq_two') === '1'; } catch (e) {} $('two').onchange = () => { try { localStorage.setItem('mq_two', $('two').checked ? '1' : '0'); } catch (e) {} };
 // 見せ場の絵。指(マウス)でライトを動かせる。触らなければ自分で見回す。ときどき光が切れ、そのあいだに像が動く
 function keyVisual(box) {
   const dk = box.querySelector('.dk'), lt = box.querySelector('.lt'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const src = k => `img/kv-${box.clientWidth > box.clientHeight ? 'l' : 'p'}${k}.jpg`; let n = 0, x = .5, y = .42, tx = .5, ty = .42, hand = 0, alive = true;
+  const src = k => `img/kv${SEASON === 'n' ? 'n' : ''}-${box.clientWidth > box.clientHeight ? 'l' : 'p'}${k}.jpg`; let n = 0, x = .5, y = .42, tx = .5, ty = .42, hand = 0, alive = true;
   const show = () => { for (const e of [dk, lt]) e.style.backgroundImage = `url(${src(n)})`; }; show(); addEventListener('resize', show); setTimeout(() => { for (const k of [1, 2, 3]) new Image().src = src(k); }, 600);
   const aim = e => { const b = box.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width; ty = (e.clientY - b.top) / b.height; hand = performance.now(); };
   box.parentNode.addEventListener('pointermove', aim, { passive: true }); box.parentNode.addEventListener('pointerdown', aim, { passive: true });
@@ -1139,6 +1154,7 @@ $('snd').onclick = () => { kvStop(); $('snd').classList.remove('on'); try { SFX.
   conn.on('players', v => { players = v || {}; lobbyView(); });
   conn.on('in', v => { INP = v || {}; });
   conn.onAdd('act', (k, v) => { conn.remove('act/' + k).catch(() => {}); if (!v) return;
+    if (v.a === 'cpu') { if (players[v.u] && $('lobby').classList.contains('on') && !starting) setCpu(v.v === 'auto' ? null : v.v); return; }
     if (v.a === 'start' || v.a === 'next' || v.a === 'lobby') { control(v.a, v.u); return; } if (v.a === 'read') { READ.add(v.u); return; } if (v.a === 'ph') { gotPhoto(v); return; } ACTQ.push(v); });
   keepAwake();
   // 画面が裏に回っても間引かれないよう、時計は別の処理(Worker)で刻む。使えない機器では通常のタイマー
