@@ -24,6 +24,8 @@ button.sub{background:none;color:var(--kn);border:1.5px solid rgba(239,230,210,.
 ol{list-style:none;margin:24px 0 0;padding:0}
 li{display:grid;grid-template-columns:30px 1fr;height:40px;align-items:center;border-top:1px solid var(--ln);font-size:17px;font-weight:800}
 li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size:12px;color:var(--mu)}li.me{color:var(--br)}
+/* CPUの人数 */
+.stp{display:none;align-items:center;margin-top:20px;font-size:15px;font-weight:700}.stp.on{display:flex}.stp span{flex:1;white-space:nowrap}.stp button{flex:none;width:44px;height:44px;margin:0;padding:0;font:800 20px/1 inherit;font-family:inherit;color:var(--kn);background:none;border:1.5px solid rgba(239,230,210,.45);border-radius:0}.stp button:disabled{opacity:.3}.stp b{flex:none;width:40px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.stp .au{width:auto;margin-left:10px;padding:0 10px;font-size:13px}.stp .au.on{background:var(--kn);color:var(--sm);border-color:var(--kn)}
 .pre{margin-top:28px;font-size:13px;font-weight:700;color:#c9bfab}
 .bar{height:4px;background:#1a2036;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--kn)}
 .turn{margin-top:28px;font-size:13px;line-height:1.7;color:#c9bfab;border-left:3px solid var(--br);padding-left:12px}
@@ -33,7 +35,7 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
  .bk{position:absolute;right:28px;top:calc(env(safe-area-inset-top) + 14px);margin:0}
  h1{font-size:24px}.lead{margin:0 0 22px}
  #form{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#form button,#form .err{grid-column:1/-1}.hint{margin-bottom:18px}
- #wait{column-count:2;column-gap:28px}#wait ol{margin-top:12px}#wait li{height:30px;font-size:16px}#wait #go{break-before:column;margin-top:0!important}
+ #wait{column-count:2;column-gap:28px}#wait ol{margin-top:12px}#wait li{height:30px;font-size:16px}#wait .stp{break-before:column;margin-top:0}#wait #go{margin-top:12px!important}#wait .stp:not(.on)+#go{break-before:column;margin-top:0!important}
  .pre{margin-top:12px}.turn{margin-top:14px}button.sub{margin-top:14px}
 }
 .lead[lang]{font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Noto Serif JP',serif;letter-spacing:.06em;font-weight:400}
@@ -56,8 +58,9 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
  <section id="wait">
   <p class="st" id="st">参加しました<small>全員そろったら「この人数で始める」を押してください</small></p>
   <ol id="plist"></ol>
+  <div class="stp" id="stp" role="group" aria-label="CPUの人数"><span>CPUの人数</span><button id="cm" aria-label="1人減らす">−</button><b id="cn">0</b><button id="cp" aria-label="1人増やす">＋</button><button id="ca" class="au">おまかせ</button></div>
   <button id="go" style="margin-top:22px">この人数で始める</button>
-  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押すと始まります。5人に満たないときは、CPUが加わることがあります</p>
+  <p class="hint" id="gohint" style="margin-top:8px">だれか1人が押すと始まります。CPUの人数は、だれでも変えられます</p>
   <div class="pre"><span id="pret">データを読み込んでいます</span><div class="bar"><i id="preb"></i></div></div>
   <p class="turn">始まったら、スマホを横向きにしてください。音はテレビから出ます。</p>
   <button class="sub" id="how">遊び方を見る</button>
@@ -66,6 +69,9 @@ li:last-child{border-bottom:1px solid var(--ln)}li i{font-style:normal;font-size
 </main>
 <div id="hw"><iframe title="遊び方"></iframe><button id="hwx">閉じる</button></div>
 <script>
+// 季節の飾り:10〜12月は冬の飾り(w)、1〜9月は季節を問わない飾り(n)。確かめたいときは、アドレスの後ろに ?season=n(または w、元に戻すのは auto)を付けて開く
+const SEASON = (() => { let v = null; try { const q = new URLSearchParams(location.search).get('season'); if (q) { if (q === 'n' || q === 'w') localStorage.setItem('mqseason', q); else localStorage.removeItem('mqseason'); } v = localStorage.getItem('mqseason'); } catch (e) {} return v === 'n' || v === 'w' ? v : new Date().getMonth() >= 9 ? 'w' : 'n'; })();
+const FLOORPAGE = f => 'f' + f + (SEASON === 'n' && +f !== 2 ? 'n' : '') + '.html';
 /* ================= 通信(テレビとスマホをつなぐ) =================
    Firebase Realtime Database(プロジェクト bakudan-bakuro)の mannequin/rooms/<部屋番号> を使う。
    ?local をつけると、同じパソコンのタブどうしでつなぐ試験用の通信になる(Firebaseを使わない)。
@@ -169,7 +175,7 @@ const NETC = window.NETC = {
     // 読み込み画面が出ているあいだは、その下の行に書く(文字を重ねない)
     const say = t => { const L = document.getElementById('ldv'); if (L && window.LDV && getComputedStyle(L).opacity !== '0') { wait.style.display = 'none'; LDV.set(FLOOR, t); } else { wait.style.display = 'block'; wait.textContent = t; } };
     say('テレビにつないでいます');
-    const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES || { 1: 'f1.html', 2: 'f2.html', 3: 'f3.html' })[f]; };
+    const go = f => { if (window.FLOORFILES ? window.FLOORFILES[f] : 1) location.href = (window.FLOORFILES ? window.FLOORFILES[f] : FLOORPAGE(f)); };
     const tryStart = () => {
       if (started || !this.st || !this.latest || !meta) return;
       if (meta.night !== NI.night) return;
@@ -241,6 +247,10 @@ $('join').onclick = async () => {
     joined = true; conn.presence(); keepAwake(); $('form').style.display = 'none'; $('wait').style.display = 'block'; $('bk').style.display = 'none'; watch(); preload();
   } catch (e) { console.error(e); $('err').textContent = 'つながりませんでした。電波の届く場所で、もう一度押してください'; $('join').disabled = false; } };
 $('go').onclick = () => { if (!conn) return; conn.push('act', { u: conn.uid, a: 'start' }); $('go').disabled = true; $('go').textContent = '始めています'; setTimeout(() => { $('go').disabled = false; $('go').textContent = 'この人数で始める'; }, 4000); };
+// CPUの人数:押したらすぐ画面の数を変え、テレビへ伝える。決めるのはテレビで、返ってきた数に合わせる
+let CP = null, cpT = 0; const cpDraw = () => { $('stp').classList.toggle('on', !!CP); if (!CP) return; $('cn').textContent = CP.n; $('cm').disabled = CP.n <= 0; $('cp').disabled = CP.n >= CP.max; $('ca').classList.toggle('on', !!CP.auto); $('ca').setAttribute('aria-pressed', !!CP.auto); };
+const cpSend = v => { if (!conn || !CP) return; if (v !== 'auto') { CP.n = Math.max(0, Math.min(CP.max, v)); CP.auto = 0; } else CP.auto = 1; cpDraw(); clearTimeout(cpT); cpT = setTimeout(() => { cpT = 0; conn.push('act', { u: conn.uid, a: 'cpu', v: CP.auto ? 'auto' : CP.n }); }, 250); };
+$('cm').onclick = () => cpSend(CP.n - 1); $('cp').onclick = () => cpSend(CP.n + 1); $('ca').onclick = () => cpSend(CP.auto ? CP.n : 'auto');
 $('how').onclick = () => { const f = $('hw').firstChild; if (!f.src) f.src = 'howto.html?in'; $('hw').classList.add('on'); }; $('hwx').onclick = () => $('hw').classList.remove('on');
 $('leave').onclick = async () => { if (conn) await conn.remove('players/' + conn.uid).catch(() => {}); location.reload(); };
 function watch() {
@@ -248,14 +258,15 @@ function watch() {
     $('plist').innerHTML = ps.map(([u, p], i) => `<li class="${u === conn.uid ? 'me' : ''}"><i>${i + 1}</i>${esc(p.name)}</li>`).join('');
     if (joined && !(v && v[conn.uid] && v[conn.uid].name)) $('st').innerHTML = '参加が取り消されました<small>もう一度参加するには、読み込み直してください</small>'; });
   conn.on('meta', m => { if (!m) { $('st').innerHTML = '部屋が閉じられました<small>テレビの番号を確かめてください</small>'; return; }
+    if (!cpT) { CP = m.cpu && m.phase !== 'night' ? { ...m.cpu } : null; cpDraw(); }
     if (m.phase === 'night' && m.assign) {
-      if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqintro'); location.href = ['', 'f1.html', 'f2.html', 'f3.html'][m.assign[conn.uid]]; }
+      if (m.assign[conn.uid]) { sessionStorage.setItem('mqnet', JSON.stringify({ room: ROOM, pid: conn.uid, night: m.night, local: LOCAL })); sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqintro'); location.href = FLOORPAGE(m.assign[conn.uid]); }
       else $('st').innerHTML = 'いまの夜が終わるまで<wbr>待ってください<small>次の夜から参加できます</small>'; }
     else $('st').innerHTML = '参加しました<small>全員そろったら「この人数で始める」を押してください</small>'; $('go').style.display = m.phase === 'night' ? 'none' : 'block'; $('gohint').style.display = $('go').style.display; }); }
 // 館のデータ(合わせて数十MB)を先に読み込んでおく。読み込んだ分はスマホに残り、2回目からは速い
 async function preload() {
   try {
-    const parts = await (await fetch('parts.json', { cache: 'no-cache' })).json(), cache = await caches.open('mannequin-h378788cd');
+    const parts = (await (await fetch('parts.json', { cache: 'no-cache' })).json())[SEASON], cache = await caches.open('mannequin-hc4a4a2fe');
     let done = 0; const total = parts.length;
     for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } done++; $('preb').style.width = done / total * 100 + '%'; $('pret').textContent = done < total ? `データを読み込んでいます(${done}/${total})` : '準備ができました'; }
     conn.update('players/' + conn.uid, { ready: 1 }).catch(() => {});
