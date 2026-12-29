@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g3n.h3ec6cabb.bin" as="fetch" crossorigin><link rel="preload" href="t3n.h3ec6cabb.bin" as="fetch" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g3n.h195b6a7f.bin" as="fetch" crossorigin><link rel="preload" href="t3n.h195b6a7f.bin" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>マネキンは動かない 3D試作(3階)</title>
 <style>
@@ -43,7 +43,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script>
 (() => { const FL = +((location.pathname.match(/f(\d)\.html/) || [0, 1])[1]), NAME = { 1: '化粧品・服飾雑貨', 2: '婦人服・紳士服', 3: 'おもちゃ・催事場' };
   const TIPS = ['光の中で動くと、夜警に見つかる', '止まっていれば、ただの人形に見える', '足元に白い輪が出た像は、夜警がタップして確かめられる。人形だと体力が2目盛り減る', '床の金色の矢印をたどると、行き先に着く。自分にだけ見える', '薄い青のマネキンは仲間。この色は夜警には見えない', '地図の◆が目的地、白い矢印が自分、青い点が同じ階の仲間', '夜警が負けそうになると、「通報」でマネキンのいる辺りが分かる',
-    '1階の窓は、始まってから90秒たつと開く', '夜警は、巡回に2回遅れると負け', '2階の試着室には隠れられる', '別の階に着いてから3秒は、捕まらずに走れる', '階段やエスカレーターの出口に夜警がいると、乗る前に分かる', '夜警が2人の夜は、相棒の位置が画面の印で分かる', '夜警が近いと、画面の縁が明滅する', '光の外でも、8m以内で動くと夜警に物音が聞こえる', '残り30秒からは、スティックを大きく倒すと走れる。ただし、足音は12m先まで響く', '画面の端が明るくなったら、そちらからライトが近づいている',
+    '1階の窓は、始まってから90秒たつと開く', '夜警は、巡回に2回遅れると負け', '2階の試着室には隠れられる', '別の階に着いてから3秒は、捕まらずに走れる', '階段やエスカレーターの出口に夜警がいると、乗る前に分かる', '夜警が2人の夜は、相棒の位置が画面の印で分かる', '夜警が近いと、画面の縁が明滅する', '光の外でも、10m以内で動くと夜警に物音が聞こえる', '残り30秒からは、スティックを大きく倒すと走れる。ただし、足音は14m先まで響く', '画面の端が明るくなったら、そちらからライトが近づいている',
     '捕まった仲間のそばに3秒いると、また動ける', '仲間を助けると防犯タグが鳴り、近い夜警に階が伝わる', '見つかった瞬間から3秒だけ、夜警と同じ速さで走れる', '捕まったあとも、周りを見て、声で仲間に知らせてよい'];
   const ANG = f => (f - 2) * 60, $ = id => document.getElementById(id); let done = false;
   // 針と文字を、ある階に合わせる
@@ -82,7 +82,7 @@ const SEASON = (() => { let v = null; try { const q = new URLSearchParams(locati
 const FLOORPAGE = f => 'f' + f + (SEASON === 'n' && +f !== 2 ? 'n' : '') + '.html';
 if (FLOORPAGE(3) !== 'f3n.html') location.replace(FLOORPAGE(3));
 </script>
-<script src="c.h3ec6cabb.js"></script><script>const FILES = {"g": ["g3n.h3ec6cabb.bin", 3045847], "t": ["t3n.h3ec6cabb.bin", 2548337], "n": ["n3n.h3ec6cabb.bin", 1423070], "a": ["a3n.h3ec6cabb.bin", 131656]};</script>
+<script src="c.h195b6a7f.js"></script><script>const FILES = {"g": ["g3n.h195b6a7f.bin", 3051002], "t": ["t3n.h195b6a7f.bin", 2548337], "n": ["n3n.h195b6a7f.bin", 1423070], "a": ["a3n.h195b6a7f.bin", 131751]};</script>
 <script>
 /* 3D試作(品質B・第3版):夜警の人物と動きにQuaternius(CC0)、家具・照明・植物にPoly Haven(CC0)を加えた。
    床・壁・木・布にPoly Havenの材質(CC0)、マネキンにPrototyping Mannequin(CC0、burning_barb)を使う。
@@ -1008,7 +1008,7 @@ const PS = {
       { k: 'E1', x: 17.5, z: 2.2, o: [0, 1], to: [[1, 'E']] }, { k: 'E2', x: 8.5, z: 3.5, o: [-1, 0], to: [[3, 'E']] }],
   3: [{ k: 'A', x: 0.85, z: 20.6, o: [1, 0], to: [[2, 'A']] }, { k: 'E', x: 17.6, z: 3.5, o: [1, 0], to: [[2, 'E2']] }] };
 const passOf = (f, k) => PS[f].find(p => p.k === k);
-const RUN = { spd: 2.8, cpu: 2.24, tilt: 0.82, hear: 12 }, HEAR = 8;   // 残り30秒からは、スティックを大きく倒す(82%より外)と走れる。走る音は12m未満、歩く音は8m未満の夜警に聞こえる
+const RUN = { spd: 2.8, cpu: 2.24, tilt: 0.82, hear: 14 }, HEAR = 10;   // 残り30秒からは、スティックを大きく倒す(82%より外)と走れる。走る音は14m未満、歩く音は10m未満の夜警に聞こえる(ライトは8m。届く少し手前から気配が分かる)
 const LATE = 30, isLate = () => ST.t >= NIGHT - LATE, cdOk = e => ST.t >= e.cd || ST.t >= NIGHT - LATE;   // 残り30秒からは、マネキンの階の移動の待ち時間がない
 // ショーウィンドウ(1階の正面、左右2つの窓)の立ち位置。戻り先と飾りのマネキンをここから選ぶ。手前の床(z 18.8)の印に立つと戻れる
 const WIN_Y = 0.35, SLOTS = [3.3, 4.4, 5.5, 6.6, 7.7, 19.4, 20.5, 21.6, 22.7, 23.8, 24.9].map((x, i) => ({ i, x, z: 18.8, sx: x, sz: i % 2 ? 20.85 : 20.6, side: x < 13 ? '正面左の窓' : '正面右の窓' }));
@@ -1969,7 +1969,7 @@ function decoyVis(d, i) { const key = FLOOR + ':' + i, tl = TILT[key];
     const p = mqNorm(MQPOSES[d.p % MQPOSES.length]); p.nod += 0.6 * e; p.hd += 0.35 * e; return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: mqPoseMats(p) }; } if (!DMATS[key]) DMATS[key] = mqPoseMats(mqNorm(MQPOSES[d.p % MQPOSES.length])); return { x: d.x, z: d.z, face: -d.face, lift: d.y, mats: DMATS[key] }; }
 let shakeT = 0;
 // D. 夜警の気配:同じ階の夜警が近いほど縁が暗く、脈が速くなる(10mより遠いと出ない)
-// G. 物音:光の外で動いているマネキンが8m未満(走っていれば12m未満)にいると、2〜3.5秒に1回、画面の中央下に波紋を出す(向きは示さない。地震のあいだは出ない)
+// G. 物音:光の外で動いているマネキンが10m未満(走っていれば14m未満)にいると、2〜3.5秒に1回、画面の中央下に波紋を出す(向きは示さない。地震のあいだは出ない)
 const NZ = {};
 const TG = {};
 function hunt(y, S) {   // 追跡中の像(この階)に赤い枠と「追え」。画面の外なら端に矢印。見つけた瞬間は知らせを出す
