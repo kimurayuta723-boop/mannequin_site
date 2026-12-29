@@ -189,6 +189,13 @@ const SFX = (() => {
   function bell(t, f, dur = 2.2, peak = 0.22, kind = 'bell', pan = 0) {
     const P = kind === 'vib' ? [[1, 1, 1], [4, 0.28, 0.35], [10.03, 0.06, 0.15]] : [[1, 1, 1], [2.01, 0.45, 0.6], [2.76, 0.35, 0.45], [5.4, 0.12, 0.25], [8.93, 0.05, 0.12]];
     for (const [r, a, dk] of P) tone(t, f * r * (1 + (Math.random() - 0.5) * 0.0015), dur * dk, peak * a, 'sine', 0.003, 1, pan); }
+  // 曲の譜面。n=八分音符の番号(0〜143)
+  const LT = { n: -1, o: 0, x: 0 }, G2 = 98, CH = { Gm: [98, [392, 466.16, 587.33]], Eb: [77.78, [392, 466.16, 622.25]], Cm: [65.41 * 2, [392, 523.25, 622.25]], D: [73.42 * 2, [369.99, 440, 587.33]] }, SONG = ['Gm', 'Gm', 'Gm', 'Eb', 'Cm', 'D', 'Gm', 'Eb', 'Cm', 'D', 'Gm', 'Eb', 'Cm', 'D', 'Gm', 'Cm', 'D', 'D'];
+  function lateNote(n, t) { const bar = Math.floor(n / 8), e = n % 8, on = e % 2 === 0, [bs, ar] = CH[SONG[bar]], hot = bar >= 14, mid = bar >= 6;
+    if (on) { const k = (e / 2) % 2 === 0; tone(t, k ? 1318.5 : 987.8, 0.05, 0.13, 'sine', 0.001, 0.35); noise(t, 0.018, 'highpass', 4200, 0.7, k ? 0.15 : 0.09, 0.001, 0.25); } else if (mid) noise(t, 0.014, 'highpass', 6000, 0.7, 0.045, 0.001, 0.2);   // 時計:チク、タク。途中から裏にも刻みが入る
+    if (e === 0 || (mid && e === 4) || (hot && on)) { tone(t, bs, 0.42, 0.17, 'sawtooth', 0.008, 0.35, 0, null, 420); tone(t, bs * 2, 0.3, 0.065, 'triangle', 0.006, 0.4); }   // 低い弦
+    if (e === 0 && bar >= 2 || (hot && on)) tone(t, 120, 0.16, 0.24, 'sine', 0.002, 0.2, 0, 52);   // 心臓の音のような低い打音
+    if (bar >= 2 && (mid || on)) { const i = [0, 1, 2, 1, 0, 1, 2, 1][mid ? e : e / 2]; bell(t, ar[i] * (hot ? 2 : 1), 0.7, 0.065 + (e === 0 ? 0.03 : 0), 'vib', (i - 1) * 0.25); } }
   const api = {
     get on() { return on; }, set on(v) { on = v; try { localStorage.setItem('mq_sound', v ? '1' : '0'); } catch (e) {} if (v) unlock(); },
     mute(v) { mute += v ? 1 : -1; },
@@ -235,8 +242,12 @@ const SFX = (() => {
       for (const [dt, f] of [[0, 520], [0.18, 380]]) { noise(t + dt, 0.05, 'bandpass', f, 9, 1.8, 0.001, 0.8); noise(t + dt, 0.12, 'lowpass', 160, 1, 1.2, 0.001, 0.6); tone(t + dt, f * 2.3, 0.5, 0.08, 'triangle', 0.001, 1); } },
     // 模様替え:台車の音と下がるチャイム
     remodel() { if (!ok()) return; const t = ctx.currentTime + 0.02; for (let i = 0; i < 10; i++) noise(t + i * 0.09, 0.05, 'bandpass', 700 + Math.random() * 400, 3, 0.07, 0.003, 0.5, -0.6 + i * 0.12); this.chimeDown(); },
-    // 残り30秒:秒を刻む音
-    tick(n) { if (!ok()) return; const t = ctx.currentTime + 0.01; tone(t, n <= 10 ? 1975 : 1567, 0.06, 0.22, 'sine', 0.001, 0.3); noise(t, 0.02, 'highpass', 4000, 0.7, 0.14, 0.001, 0.2); },
+    // 目的を果たした(忘れ物を拾った、巡回先に着いた):軽い上がり2音。ひとりで遊ぶときだけ鳴る(通信対戦ではスマホの音を止めている)
+    get() { if (!ok()) return; const t = ctx.currentTime + 0.01; noise(t, 0.05, 'highpass', 5000, 0.7, 0.05, 0.001, 0.4); bell(t + 0.42, 1174.7, 0.9, 0.12, 'vib'); bell(t + 0.52, 1568, 1.4, 0.14, 'vib'); },
+    /* 残り30秒の曲(自作):時計の刻みに、低い弦とビブラフォンを重ねる。ト短調、4拍子で18小節=72拍。速さは毎分96拍から192拍まで少しずつ上がり、72拍目がちょうど開店の時刻に重なる。
+       x=残り30秒になってからの秒数。計算のたびに呼ばれ、少し先(0.2秒)までの音を予約する。呼ばれなくなれば自然に止まる */
+    late(x, T) { if (!ok()) { LT.n = -1; return; } const now = ctx.currentTime, B = u => 1.6 * u + 1.6 * u * u / (2 * T), at = b => (-1.6 + Math.sqrt(2.56 + 2 * 1.6 / T * b)) * T / 1.6; let o = now - x; if (LT.n < 0 || Math.abs(o - LT.o) > 0.12) { const k = Math.ceil(B(Math.max(0, x)) * 2 - 0.02); LT.n = x >= LT.x ? Math.max(LT.n, k) : k; LT.o = o; } else LT.o += (o - LT.o) * 0.05; LT.x = x;
+      while (LT.n < 144 && at(LT.n / 2) < x + 0.2) { const t = Math.max(now + 0.005, LT.o + at(LT.n / 2)); lateNote(LT.n, t); LT.n++; } },
     // 判子:重い「ドン」と紙をたたく音
     stamp() { if (!ok()) return; const t = ctx.currentTime + 0.2; tone(t, 70, 0.35, 0.5, 'sine', 0.002, 0.5, 0, 38); noise(t, 0.09, 'lowpass', 900, 0.8, 0.6, 0.001, 0.6); noise(t, 0.04, 'bandpass', 2400, 1.2, 0.25, 0.001, 0.4); },
     // 夜警の靴音:かかと→つま先の2つの音。距離で小さく、左右に振る。壁の向こうはこもらせる
@@ -771,7 +782,7 @@ function figuresNear(g, r) {
 function useStam(g) { if (g.stam < STAM.check) { note(g.id, '体力が足りず確認できない', true); return false; } g.stam -= STAM.check; return true; }
 function check(g, fig) {
   if (!useStam(g)) return;
-  if (fig.decoy) { g.stam = Math.max(0, g.stam - STAM.miss); if (!g.cpu) note(g.id, 'ただの人形', false, '体力が2目盛り減った'); else cap(`${ST.names[g.id]}が確かめたのは、ただの人形でした`); }
+  if (fig.decoy) { g.stam = Math.max(0, g.stam - STAM.miss); if (!g.cpu) note(g.id, 'ただの人形', false, '体力が2目盛り減った'); else cap(`${ST.names[g.id]}が像を確かめた。ただの人形だった`); }
   else capture(g, fig.m, '確認'); }
 function checkBooth(g, i) {
   if (!useStam(g)) return; const m = ST.mans.map(p => E()[p]).find(q => q.hide === i);
@@ -849,9 +860,10 @@ function startEvent(k) {
     let pool = shuf(okSlots().filter(s => !taken.has(s.i)));
     for (const m of S.mans.map(p => S.e[p]).filter(q => !q.out && !q.back)) { const ns = pool.find(s => s.i !== m.home.i) || pool[0]; if (!ns) break; pool = pool.filter(s => s !== ns); m.home = ns; if (m.cpu) m.cpu.path = null; }
     evCap({ k }); } }
+let LQ = 0;
 function step(dt) {
   const S = ST; if (S.end) return; const t0 = S.t; S.t += dt; const t = S.t;
-  if (NIGHT - t <= 30 && Math.floor(NIGHT - t0) !== Math.floor(NIGHT - t) && t < NIGHT && (Math.ceil(NIGHT - t) === 30 || NIGHT - t <= 10)) SFX.tick(Math.ceil(NIGHT - t));
+  if (t >= NIGHT - LATE && !LQ) { LQ = 1; queueMicrotask(() => { LQ = 0; if (ST && !ST.end) SFX.late(ST.t - (NIGHT - LATE), LATE); }); }   // 残り30秒の曲(通信対戦ではテレビからだけ)。1コマに何度か進めても、音の予約は最後に1回
   if (t0 < NIGHT - LATE && t >= NIGHT - LATE && S.net) S.log.push({ n: ++S.ln, t: Math.round(t), s: '残り30秒。マネキンが走れるようになった', d: false, w: '', q: 1 });   // q=テレビだけに出す
   if (t0 < (S.openAt || OPEN_AT) && t >= (S.openAt || OPEN_AT)) SFX.chimeDown();
   for (const id in S.e) { const e = S.e[id]; if (e.tr && t >= e.tr.t0 + e.tr.dur && (id !== 'you' || S.simAll || S.net) && (!S.net || e.cpu || e.tr.rd || t > e.tr.t0 + e.tr.dur + 40)) endTransit(e); }
@@ -874,7 +886,7 @@ function step(dt) {
     // 体力:像の確認で減り、歩いている間だけ回復する
     if (!g.tr) { if (g.mv) g.stam = Math.min(STAM.max, g.stam + STAM.regen * dt); }
     // 巡回(夜警ごとに別々の指示)
-    if (g.instr && !g.tr && g.f === g.instr.f && Math.hypot(g.x - g.instr.x, g.z - g.instr.z) < ORDER.radius) { cap(`巡回完了。体力が少し戻った`, false, g.id); g.stam = Math.min(STAM.max, g.stam + STAM.patrol); g.instr = null; g.instrNext = t + ORDER.every - ORDER.limit + rnd(-5, 5); }
+    if (g.instr && !g.tr && g.f === g.instr.f && Math.hypot(g.x - g.instr.x, g.z - g.instr.z) < ORDER.radius) { cap(g.instr.tip ? '通報の場所に着いた。体力が少し戻った' : '巡回完了。体力が少し戻った', false, g.id); g.stam = Math.min(STAM.max, g.stam + STAM.patrol); g.instr = null; g.instrNext = t + ORDER.every - ORDER.limit + rnd(-5, 5); }
     if (g.instr && t > g.instr.deadline) { g.instr = null; g.miss++; g.instrNext = t + ORDER.every - ORDER.limit;
       if (g.miss === 1) { g.lightOff = t + 10; cap(`夜警の${S.names[g.id]}が巡回に遅れました。始末書を書く10秒間、ライトが消えます`, true); }
       else { cap(`夜警の${S.names[g.id]}が巡回に2回遅れ、解雇されました`, true); return endNight('m', '夜警が解雇されました'); } } }
