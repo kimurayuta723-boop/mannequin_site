@@ -15,7 +15,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #lobby .how{position:absolute;left:72px;top:250px;width:470px;margin:0;padding:0;list-style:none;counter-reset:s}
 #lobby .how li{position:relative;padding:0 0 22px 46px;font-size:19px;font-weight:700;line-height:1.6;counter-increment:s}
 #lobby .how li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border:2px solid var(--br);color:var(--br);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
-#lobby .how small{display:block;font-size:16px;font-weight:500;color:#b9b09c}
+#lobby .how small{display:block;font-size:17px;font-weight:500;color:#b9b09c}
 #lobby .card{position:absolute;left:588px;top:64px;width:280px;height:446px;background:var(--kn);color:var(--sm);padding:28px 32px 24px;text-align:center;display:flex;flex-direction:column;align-items:center}
 #lobby .card .k{font-size:15px;font-weight:800;letter-spacing:.24em;padding-left:.24em;color:#5b5247}
 #lobby .card .code{padding-left:.1em;font-size:64px;font-weight:900;letter-spacing:.1em;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0 0}
@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #lobby .ppl h3{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.24em;color:var(--mu);display:flex;justify-content:space-between}
 #lobby .ppl h3 b{color:var(--br);letter-spacing:.04em}
 #lobby .ppl ol{margin:0;padding:0;list-style:none}
-#lobby .ppl li em{font-style:normal;font-size:14px;font-weight:700;color:var(--mu)}#lobby .ppl li em.ok{color:var(--br)}
+#lobby .ppl li em{font-style:normal;font-size:16px;font-weight:700;color:var(--mu)}#lobby .ppl li em.ok{color:var(--br)}
 #lobby .ppl li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;height:44px;border-top:1px solid var(--ln);font-size:19px;font-weight:800}
 #lobby .ppl li:last-child{border-bottom:1px solid var(--ln)}
 #lobby .ppl li i{font-style:normal;font-size:14px;color:var(--mu);font-weight:800}
@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 /* CPUの人数:−と＋で決める。おまかせは、人と合わせて5人になるまで足す */
 .stp{display:flex;align-items:center;font-size:16px;font-weight:700}.stp span{margin-right:14px}.stp button{height:36px;min-width:40px;padding:0;font:800 18px/1 inherit;font-family:inherit;color:var(--kn);background:none;border:1.5px solid rgba(239,230,210,.45);cursor:pointer}.stp button:disabled{opacity:.3;cursor:default}.stp b{min-width:44px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.stp .au{margin-left:14px;padding:0 14px;font-size:14px}.stp .au.on{background:var(--kn);color:var(--sm);border-color:var(--kn)}.stp button:focus-visible{outline:3px solid var(--br);outline-offset:2px}
 #lobby .ctl input{margin:0;width:20px;height:20px;accent-color:#d9b36a}
-#lobby .ctl .note{font-size:16px;color:var(--mu);flex:1}
+#lobby .ctl .note{font-size:17px;font-weight:700;color:#b9b09c;flex:1}
 .go{font-size:22px;font-weight:800;letter-spacing:.12em;padding:16px 40px;background:var(--br);color:var(--sm);border:0}
 .go:disabled{opacity:.35;cursor:default}
 .sub{font-size:16px;font-weight:700;padding:14px 26px;background:none;color:var(--kn);border:1.5px solid rgba(239,230,210,.4)}
@@ -87,7 +87,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 .cover{position:absolute;inset:0;display:none;background:rgba(5,7,12,.72);z-index:5}.cover.on{display:block}
 #intro .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 #intro h2{font-family:var(--mc);font-size:84px;letter-spacing:.3em;margin:0 0 24px;font-weight:600}
-#intro p.w{font-size:16px;color:var(--br);margin-top:28px}
+#intro{background:rgba(5,7,12,.93)}#intro p.w{font-size:22px;color:var(--br);margin-top:28px}
 #intro p{font-size:22px;font-weight:700;margin:6px 0;color:#c9bfab}#intro p b{color:var(--kn);font-size:26px;margin:0 6px;white-space:nowrap;display:inline-block}
 #cut .bar{position:absolute;left:0;right:0;height:92px;background:#000}#cut .bar.t{top:0}#cut .bar.b{bottom:0}
 #cut .stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);font-family:var(--mc);font-weight:900;font-size:150px;letter-spacing:.12em;line-height:1;color:var(--sh);border:10px solid var(--sh);padding:16px 22px 12px 38px;background:rgba(239,230,210,.95)}
@@ -108,14 +108,14 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
 #result{background:#05070c}
 #result .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1200px;box-sizing:border-box;background:var(--kn);color:var(--sm);padding:28px 40px 26px}
 #result .two{display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start}
-#rep{display:block;width:720px;height:270px}#result .rl{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#4a4237;margin:0 0 8px}#result .rl b{font-variant-numeric:tabular-nums}
-#result .k{font-size:15px;font-weight:800;letter-spacing:.24em;color:#5b5247;border-bottom:2px solid var(--sm);padding-bottom:8px}
-#result h2{font-family:var(--mc);font-size:56px;letter-spacing:.16em;margin:12px 0 4px;font-weight:700}
-#result .why{font-size:18px;font-weight:700;margin:0 0 18px;color:#4a4237}
-#result table{width:100%;border-collapse:collapse;font-size:17px;font-weight:700}
+#rep{display:block;width:720px;height:270px}#result .rl{display:flex;justify-content:space-between;font-size:19px;font-weight:700;color:#4a4237;margin:0 0 8px}#result .rl b{font-variant-numeric:tabular-nums}
+#result .k{font-size:18px;font-weight:800;letter-spacing:.16em;color:#5b5247;border-bottom:2px solid var(--sm);padding-bottom:8px}
+#result h2{font-family:var(--mc);font-size:56px;letter-spacing:.16em;margin:8px 0 2px;font-weight:700}
+#result .why{font-size:24px;font-weight:700;margin:0 0 16px;color:#4a4237}
+#result table{width:100%;border-collapse:collapse;font-size:22px;line-height:1.35;font-weight:700}
 #result td{padding:9px 4px;border-top:1px solid #cfc4ad}#result td:last-child{text-align:right}#result td.c{color:var(--sh)}
-#result .gs{font-size:15px;font-weight:700;margin:14px 0 0;color:#4a4237}
-#result .bt{display:flex;gap:14px;justify-content:flex-end;margin-top:24px}
+#result .gs{font-size:19px;font-weight:700;margin:14px 0 0;color:#4a4237}
+#result .bt{display:flex;gap:14px;justify-content:flex-end;margin-top:18px}#result .go:focus-visible{outline:3px solid var(--sm);outline-offset:3px}
 #result .sub{color:var(--sm);border-color:#8f8571}
 #cut.home .im{filter:none}#cut.home .im::after{display:none}#cut.ph.home.on .im{animation:lampon .5s steps(1) both}@keyframes lampon{0%{filter:brightness(.12)}20%{filter:brightness(.9)}34%{filter:brightness(.2)}56%{filter:brightness(1.25)}100%{filter:none}}
 #cut.home .stamp{color:var(--sm);border-color:var(--sm);background:var(--br)}
@@ -297,12 +297,12 @@ const ENDING = (() => {
 #endg .hit .sg{animation:egsg 2.6s linear both}@keyframes egsg{0%{opacity:1;transform:translateY(-430px) rotate(0)}9%{transform:translateY(16px) rotate(5deg)}14%{transform:translateY(0) rotate(9deg)}28%{transform:rotate(-7deg)}43%{transform:rotate(5deg)}58%{transform:rotate(-3.4deg)}73%{transform:rotate(2deg)}87%{transform:rotate(-1deg)}100%{opacity:1;transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#endg .hit .cam,#endg .hit .st,#endg .hit .sg,#endg .pp.on,#endg .ph.on{animation-duration:.01s}#endg .fl.on{animation:none}}`;
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, cache = {}; let el = null, T = [], live = 0;
-  const src = n => `img/e-${n}.mp4`;
+  const PACK = /*@@PACK@@*/{"lose0n":[0,473319],"lose0w":[473319,487618],"lose1n":[960937,499272],"lose1w":[1460209,520553],"lose2n":[1980762,524989],"lose2w":[2505751,543757],"lose3n":[3049508,546023],"lose3w":[3595531,556238],"torch":[4151769,446541],"win2n":[4598310,615438],"win2w":[5213748,642955],"win3n":[5856703,638477],"win3w":[6495180,663206],"win4n":[7158386,662913],"win4w":[7821299,679104],"win5n":[8500403,683016],"win5w":[9183419,707797],"win6n":[9891216,713556],"win6w":[10604772,735377],"win7n":[11340149,723263],"win7w":[12063412,750983]}/*@@END@@*/;   // 動画の、まとめたファイル(img/endings.pack)の中での位置と長さ
   // 決まり手:全員帰還・帰還成功・解雇・全員確保・警備完了・準備中
   function kind(d) { if (/解雇/.test(d.why)) return 'fired'; if (d.w === 'm') return d.back >= d.total ? 'all' : 'ok'; if (d.men.every(m => m.out)) return 'caught'; return d.men.every(m => m.out || m.back) ? 'done' : 'short'; }
   const clip = (k, d) => k === 'fired' ? 'torch' : k === 'caught' || k === 'done' ? '' : `${k === 'short' ? 'lose' : 'win'}${Math.max(k === 'short' ? 0 : 2, Math.min(k === 'short' ? 3 : 7, d.back))}${d.season}`;
   // 前もって読み込む(終わりが近づいたら、出そうな動画だけ)
-  function prep(names) { for (const n of names) if (n && !cache[n]) cache[n] = fetch(src(n)).then(r => r.ok ? r.blob() : Promise.reject(0)).then(b => URL.createObjectURL(b)).catch(() => { delete cache[n]; return ''; }); }
+  function prep(names) { for (const n of names) if (n && !cache[n]) { const [o, l] = PACK[n]; cache[n] = fetch('img/endings.pack', { headers: { Range: `bytes=${o}-${o + l - 1}` } }).then(async r => { if (!r.ok) throw 0; const b = await r.blob(); return URL.createObjectURL(new Blob([b.size === l ? b : b.slice(o, o + l)], { type: 'video/mp4' })); }).catch(() => { delete cache[n]; return ''; }); } }
   const TXT = { all: ['全員帰還', 'k'], ok: ['帰還成功', 'k'], fired: ['解雇', 'r'], caught: ['全員確保', 'r'], done: ['警備完了', 'r'], short: ['', ''] };
   const text = d => [...TXT[kind(d)], d.w === 'm' ? 'マネキンの勝ち' : '夜警の勝ち', d.why];
   function fit() { if (!el) return; const s = Math.min(innerWidth / 1280, innerHeight / 720), g = el.firstElementChild; g.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -313,7 +313,7 @@ const ENDING = (() => {
     stop(); const id = live, k = kind(d), n = clip(k, d), [stp, sc, win, why] = text(d), C = calm(), at = (ms, f) => T.push(setTimeout(() => { if (id === live) f(); }, ms)), sfx = (q, ...a) => { try { if (S && S[q]) S[q](...a); } catch (e) {} };
     const POS = { all: 'right:52px;top:44px', ok: 'right:52px;top:44px', fired: 'left:236px;top:330px;font-size:120px', caught: 'left:366px;top:372px', done: 'left:366px;top:372px' };
     let mid = '', hit = 2750, len = 5600, url = '';
-    if (n) { prep([n]); url = await Promise.race([cache[n], new Promise(r => setTimeout(r, 2500, src(n)))]); if (id !== live) return; mid = `<div class="cam"><video muted playsinline webkit-playsinline preload="auto" src="${url || src(n)}"></video></div>`; }
+    if (n) { prep([n]); url = await Promise.race([cache[n], new Promise(r => setTimeout(r, 4000, ''))]); if (id !== live) return; mid = `<div class="cam"><video muted playsinline webkit-playsinline preload="auto" src="${url}"></video></div>`; }
     if (k === 'fired') { const p = (l, t, r, a, b) => `<div class="pp" style="left:${l}px;top:${t}px;--r:${r}deg"><h2>始末書</h2><p>${a}</p><p>${b}</p><p>深く反省しております。</p><p>&nbsp;</p><p class="n">夜警 ${esc(d.guard || '')}</p></div>`;
       mid += p(70, 70, -7, '巡回に遅れました。', '次は遅れません。') + p(262, 48, 4, 'また遅れました。', '申し訳ありません。'); hit = 2720; len = 5700; }
     if (k === 'short') { mid += '<div class="sg"><svg width="300" height="300"><path d="M150 0 L22 296 M150 0 L278 296" stroke="#2a211c" stroke-width="5" fill="none"/></svg><div>準備中</div></div>'; len = 6000; }
@@ -323,6 +323,7 @@ const ENDING = (() => {
       mid = `<div class="wall"><div class="brd">${L.map((p, i) => `<div class="ph${p.q.back ? ' h' : p.q.url ? ' r' : ''}" style="left:${p.x}px;top:${p.y}px;width:${w}px;--r:${R[i % 7]}deg"><i style="height:${h}px;background-image:url(${p.q.url || (p.q.back ? `img/home-${(p.q.no || i) % 4}.jpg` : `img/end-p${(p.q.no || i) % 4}.jpg`)})"></i><u style="font-size:${Math.max(17, Math.round(w / 10))}px">${p.q.back ? '帰還' : '確保'}</u><b style="font-size:${w > 220 ? 20 : 16}px">${esc(p.q.name)}</b></div>`).join('')}</div><div class="eglamp"></div></div>`; }
     el.innerHTML = `<div class="stg"><div class="vw">${mid}${stp ? `<div class="st ${sc}" style="${POS[k]}">${stp}</div>` : ''}<div class="fl"></div></div><div class="bnd${d.w === 'g' ? ' g' : ''}"><h1>${win}</h1><p>${why}</p></div></div>`; fit(); el.classList.add('on');
     const g = el.firstElementChild, v = el.querySelector('video'), fl = el.querySelector('.fl');
+    // 省電力モードなどで自動再生を断られたときは、下の p.catch でこまを自分で送る
     const go = () => {
       if (k === 'fired') { at(380, () => sfx('clank', 1)); at(700, () => sfx('clank', .5)); const P = el.querySelectorAll('.pp'); at(1050, () => { P[0].classList.add('on'); sfx('paper'); }); at(1850, () => { P[1].classList.add('on'); sfx('paper'); }); at(3320, () => sfx('off')); }
       if (!n) { const B = el.querySelector('.brd'), P = [...el.querySelectorAll('.ph')], lit = () => el.querySelector(".eglamp").classList.add('on'), to = (cx, cy, s, ry, ms, ez) => { const q = `translate(${640 - cx * s}px,${280 - cy * s}px) scale(${s}) rotateY(${ry}deg)`; B.style.transition = ms && !C ? `transform ${ms}ms ${ez}` : 'none'; B.style.transform = q; };   // カメラ:1枚ずつ寄って追い、最後に全体へ引く
@@ -330,7 +331,7 @@ const ENDING = (() => {
         P.forEach((p, i) => { if (!C && i) at(260 + step * i - 150, () => to(...c(i), z, i % 2 ? -4 : 4, 260, 'cubic-bezier(.3,0,.2,1)')); at(260 + step * i, () => { p.classList.add('on'); fl.classList.remove('on'); void fl.offsetWidth; if (!L[i].q.back) fl.classList.add('on'); sfx(L[i].q.back ? 'pin' : 'shot'); }); });
         if (!C) { at(hit - 460, () => { to(640, 280, 1, 0, 440, 'cubic-bezier(.4,0,.2,1)'); lit(); }); at(hit + 40, () => to(640, 280, 1.035, 0, 3000, 'ease-out')); } }
       at(hit, () => { g.classList.add('hit'); if (stp) sfx('stamp'); else sfx('paper'); sfx('end', d.w); if (onHit) onHit(); }); at(len, () => { if (done) done(); }); };
-    if (v) { let ok = 0; const s = () => { if (ok || id !== live) return; ok = 1; go(); }; v.onplaying = s; v.onerror = s; at(1200, s); try { const p = v.play(); if (p && p.catch) p.catch(s); } catch (e) { s(); } if (C) { v.onloadeddata = () => { v.currentTime = 3.4; }; } } else go(); }
+    if (v) { let ok = 0; const s = () => { if (ok || id !== live) return; ok = 1; go(); }; v.onplaying = s; v.onerror = s; at(1200, s); try { const p = v.play(); if (p && p.catch) p.catch(() => { const t0 = performance.now(), f = () => { if (id !== live) return; const q = (performance.now() - t0) / 1000; if (v.readyState && !v.seeking) v.currentTime = Math.min(q, (v.duration || 4) - .06); if (q < 4.2) requestAnimationFrame(f); }; f(); s(); }); } catch (e) { s(); } if (C) { v.onloadeddata = () => { v.currentTime = 3.4; }; } } else go(); }
   return { play, stop, prep, text, kind, clip }; })();
 
 // 季節の飾り:10〜12月は冬の飾り(w)、1〜9月は季節を問わない飾り(n)。確かめたいときは、アドレスの後ろに ?season=n(または w、元に戻すのは auto)を付けて開く
@@ -964,7 +965,7 @@ function step(dt) {
     if (g.instr && !g.tr && g.f === g.instr.f && Math.hypot(g.x - g.instr.x, g.z - g.instr.z) < ORDER.radius) { cap(g.instr.tip ? '通報の場所に着いた。体力が少し戻った' : '巡回完了。体力が少し戻った', false, g.id); g.stam = Math.min(STAM.max, g.stam + STAM.patrol); g.instr = null; g.instrNext = t + ORDER.every - ORDER.limit + rnd(-5, 5); }
     if (g.instr && t > g.instr.deadline) { g.instr = null; g.miss++; g.instrNext = t + ORDER.every - ORDER.limit;
       if (g.miss === 1) { g.lightOff = t + 10; cap(`夜警の${S.names[g.id]}が巡回に遅れました。始末書を書く10秒間、ライトが消えます`, true); }
-      else { cap(`夜警の${S.names[g.id]}が巡回に2回遅れ、解雇されました`, true); return endNight('m', '夜警が巡回に2回遅れ、解雇されました'); } } }
+      else { return endNight('m', '夜警が巡回に2回遅れ、解雇されました'); } } }
   rescues(dt);
   // 防犯ブザー:鳴っているあいだに動いたマネキンのいる階
   if (S.ev.buzz > t) for (const p of S.mans) { const m = S.e[p]; if (free_(m) && moving(m)) S.ev.buzzF[m.f] = 1; }
@@ -1132,6 +1133,7 @@ function render(dt) {
   for (const p of S.mans) { const m = S.e[p]; if (!m.out) seenOut[p] = 0; if (m.out && !seenOut[p]) { seenOut[p] = 1; capQ.push({ id: p, no: m.no, how: m.how, at: m.caughtAt, q: performance.now(), wait: !m.bot || !ST.e[m.by].cpu }); } }
   for (const p of S.mans) { const m = S.e[p]; if (!m.back) seenBack[p] = 0; else if (!seenBack[p]) { seenBack[p] = 1; capQ.push({ id: p, no: m.no, home: 1, at: m.backAt, rest, q: performance.now() }); } }
   // 写真は少し遅れて届くので、1.6秒まで待ってから出す
+  if (S.end && capQ.length > 1) capQ = capQ.slice(-1);   // 決着のあとは、最後の1枚だけ見せて決着の場面へ進む
   if (capQ.length && performance.now() > capT) { const m = capQ[0], ph = PHOTOS.find(x => x.id === m.id && Math.abs(x.at - m.at) < 0.03); if (ph || !m.wait || performance.now() - m.q > 1600) { capQ.shift(); showCut(m, ph); } }
   secT -= dt; if (secT <= 0) { secT = 0.25; drawSection(false); } }
 
@@ -1221,13 +1223,13 @@ function replay() {
     out.push(`<rect x="${ox(f)}" y="${oy}" width="${PW * k}" height="${PD * k}" fill="none" stroke="${INK}" stroke-width="1.5"/>`); }
   const ids = [...S.guards, ...S.mans];
   for (const id of ids) { const g = S.guards.includes(id), lab = esc(S.names[id]);
-    out.push(`<g data-i="${esc(id)}">${g ? '<path d="M0 0L-33 57A66 66 0 0 0 33 57Z" fill="#d9b36a" opacity=".55"/>' : ''}<circle r="9" fill="${g ? '#2b4470' : INK}"/><text y="25" text-anchor="middle" font-size="14" font-weight="800" fill="${INK}" stroke="#efe6d2" stroke-width="4" paint-order="stroke">${lab}</text></g>`); }
-  out.push(`<text x="2" y="${oy + PD * k + 24}" font-size="15" font-weight="700" fill="#4a4237">黒はマネキン、青は夜警。赤は捕まった場所</text>`);
-  $('rep').innerHTML = out.join(''); const LW = ids.map(id => [...S.names[id]].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 8.5 : 14.5), 0) / 2), LY = ids.map(() => 25);   // 名前の幅の半分と、いまの高さ
+    out.push(`<g data-i="${esc(id)}">${g ? '<path d="M0 0L-33 57A66 66 0 0 0 33 57Z" fill="#d9b36a" opacity=".55"/>' : ''}<circle r="9" fill="${g ? '#2b4470' : INK}"/><text y="25" text-anchor="middle" font-size="17" font-weight="800" fill="${INK}" stroke="#efe6d2" stroke-width="4" paint-order="stroke">${lab}</text></g>`); }
+  out.push(`<text x="2" y="${oy + PD * k + 30}" font-size="19" font-weight="700" fill="#4a4237">黒はマネキン、青は夜警。赤は捕まった場所</text>`);
+  $('rep').innerHTML = out.join(''); const LW = ids.map(id => [...S.names[id]].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 10.5 : 17.5), 0) / 2), LY = ids.map(() => 27);   // 名前の幅の半分と、いまの高さ
   // 名前どうしが重ならないように、下・上・さらに下・さらに上の順に空いた所へ置く。地図の横からはみ出すときは内側へ寄せる
   const names = P => { const B = []; P.forEach((p, n) => { if (!p) return; const [f, x, y, t] = p, cx = Math.max(ox(f) + LW[n], Math.min(ox(f) + PW * k - LW[n], x)); let best = null;
-    for (const d of [LY[n], 25, -15, 41, -31, 57, -47]) { if (y + d > oy + PD * k + 6 || y + d < oy + 8) continue; if (!B.some(b => Math.abs(b[0] - cx) < b[2] + LW[n] + 3 && Math.abs(b[1] - y - d) < 15)) { best = d; break; } }
-    if (best == null) best = LY[n]; LY[n] = best; B.push([cx, y + best, LW[n]]); t.setAttribute('x', (cx - x).toFixed(1)); t.setAttribute('y', best); }); };
+    for (const d of [LY[n], 27, -15, 45, -33, 63, -51, -69, 81]) { if (y + d > oy + PD * k + 6 || y + d < oy + 8) continue; if (!B.some(b => Math.abs(b[0] - cx) < b[2] + LW[n] + 3 && Math.abs(b[1] - y - d) < 18)) { best = d; break; } }
+    if (best == null) best = y + 27 > oy + PD * k + 6 ? -15 : 27; LY[n] = best; B.push([cx, y + best, LW[n]]); t.setAttribute('x', (cx - x).toFixed(1)); t.setAttribute('y', best); }); };
   const gs = [...$('rep').querySelectorAll('g')], end = R[R.length - 1].t, SP = Math.max(8, end / 14); let i = 0, t0 = performance.now();
   const fr = now => { if (!$('result').classList.contains('on')) { repT = 0; return; }
     let t = (now - t0) / 1000 * SP; if (t > end + SP * 2.5) { t0 = now; t = 0; i = 0; } t = Math.min(t, end);
