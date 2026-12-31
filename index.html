@@ -87,7 +87,7 @@ document.querySelectorAll('.dir a').forEach((a, i) => { a.href = FLOORPAGE(3 - i
 document.querySelectorAll('a[href^="f"]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.removeItem('mqgame'); sessionStorage.removeItem('mqgo'); sessionStorage.removeItem('mqnet'); } catch (x) {} }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // 3階分の館のデータを先にこのスマホへ保存しておく(遊んでいる途中の階の移動が速くなる。メモリには1階分ずつしか読まない)
-(async () => { const el = document.getElementById('pre'); try { const parts = (await (await fetch('parts.json', { cache: 'no-cache' })).json())[SEASON], cache = await caches.open('mannequin-hb013a365'); let n = 0;
+(async () => { const el = document.getElementById('pre'); try { const parts = (await (await fetch('parts.json', { cache: 'no-cache' })).json())[SEASON], cache = await caches.open('mannequin-hb34ed892'); let n = 0;
   for (const p of parts) { if (!(await cache.match(p))) { const r = await fetch(p); if (r.ok) await cache.put(p, r); } n++; el.innerHTML = n < parts.length ? `データを読み込んでいます <b>${n} / ${parts.length}</b>` : '準備ができました'; }
 } catch (e) { el.textContent = ''; } })();</script>
 </body>

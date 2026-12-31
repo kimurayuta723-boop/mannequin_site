@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g1n.hb013a365.bin" as="fetch" crossorigin><link rel="preload" href="t1n.hb013a365.bin" as="fetch" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マネキン"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="g1n.hb34ed892.bin" as="fetch" crossorigin><link rel="preload" href="t1n.hb34ed892.bin" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>マネキンは動かない 3D試作(1階)</title>
 <style>
@@ -82,7 +82,7 @@ const SEASON = (() => { let v = null; try { const q = new URLSearchParams(locati
 const FLOORPAGE = f => 'f' + f + (SEASON === 'n' && +f !== 2 ? 'n' : '') + '.html';
 if (FLOORPAGE(1) !== 'f1n.html') location.replace(FLOORPAGE(1));
 </script>
-<script src="c.hb013a365.js"></script><script>const FILES = {"g": ["g1n.hb013a365.bin", 4335166], "t": ["t1n.hb013a365.bin", 2201091], "n": ["n1n.hb013a365.bin", 1425350], "a": ["a1n.hb013a365.bin", 143584]};</script>
+<script src="c.hb34ed892.js"></script><script>const FILES = {"g": ["g1n.hb34ed892.bin", 4325946], "t": ["t1n.hb34ed892.bin", 2195999], "n": ["n1n.hb34ed892.bin", 1410112], "a": ["a1n.hb34ed892.bin", 144076]};</script>
 <script>
 /* 3D試作(品質B・第3版):夜警の人物と動きにQuaternius(CC0)、家具・照明・植物にPoly Haven(CC0)を加えた。
    床・壁・木・布にPoly Havenの材質(CC0)、マネキンにPrototyping Mannequin(CC0、burning_barb)を使う。
@@ -125,7 +125,7 @@ const MQPOSES = [
 window.__MQG = (() => { try { return !!(sessionStorage.getItem('mqgame') || sessionStorage.getItem('mqnew') || sessionStorage.getItem('mqnet')); } catch (e) { return false; } })();
 
 const FW = 27, FD = 22, H = 4.6;
-const SIGNS = [{"text":"階段","st":"exitG","a":4.090909090909091}], PILES = [], pileH = () => 0, PROPS = {"guardLs":[46,47,48,49,50],"guardL":46}, MOB = 1, MANN = [[3,20.8,0.25,{"sh":[[1.3,0.1],[1.2,-0.1]],"el":[0.3,0.5],"hp":[[0.1,0.03],[-0.06,0.05]],"kn":[0.08,0],"hd":0.3,"y":0.35}],[5,20.6,-0.1,{"sh":[[0.5,0.9],[1.3,0.05]],"el":[0.3,0.2],"hp":[[0.25,0],[-0.08,0.03]],"kn":[0.3,0],"hd":-0.2,"y":0.35}],[7,20.9,-0.35,{"sh":[[1.35,-0.2],[1,0.5]],"el":[0.1,1.4],"hp":[[0,0.06],[0,0.06]],"kn":[0,0],"hd":0.1,"y":0.35}],[20,20.7,0.3,{"sh":[[1.36,0],[1.3,0]],"el":[0.15,0.2],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.04],"hd":0.4,"y":0.35}],[24,20.8,-0.3,{"sh":[[1.2,0.5],[1.38,0]],"el":[1.1,0.1],"hp":[[0.15,0],[-0.05,0.04]],"kn":[0.2,0],"hd":-0.3,"y":0.35}],[11,15.8,2.8,{"sh":[[1.3,0.3],[1.2,-0.2]],"el":[0.4,0.6],"hp":[[0.1,0.03],[-0.1,0.03]],"kn":[0.1,0],"tw":0.2,"hd":0.3}],[16,15.6,-2.6,{"sh":[[1.38,0],[0.6,0.5]],"el":[0.1,1.5],"hp":[[0,0.04],[0,0.04]],"kn":[0,0],"hd":-0.4}],[4,9,1.3,{"sh":[[1.25,0.2],[1.3,0]],"el":[0.6,0.3],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.06],"hd":0.5}],[11.6,5.8,0.4,{"sh":[[1.3,0.25],[0.9,0.6]],"el":[0.3,1.2],"hp":[[0.08,0.03],[-0.04,0.03]],"kn":[0.12,0],"hd":0.4,"y":0.2}],[15.4,5.8,-0.5,{"sh":[[1.35,-0.1],[1.3,0.15]],"el":[0.2,0.3],"hp":[[0,0.05],[0,0.05]],"kn":[0,0.1],"hd":-0.3,"tw":-0.2,"y":0.2}]];
+const SIGNS = [{"text":"階段","st":"exitG","a":4.090909090909091}], PILES = [], pileH = () => 0, PROPS = {"guardLs":[45,46,47,48,49],"guardL":45}, MOB = 1, MANN = [[3,20.8,0.25,{"sh":[[1.3,0.1],[1.2,-0.1]],"el":[0.3,0.5],"hp":[[0.1,0.03],[-0.06,0.05]],"kn":[0.08,0],"hd":0.3,"y":0.35}],[5,20.6,-0.1,{"sh":[[0.5,0.9],[1.3,0.05]],"el":[0.3,0.2],"hp":[[0.25,0],[-0.08,0.03]],"kn":[0.3,0],"hd":-0.2,"y":0.35}],[7,20.9,-0.35,{"sh":[[1.35,-0.2],[1,0.5]],"el":[0.1,1.4],"hp":[[0,0.06],[0,0.06]],"kn":[0,0],"hd":0.1,"y":0.35}],[20,20.7,0.3,{"sh":[[1.36,0],[1.3,0]],"el":[0.15,0.2],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.04],"hd":0.4,"y":0.35}],[24,20.8,-0.3,{"sh":[[1.2,0.5],[1.38,0]],"el":[1.1,0.1],"hp":[[0.15,0],[-0.05,0.04]],"kn":[0.2,0],"hd":-0.3,"y":0.35}],[11,15.8,2.8,{"sh":[[1.3,0.3],[1.2,-0.2]],"el":[0.4,0.6],"hp":[[0.1,0.03],[-0.1,0.03]],"kn":[0.1,0],"tw":0.2,"hd":0.3}],[16,15.6,-2.6,{"sh":[[1.38,0],[0.6,0.5]],"el":[0.1,1.5],"hp":[[0,0.04],[0,0.04]],"kn":[0,0],"hd":-0.4}],[4,9,1.3,{"sh":[[1.25,0.2],[1.3,0]],"el":[0.6,0.3],"hp":[[0.05,0.03],[-0.05,0.03]],"kn":[0,0.06],"hd":0.5}],[11.6,5.8,0.4,{"sh":[[1.3,0.25],[0.9,0.6]],"el":[0.3,1.2],"hp":[[0.08,0.03],[-0.04,0.03]],"kn":[0.12,0],"hd":0.4,"y":0.2}],[15.4,5.8,-0.5,{"sh":[[1.35,-0.1],[1.3,0.15]],"el":[0.2,0.3],"hp":[[0,0.05],[0,0.05]],"kn":[0,0.1],"hd":-0.3,"tw":-0.2,"y":0.2}]];
 const unb = v => Uint8Array.from(atob(v), c => c.charCodeAt(0)).buffer;
 const PMQ = { x: 23.4, z: 11.0, face: 1.6, vx: 0, vz: 0, ph: 0, lift: 0 };
 // ポーズ → 15部品の行列(mannequin() と同じ計算)
@@ -316,7 +316,7 @@ precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`);
 const MAINF = a => `#version 300 es
 precision highp float;
 in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vM; in vec3 vVN; in float vVZ; in vec2 vUV;
-uniform float uML[40]; uniform vec2 uCS; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform highp sampler3D uAOV; uniform vec4 uAOS; uniform vec4 uDK; in float vCE; uniform sampler2D uSky; uniform float uFL; uniform vec3 uSL2; uniform vec3 uSD2; uniform float uFL2; uniform vec4 uRG0; uniform vec4 uRG1; uniform vec2 uRGA; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform highp sampler2DShadow uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW;
+uniform float uML[40]; uniform vec2 uCS; uniform sampler2D uOut; uniform sampler2D uArt; uniform vec4 uArtR[49]; uniform float uAK; uniform highp sampler3D uAOV; uniform vec4 uAOS; uniform vec4 uDK; in float vCE; uniform sampler2D uSky; uniform float uFL; uniform vec3 uSL2; uniform vec3 uSD2; uniform float uFL2; uniform vec4 uRG0; uniform vec4 uRG1; uniform vec2 uRGA; uniform highp sampler2DArray uPC; uniform highp sampler2DArray uPN; uniform vec3 uEye; uniform vec3 uSL; uniform vec3 uSD; uniform mat4 uL; uniform highp sampler2DShadow uSh; uniform sampler2D uRefl; uniform sampler2D uCanv; uniform highp sampler2DArray uMC; uniform highp sampler2DArray uMN; uniform vec4 uLP[36]; uniform vec3 uLE; uniform vec3 uLW[3]; uniform vec3 uLA; uniform vec2 uRes; uniform float uMirror; uniform float uHQ; uniform float uFW; uniform float uGeo; uniform float uSk;
 layout(location=0) out vec4 o; layout(location=1) out vec4 oN;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -327,17 +327,19 @@ vec3 brdf(vec3 N, vec3 V, vec3 L, vec3 alb, float r, float mt){ vec3 Hh = normal
   float a = max(r*r, 0.02); vec3 F0 = mix(vec3(0.04), alb, mt), F = F0 + (1.0 - F0) * pow(1.0 - vh, 5.0);
   return ((1.0 - F) * (1.0 - mt) * alb / 3.14159 + D(nh, a) * Gs(nv, nl, a) * F / (4.0 * nv * max(nl, 1e-3) + 1e-4)) * nl; }
 float shadow(vec3 p, vec3 n){ vec4 q = uL * vec4(p + n * 0.035, 1.0); q.xyz /= q.w; q.xyz = q.xyz * 0.5 + 0.5; if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || q.z > 1.0) return 1.0;
-  float t = 1.0 / float(textureSize(uSh, 0).x), s = 0.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) s += texture(uSh, vec3(q.xy + vec2(x, y) * t * 1.9, q.z - 0.0022)); return s / 9.0; }
+  float t = 1.0 / float(textureSize(uSh, 0).x), z = q.z - 0.0022, a = t * 2.1, b = t * 0.9; return (texture(uSh, vec3(q.xy, z)) + texture(uSh, vec3(q.x + a, q.y + b, z)) + texture(uSh, vec3(q.x - a, q.y - b, z)) + texture(uSh, vec3(q.x - b, q.y + a, z)) + texture(uSh, vec3(q.x + b, q.y - a, z))) * 0.2; }
 float shadow1(vec3 p){ vec4 q = uL * vec4(p, 1.0); q.xyz /= q.w; q.xyz = q.xyz * 0.5 + 0.5; if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || q.z > 1.0) return 1.0; return texture(uSh, vec3(q.xy, q.z - 0.0022)); }
 vec3 tbn(vec3 N, vec3 p, vec2 uv, vec3 tn){ vec3 d1 = dFdx(p), d2 = dFdy(p); vec2 u1 = dFdx(uv), u2 = dFdy(uv);
   vec3 a = cross(d2, N), b = cross(N, d1), T = a * u1.x + b * u2.x, B = a * u1.y + b * u2.y; float m2 = max(dot(T, T), dot(B, B)); if (!(m2 > 1e-20)) return N; float iv = inversesqrt(m2); vec3 r = normalize(mat3(T * iv, B * iv, N) * tn); return (dot(r, N) > 0.2) ? r : N; }
+vec3 relief(vec3 N, vec3 p, float hb){ vec3 dx = dFdx(p), dy = dFdy(p), a = cross(dy, N), b = cross(N, dx); float d = dot(dx, a); vec3 g = sign(d) * (dFdx(hb) * a + dFdy(hb) * b); float m = abs(d); float k = length(g) / max(m, 1e-9); return normalize(N - g / max(m, 1e-9) * min(1.0, 0.9 / max(k, 1e-3))); }
 vec3 bump(vec3 N, vec3 p, float k, float s){ // 模様から細かな凹凸をつくる
   float e = 0.004 / s; float c = fbm(p.xz * s + p.y * s * 0.7); vec3 g = vec3(fbm((p.xz + vec2(e, 0.0)) * s + p.y * s * 0.7) - c, 0.0, fbm((p.xz + vec2(0.0, e)) * s + p.y * s * 0.7) - c) / e;
   return normalize(N - (g - N * dot(g, N)) * k); }
 void main(){ float AK = uAK * mix(1.0, uDK.x, smoothstep(uDK.y, uDK.z, length(vP - uEye)));
 ${a ? '  if (uMirror > 0.5 && vP.y < -0.001) discard;' : ''}
   vec3 N = dot(vN, vN) > 1e-8 ? normalize(vN) : vec3(0.0, 1.0, 0.0), alb = vC; float r = vM.x, mt = vM.y, em = vM.z; int id = int(vM.w + 0.5);
-  vec3 V = normalize(uEye - vP); bool BF = dot(N, V) < 0.0; if (dot(N, V) < 0.0 && ((id >= 25 && id <= 29) || id >= 299 && id < 900 || id >= 50 && id < 150 || id >= 160 && id < 200)) N = -N;
+  vec3 V = normalize(uEye - vP); bool BF = dot(N, V) < 0.0; if (dot(N, V) < -0.12 && id >= 20 && id < 50 || dot(N, V) < 0.0 && ((id >= 25 && id <= 29) || id >= 299 && id < 900 || id >= 50 && id < 150 || id >= 160 && id < 200)) N = -N;
+  float hb = 0.0, cloth = 0.0;
   if (id == 1) { float v = fbm(vP.xz * 1.2); float vein = smoothstep(0.03, 0.0, abs(sin((vP.x * 0.8 + vP.z * 0.5 + v * 3.0) * 2.6)) * 0.09);
     alb = mix(vec3(0.83, 0.81, 0.77), vec3(0.64, 0.62, 0.59), v * 0.55) - vein * vec3(0.16, 0.15, 0.13); vec2 g = abs(fract(vP.xz / 0.9) - 0.5);
     if (max(g.x, g.y) > 0.496) { alb *= 0.5; r = 0.6; } else r = 0.06 + v * 0.1; }
@@ -354,40 +356,46 @@ ${a ? '  if (uMirror > 0.5 && vP.y < -0.001) discard;' : ''}
     if (w.y > 0.02) { vec4 c = texture(uMC, vec3(pp.xz, uML[L])), t = texture(uMN, vec3(pp.xz, uML[L])); cc += c.rgb * w.y; pn += vec3(t.r * 2.0 - 1.0, 0.0, 1.0 - t.g * 2.0) * w.y; rr += t.b * w.y; }
     if (w.x > 0.02) { vec4 c = texture(uMC, vec3(pp.zy, uML[L])), t = texture(uMN, vec3(pp.zy, uML[L])); cc += c.rgb * w.x; pn += vec3(0.0, 1.0 - t.g * 2.0, t.r * 2.0 - 1.0) * w.x; rr += t.b * w.x; }
     if (w.z > 0.02) { vec4 c = texture(uMC, vec3(pp.xy, uML[L])), t = texture(uMN, vec3(pp.xy, uML[L])); cc += c.rgb * w.z; pn += vec3(t.r * 2.0 - 1.0, 1.0 - t.g * 2.0, 0.0) * w.z; rr += t.b * w.z; }
+    float lu = dot(cc, vec3(0.33)); if (uHQ < 0.5) { hb = lu * (id == 23 || id == 37 ? 0.0045 : id == 24 ? 0.014 : id == 21 || id == 29 ? 0.045 : 0.030); rr = clamp(rr + (0.5 - lu) * 0.22, 0.05, 1.0); } if (id == 21 || id == 29 || id == 40 && vM.x > 0.82) cloth = 1.0;
+    if (id == 21 && w.y > 0.5) { vec2 g = vec2(vP.x + vP.z, vP.x - vP.z) / 0.62, k = abs(fract(g) - 0.5), fw = fwidth(g); float f = clamp(1.2 - max(fw.x, fw.y) * 9.0, 0.0, 1.0), ln = smoothstep(0.016 + fw.x, 0.010, 0.5 - max(k.x, k.y)), dm = smoothstep(0.105, 0.080, max(0.5 - k.x, 0.5 - k.y)); cc *= 1.0 - f * 0.085 * max(ln, dm); }
     alb = vC * pow(cc, vec3(2.2)) * lp.w; N = normalize(N + (pn - N * dot(pn, N)) * lp.y * clamp(1.3 - length(fwidth(pp)) * 140.0, 0.12, 1.0)); r = clamp(rr * vM.x, 0.04, 1.0);
      }
   if ((id >= 50 && id < 150) || (id >= 300 && id < 900)) { // 家具・植物・夜警の肌:モデルのUVで貼る
     int L = id >= 600 ? id - 600 : (id >= 300 ? id - 300 : (id >= 100 ? id - 100 : id - 50)); vec4 c = texture(uPC, vec3(vUV, float(L))), t = texture(uPN, vec3(vUV, float(L)));
-${a ? '    if (((id >= 100 && id < 150) || id >= 600) && max(c.r, max(c.g, c.b)) < 0.02) discard;\n' : ''}    alb = vC * pow(c.rgb, vec3(2.2)); vec2 nn = vec2(t.r, t.g) * 2.0 - 1.0; N = tbn(N, vP, vUV, normalize(vec3(nn.x, -nn.y, sqrt(max(0.0, 1.0 - dot(nn, nn)))))); r = clamp(t.b * vM.x, 0.05, 1.0); }
+${a ? '    if (((id >= 100 && id < 150) || id >= 600) && max(c.r, max(c.g, c.b)) < 0.02) discard;\n' : ''}    float lu = dot(c.rgb, vec3(0.33)); if (uHQ < 0.5) { hb = lu * 0.010; t.b = clamp(t.b + (0.45 - lu) * 0.25, 0.05, 1.0); } alb = vC * pow(c.rgb, vec3(2.2)); vec2 nn = vec2(t.r, t.g) * 2.0 - 1.0; N = tbn(N, vP, vUV, normalize(vec3(nn.x, -nn.y, sqrt(max(0.0, 1.0 - dot(nn, nn)))))); r = clamp(t.b * vM.x, 0.05, 1.0); }
   if (id >= 160 && id < 200) { // 服・カーテン:布の材質をUV(メートル)で貼る。遠くでは凹凸を弱める
     int L = id - 160; vec4 lp = uLP[L]; vec2 q = vUV * lp.x; vec4 c = texture(uMC, vec3(q, uML[L])), t = texture(uMN, vec3(q, uML[L]));
-    alb = vC * pow(c.rgb, vec3(2.2)) * lp.w; float fd = clamp(1.4 - length(fwidth(q)) * 160.0, 0.15, 1.0); vec2 nn = (vec2(t.r, t.g) * 2.0 - 1.0) * lp.y * fd;
+    if (uHQ < 0.5) hb = dot(c.rgb, vec3(0.33)) * 0.045; cloth = 1.0; alb = vC * pow(c.rgb, vec3(2.2)) * lp.w; float fd = clamp(1.4 - length(fwidth(q)) * 160.0, 0.15, 1.0); vec2 nn = (vec2(t.r, t.g) * 2.0 - 1.0) * lp.y * fd;
     N = tbn(N, vP, q, normalize(vec3(nn.x, -nn.y, 1.0))); r = clamp(t.b * vM.x, 0.55, 1.0); }
   if (id >= 150 && id < 160) { // 夜警の制服・手袋:布の材質をUVで細かく貼る
     vec2 q = vUV * 9.0; vec4 c = texture(uMC, vec3(q, uML[5])), t = texture(uMN, vec3(q, uML[5])); alb = vC * pow(c.rgb, vec3(2.2)) * 4.59;
     vec2 nn = vec2(t.r, t.g) * 2.0 - 1.0; N = tbn(N, vP, q, normalize(vec3(nn.x * 0.5, -nn.y * 0.5, 1.0))); r = clamp(t.b * vM.x, 0.3, 1.0); }
+  if ((id == 0 && uGeo > 0.5 && uSk < 0.5 || id == 299) && mt < 0.5) { vec2 q = abs(N.y) > 0.7 ? vP.xz : abs(N.x) > 0.7 ? vP.zy : vP.xy; float lu = texture(uMC, vec3(q * 1.7, uML[10])).g; hb = lu * 0.018; alb *= 1.0 + (lu - 0.5) * 1.6; r = clamp(r + (0.5 - lu) * 0.6, 0.05, 1.0); }   // 色だけの面:塗りのわずかなむら
+  if (hb != 0.0) N = relief(N, vP, hb);
   r = max(r, min(0.5, length(fwidth(N)) * 1.6));   // 細かな凹凸のきらつきを抑える
   vec3 col = vec3(0.0);
   vec3 av = vP + N * 0.12; float ao = uAOS.w > 0.0 ? mix(1.0, mix(0.06, 1.0, smoothstep(0.14, 0.67, texture(uAOV, av * uAOS.xyz + 0.5 / vec3(textureSize(uAOV, 0))).r)), uAOS.w) : 1.0;
   vec3 Ls = uSL - vP; float ds = length(Ls); Ls /= ds; float ca = dot(-Ls, uSD);
   float cone = smoothstep(0.856, 0.872, ca) * (1.0 + 0.45 * smoothstep(0.95, 0.99, ca)) * smoothstep(9.0, 7.2, ds);
-  alb = min(alb, vec3(1.0)); if (cone > 0.0) col += brdf(N, V, Ls, alb, r, mt) * vec3(1.0, 0.93, 0.8) * 21.0 * uFL * cone / (ds * ds + 1.6) * (BF ? 1.0 : shadow(vP, N));
+  float lt = clamp((1.0 - ca) / 0.136, 0.0, 1.0); vec3 TINT = mix(vec3(1.0, 0.94, 0.82), vec3(1.0, 0.80, 0.56), smoothstep(0.55, 1.0, lt)) * (0.95 + 0.14 * smoothstep(0.16, 0.0, abs(lt - 0.80)));
+  alb = min(alb, vec3(1.0)); if (cone > 0.0) col += min(brdf(N, V, Ls, alb, r, mt), vec3(0.62)) * TINT * 24.5 * uFL * cone / (ds * ds + 4.0) * (BF ? 1.0 : shadow(vP, N));
+  if (cone > 0.0) { float I = 24.5 * uFL * cone / (ds * ds + 4.0), fr = pow(1.0 - max(dot(N, V), 0.0), 3.0); col += alb * TINT * I * (0.018 + cloth * fr * 0.10 * max(dot(N, Ls) + 0.4, 0.0)) * ao; }   // 照り返しと、布のふちの起毛
   if (uFL2 > 0.0) { vec3 L2 = uSL2 - vP; float d2 = length(L2); L2 /= d2; float c2 = smoothstep(0.856, 0.872, dot(-L2, uSD2)) * smoothstep(9.0, 7.2, d2);   // 2人目の夜警のライト(影なし)
-    if (c2 > 0.0) col += brdf(N, V, L2, alb, r, mt) * vec3(1.0, 0.93, 0.8) * 21.0 * uFL2 * c2 / (d2 * d2 + 1.6); }
-  float mv = step(0.8, uAK); vec3 tc = col * mix(1.0, ao, 0.6); col = vec3(0.0);
-  vec3 Le = uLE - vP; float de = length(Le); col += brdf(N, V, Le / de, alb, max(r, mv), mt) * vec3(0.15, 0.9, 0.45) * 0.9 * AK / (de * de + 0.3 + 1.7 * mv);
+    if (c2 > 0.0) col += brdf(N, V, L2, alb, r, mt) * vec3(1.0, 0.93, 0.8) * 24.5 * uFL2 * c2 / (d2 * d2 + 4.0); }
+  float mv = step(0.8, uAK); vec3 tc = col * mix(1.0, ao, 0.82); col = vec3(0.0);
+  vec3 Le = uLE - vP; float de = length(Le); if (AK > 0.0022 * de * de) col += brdf(N, V, Le / de, alb, max(r, mv), mt) * vec3(0.15, 0.9, 0.45) * 0.9 * AK / (de * de + 0.3 + 1.7 * mv);
   for (int i = 0; i < 3; i++) { vec3 Lw = uLW[i] - vP; float dw = length(Lw); vec3 l = Lw / dw; float sp = smoothstep(0.6, 0.85, dot(-l, normalize(vec3(0.0, -1.0, -0.35)))); if (sp * uAK < 0.004 * dw * dw) continue;
     col += brdf(N, V, l, alb, max(r, mv), mt) * mix(vec3(3.0, 2.34, 1.5), vec3(0.24, 0.3, 0.46), mv) * AK * sp / (dw * dw + 0.2); }
-  vec3 La = uLA - vP; float da = length(La); col += brdf(N, V, La / da, alb, max(r, mv), mt) * vec3(1.0, 0.6, 0.25) * 0.12 * AK / (da * da + 0.3 + 1.2 * mv);
+  vec3 La = uLA - vP; float da = length(La); if (AK > 0.016 * da * da) col += brdf(N, V, La / da, alb, max(r, mv), mt) * vec3(1.0, 0.6, 0.25) * 0.12 * AK / (da * da + 0.3 + 1.2 * mv);
   col += alb * vec3(0.008, 0.01, 0.018) * (0.6 + 0.4 * N.y) * AK * (uAK > 0.8 ? 3.0 : 1.0); col = tc + col * ao;
   col += alb * (em * mix(1.0, AK, 0.55) * uDK.w + vCE);
   if (id == 4) { float k = vC.x; vec2 q = vUV;
     float cl = floor(k / 12.0 + 0.01); vec3 a2 = pow(texture(uCanv, vec2(cl + q.x, k - cl * 12.0 + q.y) * uCS).rgb, vec3(2.2));
     if (vM.z > 0.5) col = a2 * 0.5 * mix(1.0, AK, 0.6);
-    else { col = a2 * 0.035 * AK; if (cone > 0.0) col += brdf(N, V, Ls, a2, 0.5, 0.0) * vec3(1.0, 0.93, 0.8) * 12.6 * uFL * cone / (ds * ds + 0.8) * (BF ? 1.0 : shadow(vP, N));
+    else { col = a2 * 0.035 * AK; if (cone > 0.0) col += brdf(N, V, Ls, a2, 0.5, 0.0) * TINT * 14.6 * uFL * cone / (ds * ds + 3.2) * (BF ? 1.0 : shadow(vP, N));
       col += brdf(N, V, Le / de, a2, 0.4, 0.0) * vec3(0.15, 0.9, 0.45) * 0.9 * AK / (de * de + 0.3 + 1.7 * mv); } }
   if (id == 9) { float k = vC.x; vec4 ar = uArtR[int(k + 0.5)]; vec2 q = ar.xy + vUV * ar.zw;
-    vec3 a2 = pow(texture(uArt, q).rgb, vec3(2.2)); col = a2 * 0.02; if (cone > 0.0) col += brdf(N, V, Ls, a2, 0.45, 0.0) * vec3(1.0, 0.93, 0.8) * 12.6 * uFL * cone / (ds * ds + 0.8) * (BF ? 1.0 : shadow(vP, N));
+    vec3 a2 = pow(texture(uArt, q).rgb, vec3(2.2)); col = a2 * 0.02; if (cone > 0.0) col += brdf(N, V, Ls, a2, 0.45, 0.0) * TINT * 14.6 * uFL * cone / (ds * ds + 3.2) * (BF ? 1.0 : shadow(vP, N));
     col += brdf(N, V, Le / de, a2, 0.3, 0.0) * vec3(0.15, 0.9, 0.45) * 0.9 * AK / (de * de + 0.3 + 1.7 * mv); }
   if (id == 10) col += vec3(0.6, 0.7, 0.8) * pow(1.0 - max(dot(N, V), 0.0), 4.0) * 0.08 * min(1.0, AK);
   if (mt > 0.5 && uMirror < 0.5) { vec3 R = reflect(-V, N); vec2 e = vec2(atan(R.x, R.z) / 6.2832 + 0.5, acos(clamp(R.y, -1.0, 1.0)) / 3.1416); col += mix(vec3(0.02, 0.018, 0.016), vec3(0.16, 0.14, 0.11), smoothstep(-0.3, 0.6, R.y)) * alb * 0.35 * (1.0 - r); }
@@ -405,7 +413,7 @@ ${a ? '    if (((id >= 100 && id < 150) || id >= 600) && max(c.r, max(c.g, c.b))
     float fr = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0); col += rf * mix(0.3, 0.8, fr) * (1.0 - r * 1.5); }
   if (uMirror < 0.5) { float hz = 0.0, L = length(vP - uEye), LB = min(L, 9.3), j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); int NS = uHQ > 0.5 ? 12 : 8;
     for (int i = 0; i < 20; i++) { if (i >= NS) break; float u = (float(i) + 0.5 + (j - 0.5) * 0.5) / float(NS); vec3 p = uEye + (vP - uEye) / L * LB * u * u; vec3 d = p - uSL; float rr = length(d); float cf = smoothstep(0.835, 0.905, dot(d / rr, uSD)) * smoothstep(9.0, 7.2, rr); if (cf > 0.0) hz += 2.0 * u * cf * shadow1(p) / (rr * rr + 0.8); }
-    col += vec3(1.0, 0.92, 0.78) * hz * LB / float(NS) * 0.045 * (uFL > 1.5 ? 2.6 : 1.08 * min(uFL, 1.0)); }
+    col += vec3(1.0, 0.92, 0.78) * hz * LB / float(NS) * 0.045 * (uFL > 1.5 ? 2.6 : 0.72 * min(uFL, 1.0)); }
   if (uMirror < 0.5) { float px = length(vP - uEye) * 0.0028;
     for (int i = 0; i < 2; i++) { vec4 g = i == 0 ? uRG0 : uRG1; if (g.w <= 0.0 || abs(vP.y - g.y) > 0.09) continue; vec2 q = vP.xz - g.xz; float d = length(q); if (d > g.w + 0.3) continue;
       float e = abs(d - g.w), k = smoothstep(0.02 + px * 1.6, 0.014, e) + 0.32 * smoothstep(0.17, 0.0, e) + 0.10 * step(d, g.w), a = i == 0 ? uRGA.x : uRGA.y;
@@ -722,7 +730,7 @@ function draw(time) {
   const W = cv.width, Hh = cv.height, by = Math.sin(P.bob) * 0.025;
   let eye, dir, sl, sd;
   if (MODE === 'guard') { platLift(0.016); eye = [P.x, 1.62 + by + (P.gy || 0), P.z]; dir = [Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)];
-    sl = add(eye, add(mul([Math.cos(P.yaw), 0, Math.sin(P.yaw)], 0.28), [0, -0.25 + by * 0.5, 0])); sd = norm(add(dir, [Math.sin(time * 0.45) * 0.003, -0.06 + Math.sin(time * 0.6) * 0.002, 0])); }
+    sl = add(eye, add(mul([Math.cos(P.yaw), 0, Math.sin(P.yaw)], 0.32), [0, -0.30 + by * 0.5, 0])); { const q = sub(add(eye, mul(dir, 3.0)), sl); sd = norm(add(norm(q), [Math.sin(time * 0.45) * 0.003, -0.03 + Math.sin(time * 0.6) * 0.002, 0])); } }
   else { const tgt = [PMQ.x, 1.25 + PMQ.lift, PMQ.z]; const hx = Math.sin(CAM.a), hz = Math.cos(CAM.a); let cd = 2.3;
     for (let s = 0.35; s <= 2.3; s += 0.08) { const x = PMQ.x + hx * s, z = PMQ.z + hz * s; if (x < 0.2 || z < 0.2 || x > FW - 0.2 || z > FD - 0.2 || !free(x, z)) { cd = Math.max(0.55, s - 0.25); break; } }
     CAMD += (cd - CAMD) * (cd < CAMD ? 1 : Math.min(1, 0.05 + (time - (draw.lt || time)) * 4)); draw.lt = time;
